@@ -8,8 +8,11 @@
 
 # Equipe e Formas de Contato
 
-1. Nome...
-2. Nome...
+1. Nathan Cavalcante.
+1. Wellington Coutinho.
+1. Wilson Aguiar.
+1. Agnes Gonçalves.
+1. Gerente: Fellipe Aleixo.
 
 > Descrever as formas de contato da equipe - WhatsApp, Discord, etc.
 
