@@ -16,7 +16,6 @@ O Arkheion tem como finalidade descomplicar o processo de criação de fichas de
 
 # Horário de Reuniões
 
-> Descrever dias, horários e local das reuniões da equipe
 Segundas-feiras, das 13:00 às 14:30 no laboratório de informática do IFRN - Assisão.
 
 # Documentação
