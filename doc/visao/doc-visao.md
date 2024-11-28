@@ -4,8 +4,8 @@
 
 
 
-|**Data**|**Versão**|**Descrição**|**Autor**|
-| - | - | - | - |
+| Data | Versão | Descrição | Autor(es) |
+| :-: | :-: | :-: | - |
 | 04/11/2024|1\.0 | Versão inicial do documento. |Agnes Barbosa, Nathan Cavalcante, Kauan Félix, Wellington Coutinho e Wilson Aguiar. |
 | dd/mm/aaaa |1\.1 | <breve descrição da revisão> |<autores da revisão> |
 
