@@ -1,23 +1,25 @@
-**Documento de Visão**
+# Documento de Visão
 
-**Histórico da Revisão**
+## Histórico da Revisão
 
 
 
 |**Data**|**Versão**|**Descrição**|**Autor**|
 | - | - | - | - |
-|04/11/2024|1\.0|Formalização do README no GitHub, aprovação de design de protótipo de baixa fidelidade do site no Figma.|Agnes Barbosa, Nathan Cavalcante, Fabio Ricardo, Kauan Félix, Wellington Coutinho e Wilson Aguiar.|
-|dd/mm/aa aa|1\.1|<breve descrição da revisão>|<autores da revisão>|
+| 04/11/2024|1\.0 | Versão inicial do documento. |Agnes Barbosa, Nathan Cavalcante, Kauan Félix, Wellington Coutinho e Wilson Aguiar. |
+| dd/mm/aaaa |1\.1 | <breve descrição da revisão> |<autores da revisão> |
 
 
 
-1. **Projeto:** Arkheion
-1. **Descrição do problema:**
+## 1. Nome do Projeto
+
+**Arkheion**
+
+## 2. Descrição do Problema
 
 
-
-|**O problema de**|*Falta de opções de fichas online para o sistema de RPG Tormenta 20 que integrem funcionalidades de grupo como a formação de “mesa” com formas do “mestre” visualizar e alterar as fichas dos jogadores, que seja fácil, prático e intuitivo para novos jogadores.*|
-| - | :- |
+| **O problema de** | Falta de opções de fichas online para o sistema de RPG Tormenta 20 que integrem funcionalidades de grupo como a formação de “mesa” com formas do “mestre” visualizar e alterar as fichas dos jogadores, que seja fácil, prático e intuitivo para novos jogadores. |
+| :-: | :- |
 |**Afeta**|*Jogadores de RPG de mesa.*|
 |**Cujo impacto é**|*Evasão de novos jogadores por não entender alguma regra ou até mesmo não saber como preencher uma ficha física, além de dificultar o processo do jogo que muitas vezes é interrompido por informações perdidas da “campanha” ou pela demora de obter informações no livro guia.*|
 |**Uma boa solução seria**|*Uma plataforma única de forma resumida, clara e de fácil acesso, permitindo que tanto jogadores quanto mestres consigam gerenciar seus recursos da melhor forma possível.*|
