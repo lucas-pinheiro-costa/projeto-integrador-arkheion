@@ -1,7 +1,7 @@
 # CDU001. Editar Ficha de Personagem
 - **Ator principal**: Jogador
 - **Atores secundários**: ---
-- **Resumo**: O usuário faz a sua ficha de personagem.
+- **Resumo**: O usuário edita a sua ficha de personagem.
 - **Pré-condição**: Estar logado; ter a ficha criada.
 - **Pós-Condição**: ---
 
