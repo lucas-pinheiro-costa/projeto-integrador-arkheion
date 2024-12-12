@@ -6,12 +6,10 @@ O Arkheion tem como finalidade descomplicar o processo de criação de fichas de
 
 # Equipe e Formas de Contato
 
-1. Nathan Cavalcante - nathan.c.1377@gmail.com
-1. Wellington Coutinho - wellington.coutinhorn@gmail.com
-1. Wilson Aguiar - wneto4155@gmail.com
-1. Agnes Gonçalves - agnesgobarbosa.17@gmail.com
-1. Fabio Ricardo - in.forsatelite@hotmail.com
-1. Kauan Félix - kauanfelix75@gmail.com
+1. Nathan Cavalcante - nathan.c.1377@gmail.com - https://github.com/N4teC
+1. Wellington Coutinho - wellington.coutinhorn@gmail.com - https://github.com/notgnillew1
+1. Wilson Aguiar - wneto4155@gmail.com - https://github.com/WilsonMANeto
+1. Agnes Gonçalves - agnesgobarbosa.17@gmail.com - https://github.com/AgnesGB
 1. Gerente: Fellipe Aleixo.
 
 # Horário de Reuniões
