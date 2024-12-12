@@ -14,13 +14,13 @@
 ## Fluxo Alternativo I - Usuário não logado.
 | Ações do ator | Ações do sistema |
 | :-----------------: | :-----------------: | 
-| 3.1 - Clica na opção de criação de personagem. | 4.1 - Mostra a mensagem de erro, informando que é necessário estar logado para criar uma ficha.|
+| 3.1 - Clica na opção de "Criar  personagem". | 4.1 - Mostra a mensagem de erro, informando que é necessário estar logado para criar uma ficha.|
 | 5.1 - Decide logar para continuar o processo de criação de ficha. | 6.1 - Redireciona para o caso de uso de logar usuário. | 
 
 ## Fluxo Alternativo II - Edição após criação.
 | Ações do ator | Ações do sistema |
 | :-----------------: | :-----------------: | 
-| 3.2 - Clica na opção de criação de personagem. | 4.2 - Mostra a tela de ficha em branco, indicando os pontos importantes a serem preenchidos futuramente. | 
+| 3.2 - Clica na opção de "Criar personagem". | 4.2 - Mostra a tela de ficha em branco, indicando os pontos importantes a serem preenchidos futuramente. | 
 | 5.2 - Decide editar os dados e clica em algum espaço para edição. | 6.2 - Segue para o caso de uso de edição de ficha.
 
 
