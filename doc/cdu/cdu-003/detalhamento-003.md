@@ -10,13 +10,13 @@
 | Ações do ator | Ações do sistema |
 | :-----------------: | :-----------------: | 
 | 1 - Entra na tela de personagem. | 2 - Mostra a tela de  Personagem. |  
-| 3 - Clica na opção de excluir ficha de personagem. | 4 - Mostra a tela pedindo confirmação se deseja realmente excluir a ficha, pedindo confirmação de senha. |
+| 3 - Clica na opção "Excluir ficha". | 4 - Mostra a tela pedindo confirmação se deseja realmente excluir a ficha, pedindo confirmação de senha. |
 | 5 - Insere os dados e prossegue com a ação de exclusão. | 6 - Mostra que a ficha foi excluida com sucesso. | 
 
 ## Fluxo Alternativo I - Senha incorreta.
 | Ações do ator | Ações do sistema |
 | :-----------------: |:-----------------: | 
-| 3.1 - Clica na opção de excluir ficha de personagem. | 4.1 - Mostra a tela pedindo confirmação se deseja realmente excluir a ficha, pedindo confirmação de senha. |
+| 3.1 - Clica na opção "Excluir ficha". | 4.1 - Mostra a tela pedindo confirmação se deseja realmente excluir a ficha, pedindo confirmação de senha. |
 | 5.1 - Insere os dados incorretamente. | 6.1 - Envia um aviso de senha incorreta, pedindo para que tente novamente. A ação se repete até que os dados sejam inseridos corretamente. |
 | 7.1 - Insere os dados corretamente e prossegue com a ação de exclusão. | 8.1 - Mostra que a ficha foi excluida com sucesso. | 
 
