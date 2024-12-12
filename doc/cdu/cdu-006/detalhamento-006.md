@@ -9,22 +9,20 @@
 ## Fluxo Principal
 | Ações do ator | Ações do sistema |
 | :-----------------: | :-----------------: | 
-| 1 - Entra na tela principal e selecionar logar. | 1 - Mostra a tela de Login. |  
-| 2 - Preenche os dados nos campos informados. | 2 - Autentica os dados e carrega a tela de perfil do usuário. |
+| 1 - Entra na tela principal e selecionar logar. | 2 - Exibe a tela de Login. |  
+| 3 - Preenche os dados nos campos informados. | 4 - Autentica os dados e carrega a tela de perfil do usuário. |
 
 ## Fluxo Alternativo I - Senha incorreta.
 | Ações do ator | Ações do sistema |
-| :-----------------: |:-----------------: | 
-| 1.1 - Entra na tela principal e selecionar logar. | 1.1 - Mostra a tela de Login. |  
-| 1.2 - Preenche os dados nos campos informados incorretamente. | 1.2 - Envia um aviso de senha incorreta, pedindo para que tente novamente. A ação se repete até que os dados sejam inseridos corretamente. |
-| 1.3 - Insere os dados corretamente. | 1.3 - Autentica os dados e carrega a tela de perfil do usuário. |
+| :-----------------: |:-----------------: |  
+| 3.1 - Preenche os dados nos campos informados incorretamente. | 4.1 - Envia um aviso de senha incorreta, pedindo para que tente novamente. A ação se repete até que os dados sejam inseridos corretamente. |
+| 5.1 - Insere os dados corretamente. | 6.1 - Autentica os dados e carrega a tela de perfil do usuário. |
 
 ## Fluxo Alternativo II - Conta não encontrada/ Usuário inválido.
 | Ações do ator | Ações do sistema |
 | :-----------------: |:-----------------: | 
-| 1.1 - Entra na tela principal e selecionar logar. | 1.1 - Mostra a tela de Login. |  
-| 1.2 - Preenche os dados nos campos informados incorretamente. | 1.2 - Envia um aviso constando um usuário não cadastrado, pedindo para que tente novamente ou que faça uma nova conta. A ação se repete até que os dados sejam inseridos corretamente ou que seja direcionado ao caso de uso de criação de conta. |
-| 1.3 - Insere os dados corretamente. | 1.3 - Autentica os dados e carrega a tela de perfil do usuário. |
+| 3.2 - Preenche os dados nos campos informados incorretamente. | 4.2 - Envia um aviso constando um usuário não cadastrado, pedindo para que tente novamente ou que faça uma nova conta. A ação se repete até que os dados sejam inseridos corretamente ou que seja direcionado ao caso de uso de criação de conta. |
+| 5.2 - Insere os dados corretamente. | 6.2 - Autentica os dados e carrega a tela de perfil do usuário. |
 
 > Obs. as seções a seguir apenas serão utilizadas na segunda unidade do PDSWeb (segundo orientações do gerente do projeto).
 
