@@ -71,8 +71,9 @@ Portanto são necessárias ações como:
 | **F04** | Permitir que o usuário edite suas informações pessoais*|*Permitir que o usuário edite suas informações pessoais a qualquer momento. |
 | **F05** | Informações relevantes | A ficha precisa conter todas as informações relevantes para o jogo em fácil acesso. |
 | **F06** | Cálculos Automáticos. |<p>A ficha deve calcular automaticamente:</p><p>- **Perícias**: Com base nos atributos e modificadores, o sistema deve recalcular as perícias conforme o jogador faz alterações.</p><p>- ***Habilidades**: Habilidades que dependem dos atributos ou modificadores também devem ser recalculadas automaticamente.*</p><p>- **CD de Magias**: O sistema deve recalcular o CD de magias automaticamente com base nas alterações de habilidades e atributos do personagem.</p><p>- **Classe de Armadura (CA)**: A CA deve ser atualizada automaticamente quando o personagem modifica equipamentos, como armaduras.|
-| **F07** | O sistema deve permitir o tracking de **equipamentos.** | Equipamentos tais como armas, armaduras, itens mágicos, etc. e os efeitos desses equipamentos devem alterar as características da ficha (ex: CA, resistência, modificadores de perícias). Sobrecarga, o sistema deve calcular e aplicar automaticamente as penalidades e condições relacionadas à sobrecarga devido ao equipamento, como penalidades em movimentação. Armadura Pesada deve identificar se o personagem está usando uma armadura pesada e aplicar automaticamente as penalidades relacionadas, como redução de deslocamento. |
-| **F08** | O sistema deve haver rolagem de dados embutido. | Deve ser capaz de realizar as rolagens de ataques, magias, habilidades, dano, etc, na própria ficha, e para iniciativa, deve alterar a ordem dos personagens na tela do escudo do mestre. |
+| **F07** | Responsividade ao utilizar ficha | Equipamentos tais como armas, armaduras, itens mágicos, etc. e os efeitos desses equipamentos devem alterar as características da ficha (ex: CA, resistência, modificadores de perícias). Sobrecarga, o sistema deve calcular e aplicar automaticamente as penalidades e condições relacionadas à sobrecarga devido ao equipamento, como penalidades em movimentação. Armadura Pesada deve identificar se o personagem está usando uma armadura pesada e aplicar automaticamente as penalidades relacionadas, como redução de deslocamento. |
+| **F08** | Integração de Mesas | Permite a criação de mesas de RPG, onde o mestre tem acesso a uma visão do "escudo do mestre" com informações gerais sobre os personagens e NPCs (vida, mana, resistências, etc.) |
+| **F09** | Mensagens Privadas | Funcionalidade para o mestre enviar mensagens privadas aos jogadores da mesa. |
 
 ## 9. Requisitos NÃO-FUNCIONAIS
 
@@ -83,5 +84,4 @@ Portanto são necessárias ações como:
 | NF03 | Interface de Ficha Responsiva | A ficha deve ser responsiva, ou seja, deve se ajustar corretamente a diferentes tamanhos de tela (desktop, tablet, celular) | Performance | Desejável |
 | NF04 | Clareza e facilidade de navegação |O design da ficha deve ser claro e fácil de navegar, com todas as informações visíveis e acessíveis de forma eficiente | Performance | Desejável |
 | NF05 | Anotação de aventura | O jogador precisa ter um espaço para anotar informações relevantes para o andamento da aventura | Usabilidade | Desejável |
-| NF06 | Integração de Mesas | Permite a criação de mesas de RPG, onde o mestre tem acesso a uma visão do "escudo do mestre" com informações gerais sobre os personagens e NPCs (vida, mana, resistências, etc.) | Usabilidade | Desejável |
-| NF07 | Mensagens Privadas | Funcionalidade para o mestre enviar mensagens privadas aos jogadores da mesa. | Usabilidade | Desejável |
+
