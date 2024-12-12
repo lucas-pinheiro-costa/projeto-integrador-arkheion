@@ -28,7 +28,7 @@
 ## Fluxo Alternativo III - Atributos inválidos.
 | Ações do ator | Ações do sistema |
 | :-----------------: | :-----------------: | 
-| 5.3 - Escolhe editar os atributos e informa um número que ultrapasse a quantidade permitida de acordo com a distribuição de pontos disponível, ou um carácter não numérico. | 5.3 - Mostra uma mensagem de erro, informando para escolher um número válido ou apenas caracteres numéricos. | 
+| 5.3 - Escolhe editar os atributos e informa um número que ultrapasse a quantidade permitida de acordo com a distribuição de pontos disponível, ou um carácter não numérico. | 6.3 - Mostra uma mensagem de erro, informando para escolher um número válido ou apenas caracteres numéricos. | 
 | 7.3 - Informa os atributos válidos  | 8.3 - Mostra a ficha preenchida com os dados fornecidos, caso o nível informado for diferente de "1", inicia o Fluxo Alternativo I. |   
 
 > Obs. as seções a seguir apenas serão utilizadas na segunda unidade do PDSWeb (segundo orientações do gerente do projeto).
