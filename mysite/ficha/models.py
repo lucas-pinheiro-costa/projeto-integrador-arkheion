@@ -1,0 +1,58 @@
+from django.db import models
+
+# Create your models here.
+
+class Pericia(models.Model):
+    nome = models.CharField(max_length = 200, verbose_name="Perícia")
+    bonus = models.IntegerField(default=0, verbose_name="Bônus")
+    atributo = models.CharField(max_length= 200, verbose_name="Atributo chave") #fazer responsivo
+    treinado = models.BooleanField(default=False, verbose_name="Treinado")
+
+class Ataque (models.Model):
+    nome = models.CharField(max_length = 200, verbose_name="Nome do Ataque")
+    descricao = models.TextField(verbose_name="Descrição do Ataque")
+    categoria = models.CharField(max_length = 200, verbose_name="Tipo")
+    dano = models.CharField(max_length = 200, verbose_name="Dano")
+    tipo_dano = models.CharField(max_length = 200, verbose_name="Tipo de Dano")
+    pericia = models.CharField(max_length = 200, verbose_name="Pericia Usada")
+    resistencia = models.CharField(max_length = 200, verbose_name="Resistencia")
+
+class Atributo(models.Model):
+    nome = models.CharField(max_length = 200, verbose_name="Atributo")                   
+    valor = models.IntegerField (default = 0, verbose_name="Valor")
+    bonus = models.IntegerField (default = 0, verbose_name="Bonus")
+
+class Classe(models.Model):
+    nome = models.CharField(max_length = 200, verbose_name="Nome")
+    nivel = models.IntegerField(default=0, verbose_name="Nível")
+    bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias")
+    proficiencia = models.TextField (verbose_name="Proficiências")
+    vida = models.IntegerField(default=0, verbose_name="Vida")
+    mana =  models.IntegerField(default=0, verbose_name="Mana")
+
+class Habilidade(models.Model):
+    nome = models.CharField(max_length = 200, verbose_name="Nome")   
+    descricao = models.TextField(verbose_name="Descrição do Ataque")
+    categoria = models.CharField(max_length = 200, verbose_name="Tipo")
+    origem = models.CharField(max_length = 200, verbose_name="Origem")
+    ativo = models.BooleanField(default=False, verbose_name="Ativo")
+
+class Origem(models.Model):
+    nome = models.CharField(max_length = 200, verbose_name="Nome")
+    bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias")
+
+class Raça(models.Model):
+    nome = models.CharField(max_length = 200, verbose_name="Nome")
+    bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias") 
+
+class Ficha(models.Model):
+    nome = models.CharField(max_length = 200, verbose_name="Nome")
+    nivel = models.IntegerField(default=0, verbose_name="Nível")
+    divindade = models.CharField(max_length = 200, verbose_name="divindade")
+    cd = models.CharField(max_length = 200, verbose_name="CD de Magias")
+    ca = models.CharField(max_length = 200, verbose_name="Classe de Armadura") #fazer responsivo
+    vida_atual = models.IntegerField(default=0, verbose_name="Vida Atual") #fazer responsivo
+    vida_max = models.IntegerField(default=0, verbose_name="Vida Máxima") #fazer responsivo
+    mana_atual =  models.IntegerField(default=0, verbose_name="Mana Atual") #fazer responsivo
+    mana_max =  models.IntegerField(default=0, verbose_name="Mana Máxima") #fazer responsivo
+    exp = models.IntegerField(default=0, verbose_name="Experiência")
