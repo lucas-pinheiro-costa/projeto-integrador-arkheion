@@ -1,6 +1,6 @@
 # CDU005. Utilizar Ficha de Personagem - Alterar Mana ou Vida.
 
-- **Ator principal**: Jogador
+- **Ator principal**: Usuário
 - **Atores secundários**: ---
 - **Resumo**: O usuário usa uma ficha de personagem.
 - **Pré-condição**: Estar logado; ter uma ficha já feita e editada.
