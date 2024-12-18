@@ -20,6 +20,7 @@ local_settings.py
 .ssh/
 .vimrc
 .virtualenvs/
+.bash_history
 README.txt
 
 
