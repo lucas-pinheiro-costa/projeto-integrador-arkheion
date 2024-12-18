@@ -5,6 +5,7 @@ from django.db import models
 class Pericia(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Perícia")
     bonus = models.IntegerField(default=0, verbose_name="Bônus")
+    atributo = models.CharField(max_length= 200, verbose_name="Atributo chave") #fazer responsivo
     treinado = models.BooleanField(default=False, verbose_name="Treinado")
 
 class Ataque (models.Model):
@@ -44,41 +45,6 @@ class Raça(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias") 
 
-class Item(models.Model):
-    nome = models.CharField(max_length = 200, verbose_name="Nome")
-    descricao = models.TextField(verbose_name="Descrição do Ataque")
-    categoria = models.CharField(max_length = 200, verbose_name="Tipo")
-    bonus = models.IntegerField(default=0, verbose_name="Bonus")
-    equipavel = models.BooleanField(default=False, verbose_name="Equipavel")
-    ativo = models.BooleanField(default=False, verbose_name="Ativo")
-    peso = models.IntegerField(default=0, verbose_name="Peso")
-
-class Divindade(models.Model):
-    nome = models.CharField(max_length = 200, verbose_name="Nome")
-    deveres_restricoes = models.TextField(verbose_name="Obrigações e Restrições")
-    arma = models.CharField(max_length = 200, verbose_name="Arma preferida")
-    simbolo = models.CharField(max_length = 200, verbose_name="Símbolo Sagrado")
-    bonus = models.IntegerField(default=0, verbose_name="Bonus")
-
-class Descrição(models.Model):
-    aparencia = models.TextField(verbose_name="Aparência")
-    personalidade = models.TextField(verbose_name="Personalidade")
-    historico = models.TextField(verbose_name="Histórico")
-    objetivos = models.TextField(verbose_name="Objetivos")
-    anotacoes = models.TextField(verbose_name="Anotações")  
-
-class Magia(models.Model):
-    nome = models.CharField(max_length = 200, verbose_name="Nome")  
-    descricao = models.TextField(verbose_name="Descrição do Ataque")
-    origem = models.CharField(max_length = 200, verbose_name="Origem")
-    alcance = models.CharField(max_length = 200, verbose_name="Alcance")
-    resistencia = models.CharField(max_length = 200, verbose_name="Resistência")
-    divina = models.BooleanField (default=False, verbose_name="Divina")
-    arcana = models.BooleanField(default=False, verbose_name="Arcana")
-    alvo = models.CharField(max_length = 200, verbose_name="Alvo")
-    escola = models.CharField(max_length = 200, verbose_name="Escola")
-    circulo = models.CharField(max_length = 200, verbose_name="Círculo")
-
 class Ficha(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     nivel = models.IntegerField(default=0, verbose_name="Nível")
@@ -90,9 +56,9 @@ class Ficha(models.Model):
     mana_atual =  models.IntegerField(default=0, verbose_name="Mana Atual")
     mana_max =  models.IntegerField(default=0, verbose_name="Mana Máxima")
     exp = models.IntegerField(default=0, verbose_name="Experiência")
-    
 
 class Usuario(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     email = models.EmailField(verbose_name="Email")
     senha = models.CharField(max_length = 200, verbose_name="Senha")
+
