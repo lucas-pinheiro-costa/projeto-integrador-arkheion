@@ -4,9 +4,9 @@
 
 | Data |  Descrição | Autor(es) |
 | :-: | - | - |
-| 04/11/2024| Versão inicial do documento. |Agnes Barbosa, Nathan Cavalcante, Kauan Félix, Wellington Coutinho e Wilson Aguiar. |
+| 04/11/2024| Versão inicial do documento. |Agnes Barbosa, Nathan Cavalcante, Wellington Coutinho e Wilson Aguiar. |
 | 05/12/2024| Edição de dados do 4º tópico, Descrição do Ambiente dos Usuário . |Agnes Barbosa. |
-|  |  |  |
+| 12/12/2024 | Ajustes de requisitos funcionais e não funcionais | Agnes Barbosa e Nathan Cavalcante |
 
 ## 1. Nome do Projeto
 
@@ -16,16 +16,16 @@
 
 | Tópico | Descrição |
 | :-: | - |
-| **O problema** | Falta de opções de fichas online para o sistema de RPG Tormenta 20 que integrem funcionalidades de grupo como a formação de “mesa” com formas do “mestre” visualizar e alterar as fichas dos jogadores, que seja fácil, prático e intuitivo para novos jogadores. |
+| **O problema** | Falta de opções de fichas online para o sistema de RPG Tormenta 20 que seja fácil, prático e intuitivo para novos jogadores. |
 | **Afeta** | Jogadores de RPG de mesa. |
 | **Cujo impacto é** | Evasão de novos jogadores por não entender alguma regra ou até mesmo não saber como preencher uma ficha física, além de dificultar o processo do jogo que muitas vezes é interrompido por informações perdidas da “campanha” ou pela demora de obter informações no livro guia. |
-| **Uma boa solução seria** | Uma plataforma única de forma resumida, clara e de fácil acesso, permitindo que tanto jogadores quanto mestres consigam gerenciar seus recursos da melhor forma possível. |
+| **Uma boa solução seria** | Uma plataforma única de forma resumida, clara e de fácil acesso, permitindo que jogadores consigam gerenciar seus recursos da melhor forma possível. |
 
 ## 3. Descrição dos Usuários
 
 | Nome | Descrição | Responsabilidades |
 | :-: | - | - |
-| Jogadores de RPG de mesa. | Utilizam o produto para organizar e gerenciar as fichas dos personagens, bem como criar partidas de jogo, conhecidas como “mesas de jogo”, de RPG de mesa. | <p>- Preencher e atualizar fichas de personagens.</p> <p>- Criar e gerenciar mesas de jogo.</p> <p>- Consultar regras e informações do jogo.</p> <p>- Coordenar ações durante as sessões de jogo.</p> <p>- Comunicar-se com outros jogadores e o mestre do jogo.</p>|
+| Jogadores de RPG de mesa. | Utilizam o produto para organizar e gerenciar as fichas dos personagens de RPG de mesa. | <p>- Preencher e atualizar fichas de personagens.</p> <p>- Consultar regras e informações do jogo.</p> <p>- Coordenar ações durante as sessões de jogo.</p> |
 
 ## 4. Descrição do Ambiente dos Usuários  
 
@@ -37,10 +37,7 @@ Atualmente, são usadas plataformas como Owlbear Rodeo, Roll20, Discord e Fantas
 
 O principal problema enfrentado pelos usuários é a ausência de uma plataforma que simplifique a criação de fichas de personagens e organize informações de forma acessível para mestres e jogadores. Atualmente, isso está sendo resolvido com o uso de plataformas únicas e integradas que permitam a criação e gestão de fichas de personagens e mesas de jogo. Para os mestres, essas ferramentas incluem funcionalidades como visualização e edição de fichas dos jogadores.  
 
-Portanto são necessárias ações como:  
-
-- **Para o mestre**: formas de organizar informações sobre monstros, ordens de iniciativa, NPCs e fichas dos jogadores.  
-- **Para os jogadores**: um sistema que facilite o acesso a informações sobre seus personagens, como magias, habilidades e poderes, ajudando-os a relembrar e utilizar recursos úteis durante a aventura.  
+Portanto é necessário um sistema que facilite o acesso a informações sobre seus personagens, como magias, habilidades e poderes, ajudando-os a relembrar e utilizar recursos úteis durante a aventura.  
 
 ## 6. Alternativas Concorrentes
 
@@ -68,12 +65,9 @@ Portanto são necessárias ações como:
 | **F01** | Efetuar login do usuário | O usuário tem acesso ao jogo e ao sistema. |
 | **F02** | Permitir que o usuário crie um perfil para vincular a ficha. | O personagem criar um perfil para que sua ficha seja vinculado a ele |
 | **F03** | O usuário deve poder visualizar, editar, atualizar e deletar fichas de personagem. | O usuário cria um novo personagem e uma ficha que contenha os atributos do personagem e possa editá-la. |
-| **F04** | Permitir que o usuário edite suas informações pessoais*|*Permitir que o usuário edite suas informações pessoais a qualquer momento. |
+| **F04** | Permitir que o usuário edite suas informações pessoais|Permitir que o usuário edite suas informações pessoais a qualquer momento. |
 | **F05** | Informações relevantes | A ficha precisa conter todas as informações relevantes para o jogo em fácil acesso. |
-| **F06** | Cálculos Automáticos. |<p>A ficha deve calcular automaticamente:</p><p>- **Perícias**: Com base nos atributos e modificadores, o sistema deve recalcular as perícias conforme o jogador faz alterações.</p><p>- ***Habilidades**: Habilidades que dependem dos atributos ou modificadores também devem ser recalculadas automaticamente.*</p><p>- **CD de Magias**: O sistema deve recalcular o CD de magias automaticamente com base nas alterações de habilidades e atributos do personagem.</p><p>- **Classe de Armadura (CA)**: A CA deve ser atualizada automaticamente quando o personagem modifica equipamentos, como armaduras.|
-| **F07** | Responsividade ao utilizar ficha | Equipamentos tais como armas, armaduras, itens mágicos, etc. e os efeitos desses equipamentos devem alterar as características da ficha (ex: CA, resistência, modificadores de perícias). Sobrecarga, o sistema deve calcular e aplicar automaticamente as penalidades e condições relacionadas à sobrecarga devido ao equipamento, como penalidades em movimentação. Armadura Pesada deve identificar se o personagem está usando uma armadura pesada e aplicar automaticamente as penalidades relacionadas, como redução de deslocamento. |
-| **F08** | Integração de Mesas | Permite a criação de mesas de RPG, onde o mestre tem acesso a uma visão do "escudo do mestre" com informações gerais sobre os personagens e NPCs (vida, mana, resistências, etc.) |
-| **F09** | Mensagens Privadas | Funcionalidade para o mestre enviar mensagens privadas aos jogadores da mesa. |
+| **F06** | Cálculos Automáticos. |<p>A ficha deve calcular automaticamente:</p><p>- **Perícias**: Com base nos atributos e modificadores, o sistema deve recalcular as perícias conforme o jogador faz alterações.</p><p>- ***Habilidades**: Habilidades que dependem dos atributos ou modificadores também devem ser recalculadas automaticamente.*</p><p>- **CD de Magias**: O sistema deve recalcular o CD de magias automaticamente com base nas alterações de habilidades e atributos do personagem.</p><p>- **Classe de Armadura (CA)**: A CA deve ser atualizada automaticamente quando o personagem modifica equipamentos, como armaduras. <p> - **Equipamentos:** Armas, armaduras, itens mágicos, etc. e os efeitos desses equipamentos devem alterar as características da ficha (ex: CA, resistência, modificadores de perícias). Sobrecarga, o sistema deve calcular e aplicar automaticamente as penalidades e condições relacionadas à sobrecarga devido ao equipamento, como penalidades em movimentação. Armadura Pesada deve identificar se o personagem está usando uma armadura pesada e aplicar automaticamente as penalidades relacionadas, como redução de deslocamento. |
 
 ## 9. Requisitos NÃO-FUNCIONAIS
 

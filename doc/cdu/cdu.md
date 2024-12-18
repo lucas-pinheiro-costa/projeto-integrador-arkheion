@@ -15,14 +15,4 @@
 7. [CDU-007 - Criar conta](cdu-007/detalhamento-007.md)
 8. CDU-008 - Editar conta
 9. CDU-009 - Excluir conta
-10. CDU-010 - Criar mesa
-11. CDU-011 - Editar mesa
-12. CDU-012 - Ver mesa
-13. CDU-013 - Excluir mesa
-14. CDU-014 - Convidar jogador a uma mesa
-15. CDU-015 - Remover jogador de uma mesa 
-16. CDU-016 - Alterar mestre de uma mesa
-17. CDU-017 - Entrar em uma mesa 
-18. CDU-018 - Sair de uma mesa
-19. CDU-019 - Vincular personagem a uma mesa
 
