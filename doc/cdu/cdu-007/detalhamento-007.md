@@ -1,6 +1,6 @@
 # CDU007. Criar conta.
 
-- **Ator principal**: Jogador
+- **Ator principal**: Usuário
 - **Atores secundários**: ---
 - **Resumo**: O usuário cria uma conta.
 - **Pré-condição**: ---

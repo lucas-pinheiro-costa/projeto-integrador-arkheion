@@ -1,6 +1,6 @@
 # CDU003. Excluir Ficha de Personagem.
 
-- **Ator principal**: Jogador
+- **Ator principal**: Usuário
 - **Atores secundários**: ---
 - **Resumo**: O usuário exclui uma ficha de personagem.
 - **Pré-condição**: Estar logado; ter uma ficha já feita.

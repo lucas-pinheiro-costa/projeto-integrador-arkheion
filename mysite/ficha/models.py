@@ -50,9 +50,15 @@ class Ficha(models.Model):
     nivel = models.IntegerField(default=0, verbose_name="Nível")
     divindade = models.CharField(max_length = 200, verbose_name="divindade")
     cd = models.CharField(max_length = 200, verbose_name="CD de Magias")
-    ca = models.CharField(max_length = 200, verbose_name="Classe de Armadura") #fazer responsivo
-    vida_atual = models.IntegerField(default=0, verbose_name="Vida Atual") #fazer responsivo
-    vida_max = models.IntegerField(default=0, verbose_name="Vida Máxima") #fazer responsivo
-    mana_atual =  models.IntegerField(default=0, verbose_name="Mana Atual") #fazer responsivo
-    mana_max =  models.IntegerField(default=0, verbose_name="Mana Máxima") #fazer responsivo
+    ca = models.CharField(max_length = 200, verbose_name="Classe de Armadura")
+    vida_atual = models.IntegerField(default=0, verbose_name="Vida Atual")
+    vida_max = models.IntegerField(default=0, verbose_name="Vida Máxima")
+    mana_atual =  models.IntegerField(default=0, verbose_name="Mana Atual")
+    mana_max =  models.IntegerField(default=0, verbose_name="Mana Máxima")
     exp = models.IntegerField(default=0, verbose_name="Experiência")
+
+class Usuario(models.Model):
+    nome = models.CharField(max_length = 200, verbose_name="Nome")
+    email = models.EmailField(verbose_name="Email")
+    senha = models.CharField(max_length = 200, verbose_name="Senha")
+
