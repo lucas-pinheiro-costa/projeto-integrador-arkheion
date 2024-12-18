@@ -6,7 +6,7 @@
 
 ## Modelo Relacional
 
-> Texto e imagem do Modelo Relacional...
+![Diagrama Entidade-Relacionamento](ER.png)
 
 ## Dicionário de Dados
 

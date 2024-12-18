@@ -1,5 +1,5 @@
 # CDU001. Criar Ficha de Personagem
-- **Ator principal**: Jogador
+- **Ator principal**: Usuário
 - **Atores secundários**: ---
 - **Resumo**: O usuário faz a sua ficha de personagem.
 - **Pré-condição**: Estar logado

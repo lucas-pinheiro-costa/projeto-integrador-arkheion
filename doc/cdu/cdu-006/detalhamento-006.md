@@ -1,6 +1,6 @@
 # CDU006. Logar usuário.
 
-- **Ator principal**: Jogador
+- **Ator principal**: Usuário
 - **Atores secundários**: ---
 - **Resumo**: O usuário loga em sua conta.
 - **Pré-condição**: Ter uma conta.
