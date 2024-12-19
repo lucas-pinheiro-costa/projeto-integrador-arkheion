@@ -1,4 +1,4 @@
-# CDU004. Utilizar Ficha de Personagem - Perícias.
+# CDU004. Utilizar Perícias.
 
 - **Ator principal**: Usuário
 - **Atores secundários**: ---
