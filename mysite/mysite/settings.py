@@ -37,7 +37,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'ficha'
+    'ficha',
+    'index',
 ]
 
 MIDDLEWARE = [
@@ -125,9 +126,13 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # default static files settings for PythonAnywhere.
 # see https://help.pythonanywhere.com/pages/DjangoStaticFiles for more info
-MEDIA_ROOT = '/home/pdsweb/mysite/media'
+MEDIA_ROOT = '/home/arkheion/mysite/media'
 MEDIA_URL = '/media/'
-STATIC_ROOT = '/home/pdsweb/mysite/static'
+# STATIC_ROOT = '/home/arkheion/mysite/static'
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+    '/home/arkheion/mysite/static',
+]
 STATIC_URL = '/static/'
 
 CSRF_TRUSTED_ORIGINS=['https://localhost:8000']
