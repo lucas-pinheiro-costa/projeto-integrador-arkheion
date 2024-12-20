@@ -1,4 +1,4 @@
-# Guia do Desenvolvedor 
+# Guia do Desenvolvedor
 
 **Histórico de Alterações:**
 | Versão | Autor | Data |
@@ -43,7 +43,7 @@ $ git fetch origin
 - Deve ser verificado se o desenvolvedor se encontra da *branch* de trabalho;
 ~~~shell
 $ git status
-~~~ 
+~~~
 - Caso não esteja no lugar certo, deve acessar a *branch* de trabalho;
 ~~~shell
 $ git checkout branch-de-trabalho
@@ -75,7 +75,7 @@ flowchart TD
     commit2[$ git commit -m ''Descreve implementação realizada.'']
     push[$ git push]
     merge[Criar um Pull Request para a branch de trabalho]
-    
+
     inicio --> fetch
     fetch --> status
     status --> se1
@@ -89,3 +89,16 @@ flowchart TD
     se2 -->|não| edita
     se2 -->|sim| merge
 ```
+
+## E. Atualização da Aplicação no Pythonanywhere
+
+- Inicialmente, o repositório local DEVE ser sincronizado com as possíveis novidades do repositório remoto (*origin*);
+~~~shell
+$ git fetch origin
+~~~
+- Deve ser utilizada a senha local '4rkh310n!4dm1n'
+
+## F. Acesso à Aplicação de Administração no Pythonanywhere
+
+- Utilizar o endereço http://arkheion.pythonanywhere.com
+- Utilizar as credenciais 'admin' e senha '4rkh310n'
