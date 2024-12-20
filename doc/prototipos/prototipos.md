@@ -7,8 +7,6 @@ flowchart TD
     A[Index] --- B[Login/Cadastro]
     B --- C[Meus personagens]
     C --- D[Ficha de Personagem]
-    C --- E[Minhas mesas]
-    E --- F[Mesa]
 ```
 
 [Link para o protótipo no Figma](https://www.figma.com/design/5HkprkVqT7eL0Uj8PekuEQ/Arkheion?node-id=0-1&t=jG22orVcYEbwFbH8-1)
@@ -28,11 +26,3 @@ flowchart TD
 ## D. Tela 4: Ficha (Combate)
 > A tela mostrando uma ficha de personagem.
 <img src="tela_ficha_combate.png" width="900" height="709" />
-
-## E. Tela 5: Minhas mesas
-> A tela mostrando as mesas que o usuário está participando, seja como jogador ou como mestre.
-<img src="tela_minhas_mesas.png" width="900" height="709" />
-
-## F. Tela 6: Mesa (Escudo do mestre)
-> A tela mostrando uma mesa, na visão do mestre.
-<img src="tela_mesa.png" width="900" height="709" />

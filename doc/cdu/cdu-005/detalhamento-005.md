@@ -1,4 +1,4 @@
-# CDU005. Utilizar Ficha de Personagem - Alterar Mana ou Vida.
+# CDU005. Alterar Mana ou Vida.
 
 - **Ator principal**: Usuário
 - **Atores secundários**: ---
