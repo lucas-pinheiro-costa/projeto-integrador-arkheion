@@ -30,20 +30,29 @@ class Classe(models.Model):
     vida = models.IntegerField(default=0, verbose_name="Vida")
     mana =  models.IntegerField(default=0, verbose_name="Mana")
 
-class Habilidade(models.Model):
-    nome = models.CharField(max_length = 200, verbose_name="Nome")   
-    descricao = models.TextField(verbose_name="Descrição do Ataque")
-    categoria = models.CharField(max_length = 200, verbose_name="Tipo")
-    origem = models.CharField(max_length = 200, verbose_name="Origem")
-    ativo = models.BooleanField(default=False, verbose_name="Ativo")
-
 class Origem(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias")
 
-class Raça(models.Model):
+class Raca(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias") 
+
+class Habilidade(models.Model):
+    ORIGEM = {
+        'rc': 'Raça',
+        'or': 'Origem',
+        'cl': 'Classe',
+        'ou': 'Outro',
+    }
+    nome = models.CharField(max_length = 200)   
+    descricao = models.TextField("Descrição do Ataque")
+    origem = models.CharField(max_length = 2, choices=ORIGEM)
+    ativo = models.BooleanField(default=False)
+    raca_pers = models.ForeignKey(Raca, on_delete=models.CASCADE, null=True, blank=True)
+    origem_pers = models.ForeignKey(Origem, on_delete=models.CASCADE, null=True, blank=True)
+    classe_pers = models.ForeignKey(Classe, on_delete=models.CASCADE, null=True, blank=True)
+
 
 class Ficha(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
