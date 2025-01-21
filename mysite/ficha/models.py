@@ -5,7 +5,7 @@ from django.db import models
 class Pericia(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Perícia")
     bonus = models.IntegerField(default=0, verbose_name="Bônus")
-    atributo = models.CharField(max_length= 200, verbose_name="Atributo chave") #fazer responsivo
+    atributo = models.ForeignKey('Atributo', on_delete=models.SET_NULL, null=True, blank=True) #fazer responsivo
     treinado = models.BooleanField(default=False, verbose_name="Treinado")
 
 class Ataque (models.Model):
