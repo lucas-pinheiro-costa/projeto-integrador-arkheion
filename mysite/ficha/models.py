@@ -20,7 +20,7 @@ class Ataque (models.Model):
 class Atributo(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Atributo")                   
     valor = models.IntegerField (default = 0, verbose_name="Valor")
-    bonus = models.IntegerField (default = 0, verbose_name="Bonus")
+    bonus = models.IntegerField (default = 0, verbose_name="Bônus")
 
 class Classe(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
