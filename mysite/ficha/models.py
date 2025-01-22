@@ -14,7 +14,7 @@ class Ataque (models.Model):
     categoria = models.CharField(max_length = 200, verbose_name="Tipo")
     dano = models.CharField(max_length = 200, verbose_name="Dano")
     tipo_dano = models.CharField(max_length = 200, verbose_name="Tipo de Dano")
-    pericia = models.CharField(max_length = 200, verbose_name="Pericia Usada")
+    pericia = models.ForeignKey('Perícia', on_delete=models.SET_NULL, null=True, blank=True)
     resistencia = models.CharField(max_length = 200, verbose_name="Resistencia")
 
 class Atributo(models.Model):
