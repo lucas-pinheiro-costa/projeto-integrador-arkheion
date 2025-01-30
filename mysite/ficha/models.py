@@ -29,6 +29,8 @@ class Classe(models.Model):
     proficiencia = models.TextField (verbose_name="Proficiências")
     vida = models.IntegerField(default=0, verbose_name="Vida")
     mana =  models.IntegerField(default=0, verbose_name="Mana")
+    pericias = models.ManyToManyField(Pericia, on_delete=models.SET_NULL, null=True, blank=True) #uma classe possui muitas pericias, uma pericia está em muitas classes.
+    #habilidades = models.ManyToManyField("Habilidade", on_delete=models.SET_NULL, null=True, blank=True) 
 
 class Origem(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
