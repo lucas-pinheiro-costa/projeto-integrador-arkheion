@@ -4,42 +4,72 @@ from django.db import models
 
 class Pericia(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Perícia")
-    bonus = models.IntegerField(default=0, verbose_name="Bônus")
-    atributo = models.ForeignKey('Atributo', on_delete=models.SET_NULL, null=True, blank=True) #fazer responsivo
-    treinado = models.BooleanField(default=False, verbose_name="Treinado")
+    atributo = models.ManyToManyField('Atributo', through="PericiaAtributoChave") #fazer responsivo
 
-class Ataque (models.Model):
-    nome = models.CharField(max_length = 200, verbose_name="Nome do Ataque")
-    descricao = models.TextField(verbose_name="Descrição do Ataque")
-    categoria = models.CharField(max_length = 200, verbose_name="Tipo")
-    dano = models.CharField(max_length = 200, verbose_name="Dano")
-    tipo_dano = models.CharField(max_length = 200, verbose_name="Tipo de Dano")
-    pericia = models.ForeignKey('Perícia', on_delete=models.SET_NULL, null=True, blank=True)
-    resistencia = models.CharField(max_length = 200, verbose_name="Resistencia")
+    def __str__(self):
+        return self.nome 
 
 class Atributo(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Atributo")                   
     valor = models.IntegerField (default = 0, verbose_name="Valor")
-    bonus = models.IntegerField (default = 0, verbose_name="Bônus")
+
+    def __str__(self):
+        return self.nome 
+
+class PericiaTreinada(models.Model):
+    ficha = models.ForeignKey("Ficha", on_delete=models.SET_NULL, null=True,blank=True)
+    pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True,blank=True)
+    treinado = models.BooleanField(default=False, verbose_name="Treinado")
+
+class Ataque (models.Model):
+    TIPO_DO_DANO = {
+        'imp': 'Impacto',
+        'per': 'Perfuração',
+        'cor': 'Corte',
+        'men': 'Mental',
+        'acd': 'Ácido',
+        'ele': 'Eletricidade',
+        'esc': 'Essência',
+        'fog': 'Fogo',
+        'fri': 'Frio',
+        'luz': 'Luz',
+        'tre': 'Trevas',
+        'ven': 'Veneno'
+    }
+    nome = models.CharField(max_length = 200, verbose_name="Nome do Ataque")
+    descricao = models.TextField(verbose_name="Descrição do Ataque")
+    dano = models.CharField(max_length = 200, verbose_name="Dano")
+    tipo_dano = models.CharField(max_length = 3, choices=TIPO_DO_DANO, verbose_name="Tipo de Dano")
+    pericia = models.ForeignKey('Pericia', on_delete=models.SET_NULL, null=True, blank=True)
+    resistencia = models.CharField(max_length = 200, verbose_name="Resistencia",default="---")
+
+    def __str__(self):
+        return self.nome 
 
 class Classe(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
-    nivel = models.IntegerField(default=0, verbose_name="Nível")
-    bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias")
+    descricao = models.TextField("Descrição de Classe")
+    nivel_classe = models.IntegerField(default=0, verbose_name="Nível")
     proficiencia = models.TextField (verbose_name="Proficiências")
-    vida = models.IntegerField(default=0, verbose_name="Vida")
-    mana =  models.IntegerField(default=0, verbose_name="Mana")
-    pericias = models.ManyToManyField(Pericia, verbose_name='Perícia') #uma classe possui muitas pericias, uma pericia está em muitas classes.
-    #habilidades = models.ManyToManyField("Habilidade", on_delete=models.SET_NULL, null=True, blank=True) 
+    vida_base = models.IntegerField(default=0, verbose_name="Vida base")
+    vida_por_nivel = models.IntegerField(default=0, verbose_name="Vida por nivel")
+    mana_base =  models.IntegerField(default=0, verbose_name="Mana base")
+    mana_por_nivel = models.IntegerField(default=0, verbose_name="Mana por nivel")
+    pericias_treinadas = models.ManyToManyField(Pericia, verbose_name="Perícias treinadas") #uma classe possui muitas pericias, uma pericia está em muitas classes. como escolher as pericias treinadas e fazer elas serem treinadas automaticamente.
+
+    def __str__(self):
+        return self.nome 
 
 class Origem(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
+    descricao = models.TextField("Descrição de Origem")
     bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias")
     def __str__(self):
         return self.nome
 
 class Raca(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
+    descricao = models.TextField("Descrição de Raça")
     bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias")
     def __str__(self):
         return self.nome
@@ -53,12 +83,15 @@ class Habilidade(models.Model):
         'ou': 'Outro',
     }
     nome = models.CharField(max_length = 200)   
-    descricao = models.TextField("Descrição do Ataque")
+    descricao = models.TextField("Descrição do Habilidade")
     origem = models.CharField(max_length = 2, choices=ORIGEM)
     ativo = models.BooleanField(default=False)
     raca_pers = models.ForeignKey(Raca, on_delete=models.CASCADE, null=True, blank=True)
     origem_pers = models.ForeignKey(Origem, on_delete=models.CASCADE, null=True, blank=True)
     classe_pers = models.ForeignKey(Classe, on_delete=models.CASCADE, null=True, blank=True)
+
+    def __str__(self):
+        return self.nome 
 
 
 class Ficha(models.Model):
@@ -78,10 +111,15 @@ class Ficha(models.Model):
     origens = models.ManyToManyField(Origem) #uma ficha possui uma origem, uma origem está em diversas fichas.
     classes = models.ManyToManyField(Classe) #uma ficha possui muitas classes, uma classe está em diversas fichas.
     ataques = models.ManyToManyField(Ataque) #uma ficha possui muitos ataques, um ataque está em diversas fichas.
-    pericias = models.ManyToManyField(Pericia) #uma ficha possui muitas pericias, uma pericia está em diversas fichas.
+    pericias = models.ManyToManyField(Pericia, through=PericiaTreinada) #uma ficha possui muitas pericias, uma pericia está em diversas fichas.
+
+    def __str__(self):
+        return self.nome 
 
 class Usuario(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     email = models.EmailField(verbose_name="Email")
     senha = models.CharField(max_length = 200, verbose_name="Senha")
 
+    def __str__(self):
+        return self.nome 
