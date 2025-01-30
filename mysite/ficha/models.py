@@ -29,16 +29,21 @@ class Classe(models.Model):
     proficiencia = models.TextField (verbose_name="Proficiências")
     vida = models.IntegerField(default=0, verbose_name="Vida")
     mana =  models.IntegerField(default=0, verbose_name="Mana")
-    pericias = models.ManyToManyField(Pericia, on_delete=models.SET_NULL, null=True, blank=True) #uma classe possui muitas pericias, uma pericia está em muitas classes.
+    pericias = models.ManyToManyField(Pericia, verbose_name='Perícia') #uma classe possui muitas pericias, uma pericia está em muitas classes.
     #habilidades = models.ManyToManyField("Habilidade", on_delete=models.SET_NULL, null=True, blank=True) 
 
 class Origem(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias")
+    def __str__(self):
+        return self.nome
 
 class Raca(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
-    bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias") 
+    bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias")
+    def __str__(self):
+        return self.nome
+
 
 class Habilidade(models.Model):
     ORIGEM = {
@@ -67,13 +72,13 @@ class Ficha(models.Model):
     mana_atual =  models.IntegerField(default=0, verbose_name="Mana Atual")
     mana_max =  models.IntegerField(default=0, verbose_name="Mana Máxima")
     exp = models.IntegerField(default=0, verbose_name="Experiência")
-    atributos = models.ManyToManyField(Atributo, on_delete=models.SET_NULL, null=True, blank=True) #uma ficha possui muitos atributos, um atributo está em diversas fichas.
-    habilidades = models.ManyToManyField(Habilidade, on_delete=models.SET_NULL, null=True, blank=True) #uma ficha possui muitas habilidades, uma habilidade está em diversas fichas.
-    racas = models.ForeignKey(Raca, on_delete=models.SET_NULL, null=True, blank=True) #uma ficha possui uma raça, uma raça está em diversas fichas.
-    origens = models.ForeignKey(Origem, on_delete=models.SET_NULL, null=True, blank=True) #uma ficha possui uma origem, uma origem está em diversas fichas.
-    classes = models.ManyToManyField(Classe, on_delete=models.SET_NULL, null=True, blank=True) #uma ficha possui muitas classes, uma classe está em diversas fichas.
-    ataques = models.ManyToManyField(Ataque, on_delete=models.SET_NULL, null=True, blank=True) #uma ficha possui muitos ataques, um ataque está em diversas fichas.
-    pericias = models.ManyToManyField(Pericia, on_delete=models.SET_NULL, null=True, blank=True) #uma ficha possui muitas pericias, uma pericia está em diversas fichas.
+    atributos = models.ManyToManyField(Atributo) #uma ficha possui muitos atributos, um atributo está em diversas fichas.
+    habilidades = models.ManyToManyField(Habilidade) #uma ficha possui muitas habilidades, uma habilidade está em diversas fichas.
+    racas = models.ManyToManyField(Raca) #uma ficha possui uma raça, uma raça está em diversas fichas.
+    origens = models.ManyToManyField(Origem) #uma ficha possui uma origem, uma origem está em diversas fichas.
+    classes = models.ManyToManyField(Classe) #uma ficha possui muitas classes, uma classe está em diversas fichas.
+    ataques = models.ManyToManyField(Ataque) #uma ficha possui muitos ataques, um ataque está em diversas fichas.
+    pericias = models.ManyToManyField(Pericia) #uma ficha possui muitas pericias, uma pericia está em diversas fichas.
 
 class Usuario(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
