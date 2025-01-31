@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <meta http-equiv='X-UA-Compatible' content='IE=edge'>
+    <title>{% block title %}Arkheion{% endblock %}</title>
+    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
+</head>
+<body>
+    <header> <!--Barra superior-->
+        <div class="container">
+                <nav class="navbar is-light" role="navigation" aria-label="main navigation"> 
+                    <div class="navbar-brand"> <!--Título Arkheion, botão para página index-->
+                        <a class="navbar-item" href="{% url 'ficha:index' %}">
+                        <strong>Arkheion</strong>
+                        </a>
+                    </div>
+        
+                    <div class="navbar-menu">
+                        <div class="navbar-start"> <!--Botão nav para a aba de personagens--> <!--Fazer if else se estiver logado depois-->
+                            <div class="navbar-item">
+                                <div class="buttons">
+                                    <a class="button is-light" href="{% url 'ficha:personagens' %}"> <!--href provisório-->
+                                        Personagens
+                                    </a>
+                                </div>
+                            </div>
+        
+                            <div class="navbar-item"> <!--Botão nav para a aba de regras-->
+                                <div class="buttons">
+                                    <a class="button is-light" href="index.html"> <!--href provisório-->
+                                        Regras
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <div class="navbar-end"> <!--Botão nav para entrar na página--> <!--Fazer if else se estiver logado depois-->
+                        <div class="navbar-item">
+                        <div class="buttons">
+                            <a class="button is-dark" href="{% url 'ficha:personagens' %}"> <!--href provisório-->
+                            <strong>Entre aqui</strong>
+                            </a>
+                        </div>
+                        </div>
+                    </div>
+                </nav>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="container">
+            {% block conteudo %}{% endblock %}
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="content has-text-centered">
+            {%block footer %}{% endblock %}
+        </div>
+    </footer>
+</body>
+</html>
