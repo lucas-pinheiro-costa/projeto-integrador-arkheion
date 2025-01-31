@@ -18,7 +18,7 @@ class Atributo(models.Model):
 class PericiaTreinada(models.Model):
     ficha = models.ForeignKey("Ficha", on_delete=models.SET_NULL, null=True,blank=True)
     pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True,blank=True)
-    atributo = models.ManyToManyField('Atributo', through="AtributoFicha",related_name="atributoFicha")
+    atributo_chave = models.ManyToManyField('AtributoFicha', verbose_name="Atributo Chave", related_name="atributoChave") #uma pericia possui muitos atributos, um atributo está em diversas pericias.
     treinado = models.BooleanField(default=False, verbose_name="Treinado")
     valor = models.IntegerField(default=0)
 
@@ -31,7 +31,7 @@ class AtributoFicha(models.Model):
     valor = models.CharField(max_length = 200, verbose_name="Atributo")         
 
     def __str__(self):
-        return self.nome 
+        return self.ficha.nome 
 
 class Ataque (models.Model):
     TIPO_DO_DANO = {
