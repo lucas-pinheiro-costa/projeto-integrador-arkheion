@@ -3,16 +3,14 @@ from django.db import models
 # Create your models here.
 
 class Pericia(models.Model):
-    nome = models.CharField(max_length = 200, verbose_name="Perícia")
-    atributo = models.ManyToManyField('Atributo') #fazer responsivo
-    valor = models.IntegerField(default=0)
+    nome = models.CharField(max_length = 200, verbose_name="Perícia") #fazer responsivo
 
     def __str__(self):
         return self.nome 
 
 class Atributo(models.Model):
-    nome = models.CharField(max_length = 200, verbose_name="Atributo")                   
-    valor = models.IntegerField (default = 0, verbose_name="Valor")
+    nome = models.CharField(max_length = 200, verbose_name="Atributo")                 
+    ordem = models.IntegerField(default=1)
 
     def __str__(self):
         return self.nome 
@@ -20,7 +18,20 @@ class Atributo(models.Model):
 class PericiaTreinada(models.Model):
     ficha = models.ForeignKey("Ficha", on_delete=models.SET_NULL, null=True,blank=True)
     pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True,blank=True)
+    atributo = models.ManyToManyField('Atributo', through="AtributoFicha",related_name="atributoFicha")
     treinado = models.BooleanField(default=False, verbose_name="Treinado")
+    valor = models.IntegerField(default=0)
+
+    def __str__(self):
+        return self.pericia.nome 
+    
+class AtributoFicha(models.Model):      
+    atributo = models.ForeignKey("Atributo", on_delete=models.SET_NULL, null=True,blank=True)
+    ficha = models.ForeignKey("Ficha", on_delete=models.SET_NULL, null=True,blank=True)
+    valor = models.CharField(max_length = 200, verbose_name="Atributo")         
+
+    def __str__(self):
+        return self.nome 
 
 class Ataque (models.Model):
     TIPO_DO_DANO = {
@@ -107,7 +118,7 @@ class Ficha(models.Model):
     mana_atual =  models.IntegerField(default=0, verbose_name="Mana Atual")
     mana_max =  models.IntegerField(default=0, verbose_name="Mana Máxima")
     exp = models.IntegerField(default=0, verbose_name="Experiência")
-    atributos = models.ManyToManyField(Atributo) #uma ficha possui muitos atributos, um atributo está em diversas fichas.
+    atributos = models.ManyToManyField(Atributo, through="AtributoFicha") #uma ficha possui muitos atributos, um atributo está em diversas fichas.
     habilidades = models.ManyToManyField(Habilidade) #uma ficha possui muitas habilidades, uma habilidade está em diversas fichas.
     racas = models.ManyToManyField(Raca) #uma ficha possui uma raça, uma raça está em diversas fichas.
     origens = models.ManyToManyField(Origem) #uma ficha possui uma origem, uma origem está em diversas fichas.

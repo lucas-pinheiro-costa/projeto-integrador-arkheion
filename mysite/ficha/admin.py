@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Ficha, Pericia, Atributo, Ataque, Classe, Origem, Raca, Habilidade, PericiaTreinada
+from .models import Ficha, Pericia, Atributo, Ataque, Classe, Origem, Raca, Habilidade, PericiaTreinada, AtributoFicha
 
 admin.site.register(Ficha)
 admin.site.register(Pericia)
@@ -10,3 +10,4 @@ admin.site.register(Ataque)
 admin.site.register(Habilidade)
 admin.site.register(Raca)
 admin.site.register(PericiaTreinada)
+admin.site.register(AtributoFicha)
