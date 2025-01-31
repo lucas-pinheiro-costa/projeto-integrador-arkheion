@@ -4,7 +4,8 @@ from django.db import models
 
 class Pericia(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Perícia")
-    atributo = models.ManyToManyField('Atributo', through="PericiaAtributoChave") #fazer responsivo
+    atributo = models.ManyToManyField('Atributo') #fazer responsivo
+    valor = models.IntegerField(default=0)
 
     def __str__(self):
         return self.nome 
@@ -48,7 +49,7 @@ class Ataque (models.Model):
 
 class Classe(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
-    descricao = models.TextField("Descrição de Classe")
+    descricao = models.TextField("Descrição de Classe", null=True,blank=True)
     nivel_classe = models.IntegerField(default=0, verbose_name="Nível")
     proficiencia = models.TextField (verbose_name="Proficiências")
     vida_base = models.IntegerField(default=0, verbose_name="Vida base")
@@ -62,15 +63,15 @@ class Classe(models.Model):
 
 class Origem(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
-    descricao = models.TextField("Descrição de Origem")
-    bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias")
+    descricao = models.TextField("Descrição de Origem", null=True,blank=True)
+    poderes_concedidos_origem = models.CharField(max_length = 200, default=0, verbose_name="Poderes Concedidos")
     def __str__(self):
         return self.nome
 
 class Raca(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
-    descricao = models.TextField("Descrição de Raça")
-    bonus_pericia = models.IntegerField(default=0, verbose_name="Bonus de Perícias")
+    descricao = models.TextField("Descrição de Raça", null=True,blank=True)
+    poderes_concedidos_raca = models.CharField(max_length = 200, default=0, verbose_name="Poderes Concedidos")
     def __str__(self):
         return self.nome
 
@@ -95,6 +96,7 @@ class Habilidade(models.Model):
 
 
 class Ficha(models.Model):
+    #dono = models.ForeignKey("Usuario", on_delete=models.CASCADE)
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     nivel = models.IntegerField(default=0, verbose_name="Nível")
     divindade = models.CharField(max_length = 200, verbose_name="divindade")
@@ -111,7 +113,7 @@ class Ficha(models.Model):
     origens = models.ManyToManyField(Origem) #uma ficha possui uma origem, uma origem está em diversas fichas.
     classes = models.ManyToManyField(Classe) #uma ficha possui muitas classes, uma classe está em diversas fichas.
     ataques = models.ManyToManyField(Ataque) #uma ficha possui muitos ataques, um ataque está em diversas fichas.
-    pericias = models.ManyToManyField(Pericia, through=PericiaTreinada) #uma ficha possui muitas pericias, uma pericia está em diversas fichas.
+    pericias = models.ManyToManyField(Pericia, through="PericiaTreinada",related_name="periciaTreinada") #uma ficha possui muitas pericias, uma pericia está em diversas fichas.
 
     def __str__(self):
         return self.nome 
