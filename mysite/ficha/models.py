@@ -9,7 +9,15 @@ class Pericia(models.Model):
         return self.nome 
 
 class Atributo(models.Model):
-    nome = models.CharField(max_length = 200, verbose_name="Atributo")                 
+    ATRIBUTO = {
+        'for': 'Força',
+        'des': 'Destreza',
+        'con': 'Constituição',
+        'int': 'Inteligência',
+        'sab': 'Sabedoria',
+        'car': 'Carisma'
+        }
+    nome = models.CharField(max_length = 3, choices=ATRIBUTO, verbose_name="Atributo")                 
     ordem = models.IntegerField(default=1)
 
     def __str__(self):
@@ -20,15 +28,34 @@ class PericiaTreinada(models.Model):
     pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True,blank=True)
     atributo_chave = models.ManyToManyField('AtributoFicha', verbose_name="Atributo Chave", related_name="atributoChave") #uma pericia possui muitos atributos, um atributo está em diversas pericias.
     treinado = models.BooleanField(default=False, verbose_name="Treinado")
-    valor = models.IntegerField(default=0)
+    bonus_treino = 0
 
     def __str__(self):
-        return self.pericia.nome 
+        return self.pericia.nome
+    
+    def verificarTreino(self):
+        if self.treinado:
+            if self.ficha.nivel > 0 and self.ficha.nivel <= 5:
+                self.bonus_treino = 2
+            if self.ficha.nivel > 6 and self.ficha.nivel <= 14:
+                self.bonus_treino = 4
+            if self.ficha.nivel < 15:
+                self.bonus_treino = 6
+
+        return self.bonus_treino
+    
+    def calcularValor(self):
+        self.verificarTreino()
+        valor = ((self.ficha.nivel)//2) + self.atributo_chave.valor + self.bonus_treino    
+        return valor
+    
+    def adicionarBonus(self, args):
+        return self.calcularValor() + args
     
 class AtributoFicha(models.Model):      
     atributo = models.ForeignKey("Atributo", on_delete=models.SET_NULL, null=True,blank=True)
     ficha = models.ForeignKey("Ficha", on_delete=models.SET_NULL, null=True,blank=True)
-    valor = models.CharField(max_length = 200, verbose_name="Atributo")         
+    valor = models.CharField(max_length = 200, verbose_name="Valor")         
 
     def __str__(self):
         return self.ficha.nome 
@@ -61,7 +88,7 @@ class Ataque (models.Model):
 class Classe(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     descricao = models.TextField("Descrição de Classe", null=True,blank=True)
-    nivel_classe = models.IntegerField(default=0, verbose_name="Nível")
+    nivel_classe = models.IntegerField(default=1, verbose_name="Nível")
     proficiencia = models.TextField (verbose_name="Proficiências")
     vida_base = models.IntegerField(default=0, verbose_name="Vida base")
     vida_por_nivel = models.IntegerField(default=0, verbose_name="Vida por nivel")
@@ -118,6 +145,8 @@ class Ficha(models.Model):
     mana_atual =  models.IntegerField(default=0, verbose_name="Mana Atual")
     mana_max =  models.IntegerField(default=0, verbose_name="Mana Máxima")
     exp = models.IntegerField(default=0, verbose_name="Experiência")
+
+    #relacionamentos
     atributos = models.ManyToManyField(Atributo, through="AtributoFicha") #uma ficha possui muitos atributos, um atributo está em diversas fichas.
     habilidades = models.ManyToManyField(Habilidade) #uma ficha possui muitas habilidades, uma habilidade está em diversas fichas.
     racas = models.ManyToManyField(Raca) #uma ficha possui uma raça, uma raça está em diversas fichas.
@@ -127,7 +156,19 @@ class Ficha(models.Model):
     pericias = models.ManyToManyField(Pericia, through="PericiaTreinada",related_name="periciaTreinada") #uma ficha possui muitas pericias, uma pericia está em diversas fichas.
 
     def __str__(self):
-        return self.nome 
+        return self.nome
+    
+    def calcularVida(self):
+        const = 0
+        for atributo in self.atributos.all():
+            if atributo.nome == 'con':
+                const = atributo.valor
+        vida_total = self.classes.vida_base + const + ((self.classes.vida_por_nivel + const) * self.nivel)
+        return vida_total
+    
+    def calcularMana(self):
+        mana_total = self.classes.mana_base + (self.classes.mana_por_nivel) * self.nivel
+        return mana_total
 
 class Usuario(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
