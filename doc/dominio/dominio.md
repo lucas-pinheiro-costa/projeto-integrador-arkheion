@@ -1,6 +1,6 @@
 # Modelo de Domínio
 
-![Diagrama de classes de domínio](arkheion_classe_dominio.png)
+![Diagrama de classes de domínio](dominio_especifico.png)
 
 ## Glossário
 
