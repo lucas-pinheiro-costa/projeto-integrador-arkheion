@@ -205,7 +205,7 @@ class Ficha(models.Model):
         mana_total = self.classes.mana_base + (self.classes.mana_por_nivel) * self.nivel
         return mana_total
     
-    def subirNNiveis(self, args):
+    def setarNivel(self, args):
         self.nivel = args
         self.calcular_todas_pericias()
 
