@@ -169,7 +169,7 @@ class Habilidade(models.Model):
 
 
 class Ficha(models.Model):
-    #dono = models.ForeignKey("Usuario", on_delete=models.CASCADE)
+    dono = models.ForeignKey("Usuario", on_delete=models.CASCADE,null=True,blank=True)
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     nivel = models.IntegerField(default=0, verbose_name="Nível")
     divindade = models.CharField(max_length = 200, verbose_name="divindade")
