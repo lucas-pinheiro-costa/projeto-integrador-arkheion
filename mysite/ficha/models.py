@@ -3,7 +3,38 @@ from django.db import models
 # Create your models here.
 
 class Pericia(models.Model):
-    nome = models.CharField(max_length = 200, verbose_name="Perícia") #fazer responsivo
+    PERICIA = {
+    'acr': 'Acrobacia',    # Destreza
+    'ade': 'Adestramento', # Carisma
+    'atl': 'Atletismo',    # Força
+    'atu': 'Atuação',      # Carisma
+    'cav': 'Cavalgar',     # Destreza
+    'con': 'Conhecimento', # Inteligência
+    'cur': 'Cura',         # Sabedoria
+    'dip': 'Diplomacia',   # Carisma
+    'eng': 'Enganação',    # Carisma
+    'for': 'Fortitude',    # Constituição
+    'fur': 'Furtividade',  # Destreza
+    'gue': 'Guerra',       # Inteligência
+    'ini': 'Iniciativa',   # Destreza
+    'int': 'Intimidação',  # Carisma
+    'inu': 'Intuição',     # Sabedoria
+    'inv': 'Investigação', # Inteligência
+    'jog': 'Jogatina',     # Carisma
+    'lad': 'Ladinagem',    # Destreza
+    'lut': 'Luta',         # Força
+    'mis': 'Misticismo',   # Inteligência
+    'nob': 'Nobreza',      # Inteligência
+    'ofi': 'Ofício',       # Inteligência
+    'per': 'Percepção',    # Sabedoria
+    'pil': 'Pilotagem',    # Destreza
+    'pon': 'Pontaria',     # Destreza
+    'ref': 'Reflexos',     # Destreza
+    'rel': 'Religião',     # Sabedoria
+    'sob': 'Sobrevivência',# Sabedoria
+    'von': 'Vontade'       # Sabedoria
+    }
+    nome = models.CharField(max_length = 3, choices=PERICIA, verbose_name="Perícia") #fazer responsivo
 
     def __str__(self):
         return self.nome 
@@ -32,7 +63,7 @@ class PericiaTreinada(models.Model):
 
     def __str__(self):
         return self.pericia.nome
-    
+
     def verificarTreino(self):
         if self.treinado:
             if self.ficha.nivel > 0 and self.ficha.nivel <= 5:
@@ -94,7 +125,8 @@ class Classe(models.Model):
     vida_por_nivel = models.IntegerField(default=0, verbose_name="Vida por nivel")
     mana_base =  models.IntegerField(default=0, verbose_name="Mana base")
     mana_por_nivel = models.IntegerField(default=0, verbose_name="Mana por nivel")
-    pericias_treinadas = models.ManyToManyField(Pericia, verbose_name="Perícias treinadas") #uma classe possui muitas pericias, uma pericia está em muitas classes. como escolher as pericias treinadas e fazer elas serem treinadas automaticamente.
+    pericias_treinadas = models.TextField(verbose_name="Perícias Treinadas",null=True,blank=True)
+    pericias_para_escolher = models.TextField(verbose_name="Perícias para escolher",null=True,blank=True)
 
     def __str__(self):
         return self.nome 
@@ -119,6 +151,9 @@ class Habilidade(models.Model):
         'rc': 'Raça',
         'or': 'Origem',
         'cl': 'Classe',
+        'ge': 'Geral',
+        'de': 'Destino',
+        'to': 'Tormenta',
         'ou': 'Outro',
     }
     nome = models.CharField(max_length = 200)   
@@ -169,6 +204,12 @@ class Ficha(models.Model):
     def calcularMana(self):
         mana_total = self.classes.mana_base + (self.classes.mana_por_nivel) * self.nivel
         return mana_total
+    
+    def calcular_todas_pericias(self):
+        pericias_valores = {}
+        for pericia_treinada in self.periciatreinada_set.all():
+            pericias_valores[pericia_treinada.pericia.nome] = pericia_treinada.calcularValor()
+        return pericias_valores
 
 class Usuario(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
