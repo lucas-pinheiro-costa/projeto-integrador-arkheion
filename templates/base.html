@@ -39,11 +39,18 @@
         
                     <div class="navbar-end"> <!--Botão nav para entrar na página--> <!--Fazer if else se estiver logado depois-->
                         <div class="navbar-item">
-                        <div class="buttons">
-                            <a class="button is-dark" href="{% url 'ficha:personagens' %}"> <!--href provisório-->
-                            <strong>Entre aqui</strong>
-                            </a>
+                            <div class="buttons">
+                                <a class="button is-dark" href="{% url 'ficha:personagens' %}"> <!--href provisório-->
+                                <strong>Entre aqui</strong>
+                                </a>
+                            </div>
                         </div>
+                        <div class="navbar-item"> <!--Botão nav para a aba de admin-->
+                            <div class="buttons">
+                                <a class="button is-light" href="{% url 'admin:index' %}"> 
+                                    Admin
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </nav>
