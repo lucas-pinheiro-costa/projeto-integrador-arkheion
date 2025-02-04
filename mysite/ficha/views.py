@@ -8,8 +8,18 @@ from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, Atributo
 
 class PersonagensView(View):
     def get(self, request, *args, **kwargs):
-        return render(request,template_name='personagens.html')
+        fichas = Ficha.objects.all().order_by('-id') #depois alterar para apenas os do usuário logado
+        context = {'fichas': fichas}
+        
+        return render(request,'personagens.html',context)
     
+class FichaCombateView(View):
+    def get(self, request, *args, **kwargs):
+        return render(request, 'ficha/ficha_combate.html')
+    
+class FichaHabilidadesView(View):
+    def get(self, request, *args, **kwargs):
+        return render(request, 'ficha/ficha_habilidades.html')
 
 class IndexView(View):
     def get(self, request, *args, **kwargs):
