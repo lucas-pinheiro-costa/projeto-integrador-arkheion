@@ -126,12 +126,12 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # default static files settings for PythonAnywhere.
 # see https://help.pythonanywhere.com/pages/DjangoStaticFiles for more info
-MEDIA_ROOT = '/home/arkheion/mysite/media'
-MEDIA_URL = '/media/'
+#MEDIA_ROOT = '/home/arkheion/mysite/media'
+#MEDIA_URL = '/media/'
 # STATIC_ROOT = '/home/arkheion/mysite/static'
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
-    '/home/arkheion/mysite/static',
+    #'/home/arkheion/mysite/static',
 ]
 STATIC_URL = '/static/'
 
