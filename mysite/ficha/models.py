@@ -3,51 +3,51 @@ from django.db import models
 # Create your models here.
 
 class Pericia(models.Model):
-    PERICIA = {
-    'acr': 'Acrobacia',    # Destreza
-    'ade': 'Adestramento', # Carisma
-    'atl': 'Atletismo',    # Força
-    'atu': 'Atuação',      # Carisma
-    'cav': 'Cavalgar',     # Destreza
-    'con': 'Conhecimento', # Inteligência
-    'cur': 'Cura',         # Sabedoria
-    'dip': 'Diplomacia',   # Carisma
-    'eng': 'Enganação',    # Carisma
-    'for': 'Fortitude',    # Constituição
-    'fur': 'Furtividade',  # Destreza
-    'gue': 'Guerra',       # Inteligência
-    'ini': 'Iniciativa',   # Destreza
-    'int': 'Intimidação',  # Carisma
-    'inu': 'Intuição',     # Sabedoria
-    'inv': 'Investigação', # Inteligência
-    'jog': 'Jogatina',     # Carisma
-    'lad': 'Ladinagem',    # Destreza
-    'lut': 'Luta',         # Força
-    'mis': 'Misticismo',   # Inteligência
-    'nob': 'Nobreza',      # Inteligência
-    'ofi': 'Ofício',       # Inteligência
-    'per': 'Percepção',    # Sabedoria
-    'pil': 'Pilotagem',    # Destreza
-    'pon': 'Pontaria',     # Destreza
-    'ref': 'Reflexos',     # Destreza
-    'rel': 'Religião',     # Sabedoria
-    'sob': 'Sobrevivência',# Sabedoria
-    'von': 'Vontade'       # Sabedoria
-    }
+    PERICIA = [
+    ('acr', 'Acrobacia'),    # Destreza
+    ('ade', 'Adestramento'), # Carisma
+    ('atl', 'Atletismo'),    # Força
+    ('atu', 'Atuação'),      # Carisma
+    ('cav', 'Cavalgar'),     # Destreza
+    ('con', 'Conhecimento'), # Inteligência
+    ('cur', 'Cura'),         # Sabedoria
+    ('dip', 'Diplomacia'),   # Carisma
+    ('eng', 'Enganação'),    # Carisma
+    ('for', 'Fortitude'),    # Constituição
+    ('fur', 'Furtividade'),  # Destreza
+    ('gue', 'Guerra'),       # Inteligência
+    ('ini', 'Iniciativa'),   # Destreza
+    ('int', 'Intimidação'),  # Carisma
+    ('inu', 'Intuição'),     # Sabedoria
+    ('inv', 'Investigação'), # Inteligência
+    ('jog', 'Jogatina'),     # Carisma
+    ('lad', 'Ladinagem'),    # Destreza
+    ('lut', 'Luta'),         # Força
+    ('mis', 'Misticismo'),   # Inteligência
+    ('nob', 'Nobreza'),      # Inteligência
+    ('ofi', 'Ofício'),       # Inteligência
+    ('per', 'Percepção'),    # Sabedoria
+    ('pil', 'Pilotagem'),    # Destreza
+    ('pon', 'Pontaria'),     # Destreza
+    ('ref', 'Reflexos'),     # Destreza
+    ('rel', 'Religião'),     # Sabedoria
+    ('sob', 'Sobrevivência'),# Sabedoria
+    ('von', 'Vontade')       # Sabedoria
+    ]
     nome = models.CharField(max_length = 3, choices=PERICIA, verbose_name="Perícia") #fazer responsivo
 
     def __str__(self):
         return self.nome 
 
 class Atributo(models.Model):
-    ATRIBUTO = {
-        'for': 'Força',
-        'des': 'Destreza',
-        'con': 'Constituição',
-        'int': 'Inteligência',
-        'sab': 'Sabedoria',
-        'car': 'Carisma'
-        }
+    ATRIBUTO = [
+    ('for', 'Força'),
+    ('des', 'Destreza'),
+    ('con', 'Constituição'),
+    ('int', 'Inteligência'),
+    ('sab', 'Sabedoria'),
+    ('car', 'Carisma')
+    ]
     nome = models.CharField(max_length = 3, choices=ATRIBUTO, verbose_name="Atributo")                 
     ordem = models.IntegerField(default=1)
 
@@ -92,20 +92,20 @@ class AtributoFicha(models.Model):
         return self.ficha.nome 
 
 class Ataque (models.Model):
-    TIPO_DO_DANO = {
-        'imp': 'Impacto',
-        'per': 'Perfuração',
-        'cor': 'Corte',
-        'men': 'Mental',
-        'acd': 'Ácido',
-        'ele': 'Eletricidade',
-        'esc': 'Essência',
-        'fog': 'Fogo',
-        'fri': 'Frio',
-        'luz': 'Luz',
-        'tre': 'Trevas',
-        'ven': 'Veneno'
-    }
+    TIPO_DO_DANO = [
+        ('imp', 'Impacto'),
+        ('per', 'Perfuração'),
+        ('cor', 'Corte'),
+        ('men', 'Mental'),
+        ('acd', 'Ácido'),
+        ('ele', 'Eletricidade'),
+        ('esc', 'Essência'),
+        ('fog', 'Fogo'),
+        ('fri', 'Frio'),
+        ('luz', 'Luz'),
+        ('tre', 'Trevas'),
+        ('ven', 'Veneno')
+    ]
     nome = models.CharField(max_length = 200, verbose_name="Nome do Ataque")
     descricao = models.TextField(verbose_name="Descrição do Ataque")
     dano = models.CharField(max_length = 200, verbose_name="Dano")
