@@ -57,12 +57,16 @@
 
                             <div class="media-content"> <!--Nome, Classe, Nível do personagem e mesa vinculada-->
                                 <div class="content">
-                                    <h2 class="title"> {{ ficha.nome }} </h2> <!--nome do personagem-->
+                                    <h2 class="title"> {{ ficha.nome }} </h2> <!-- Nome do personagem -->
                                     <p>
-                                        {%for classe in ficha.classes.all %}
-                                            <strong>{{ classe.nome }}</strong>{% if not forloop.last %}, {% endif %}
-                                        {% endfor %}
-                                        <strong>| Nível {{ ficha.nivel }}</strong> <!--classe e nível do personagem-->
+                                        {% if ficha.classes.all %}
+                                            {% for classe in ficha.classes.all %}
+                                                <strong>{{ classe.nome }}</strong>{% if not forloop.last %}, {% endif %}
+                                            {% endfor %}
+                                        {% else %}
+                                            <strong>Sem classes associadas</strong>
+                                        {% endif %}
+                                        <strong>| Nível {{ ficha.nivel }}</strong> <!-- Classe e nível do personagem -->
                                         <br>
                                     </p>
                                 </div>
