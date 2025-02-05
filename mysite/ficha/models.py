@@ -119,7 +119,6 @@ class Ataque (models.Model):
 class Classe(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     descricao = models.TextField("Descrição de Classe", null=True,blank=True)
-    nivel_classe = models.IntegerField(default=1, verbose_name="Nível")
     proficiencia = models.TextField (verbose_name="Proficiências")
     vida_base = models.IntegerField(default=0, verbose_name="Vida base")
     vida_por_nivel = models.IntegerField(default=0, verbose_name="Vida por nivel")
@@ -127,21 +126,38 @@ class Classe(models.Model):
     mana_por_nivel = models.IntegerField(default=0, verbose_name="Mana por nivel")
     pericias_treinadas = models.TextField(verbose_name="Perícias Treinadas",null=True,blank=True)
     pericias_para_escolher = models.TextField(verbose_name="Perícias para escolher",null=True,blank=True)
+    habilidades_por_nivel = models.ManyToManyField("Habilidade", through="NivelHabilidadeClasse", related_name="habilidadesPorNivel")
 
     def __str__(self):
-        return self.nome 
+        return self.nome
+    
+class NivelHabilidadeClasse(models.Model):
+    nivel_da_habilidade = models.IntegerField(default=1, verbose_name="Nível")
+    classe = models.ForeignKey("Classe", on_delete=models.CASCADE, null=True, blank=True)
+    habilidades = models.ForeignKey("Habilidade", on_delete=models.CASCADE, null=True, blank=True)
+
+    def __str__(self):
+        return self.habilidades.nome
+    
+class NivelClasseFicha(models.Model):      
+    classe = models.ForeignKey("Classe", on_delete=models.SET_NULL, null=True,blank=True)
+    ficha = models.ForeignKey("Ficha", on_delete=models.CASCADE, null=True,blank=True)
+    nivel = models.IntegerField(default=1, verbose_name="Nivel")         
+
+    def __str__(self):
+        return self.ficha.nome 
 
 class Origem(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     descricao = models.TextField("Descrição de Origem", null=True,blank=True)
-    poderes_concedidos_origem = models.CharField(max_length = 200, default=0, verbose_name="Poderes Concedidos")
+    poderes_concedidos_origem = models.CharField(max_length = 200, verbose_name="Poderes Concedidos", null=True, blank=True)
     def __str__(self):
         return self.nome
 
 class Raca(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
-    descricao = models.TextField("Descrição de Raça", null=True,blank=True)
-    poderes_concedidos_raca = models.CharField(max_length = 200, default=0, verbose_name="Poderes Concedidos")
+    descricao = models.TextField("Descrição de Raça", null=True, blank=True)
+    poderes_concedidos_raca = models.CharField(max_length = 200, verbose_name="Poderes Concedidos", null=True, blank=True)
     def __str__(self):
         return self.nome
 
@@ -162,7 +178,6 @@ class Habilidade(models.Model):
     ativo = models.BooleanField(default=False)
     raca_pers = models.ForeignKey(Raca, on_delete=models.CASCADE, null=True, blank=True)
     origem_pers = models.ForeignKey(Origem, on_delete=models.CASCADE, null=True, blank=True)
-    classe_pers = models.ForeignKey(Classe, on_delete=models.CASCADE, null=True, blank=True)
 
     def __str__(self):
         return self.nome 
@@ -186,7 +201,7 @@ class Ficha(models.Model):
     habilidades = models.ManyToManyField(Habilidade) #uma ficha possui muitas habilidades, uma habilidade está em diversas fichas.
     racas = models.ManyToManyField(Raca) #uma ficha possui uma raça, uma raça está em diversas fichas.
     origens = models.ManyToManyField(Origem) #uma ficha possui uma origem, uma origem está em diversas fichas.
-    classes = models.ManyToManyField(Classe) #uma ficha possui muitas classes, uma classe está em diversas fichas.
+    classes = models.ManyToManyField(Classe, through="NivelClasseFicha", related_name="classeFicha") #uma ficha possui muitas classes, uma classe está em diversas fichas.
     ataques = models.ManyToManyField(Ataque) #uma ficha possui muitos ataques, um ataque está em diversas fichas.
     pericias = models.ManyToManyField(Pericia, through="PericiaTreinada",related_name="periciaTreinada") #uma ficha possui muitas pericias, uma pericia está em diversas fichas.
 

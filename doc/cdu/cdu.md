@@ -13,7 +13,11 @@
 5. [CDU-005 - Alterar Mana ou Vida](cdu-005/detalhamento-005.md)
 6. [CDU-006 - Logar Usuário](cdu-006/detalhamento-006.md)
 7. [CDU-007 - Criar conta](cdu-007/detalhamento-007.md)
-8. CDU-008 - Editar conta
-9. CDU-009 - Excluir conta
-10. CDU-010 - Vizualizar ficha de Personagem
+8. [CDU-008 - Adicionar bônus de perícia](cdu-008/detalhamento-008.md)
+9. [CDU-009 - Marcar perícia como treinada]
+10. [CDU-010 - Subir de nível]
+11. [CDU-011 - Adicionar bônus de atributo]
+12. CDU-012 - Editar conta
+13. CDU-013 - Excluir conta
+14. CDU-014 - Vizualizar ficha de Personagem
 
