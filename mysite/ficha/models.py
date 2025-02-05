@@ -59,6 +59,7 @@ class PericiaTreinada(models.Model):
     pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True,blank=True)
     atributo_chave = models.ManyToManyField('AtributoFicha', verbose_name="Atributo Chave", related_name="atributoChave") #uma pericia possui muitos atributos, um atributo está em diversas pericias.
     treinado = models.BooleanField(default=False, verbose_name="Treinado")
+    valor = 0
     bonus_treino = 0
 
     def __str__(self):
@@ -70,15 +71,15 @@ class PericiaTreinada(models.Model):
                 self.bonus_treino = 2
             if self.ficha.nivel > 6 and self.ficha.nivel <= 14:
                 self.bonus_treino = 4
-            if self.ficha.nivel < 15:
+            if self.ficha.nivel > 15:
                 self.bonus_treino = 6
 
         return self.bonus_treino
     
     def calcularValor(self):
         self.verificarTreino()
-        valor = ((self.ficha.nivel)//2) + self.atributo_chave.valor + self.bonus_treino    
-        return valor
+        self.valor = ((self.ficha.nivel)//2) + self.atributo_chave.valor + self.bonus_treino    
+        return self.valor
     
     def adicionarBonus(self, args):
         return self.calcularValor() + args

@@ -103,7 +103,7 @@
                                 <div class="content">
                                     <div class="level">
                                         <div class="level-item">
-                                            <strong class="title is-5"> {{ficha.nome}} </strong> <!--nome do personagem-->
+                                            <strong class="title is-5"> {{ficha.nome}} - {{ficha.nivel}} </strong> <!--nome do personagem-->
                                         </div>
                                         <!--botão de editar-->
                                         <div class="level-item">
@@ -144,16 +144,16 @@
                         <div class="container">
                             <strong class="title is-5">Atributos:</strong>
                             {% if ficha.atributoficha_set.all %}
-
-                            {% for atributo_ficha in ficha.atributoficha_set.all %}
-                                <div class="column is-one-third has-text-centered">
-                                    <div class="box">
-                                        <span><strong>{{ atributo_ficha.atributo.get_nome_display }}</strong></span>
-                                        <input class="input has-text-centered" type="number" value="{{ atributo_ficha.valor }}" readonly>
+                            <container class="columns mt-5 is-multiline">
+                                {% for atributo_ficha in ficha.atributoficha_set.all %}
+                                    <div class="column is-one-third has-text-centered">
+                                        <div class="box">
+                                            <span><strong>{{ atributo_ficha.atributo.get_nome_display }}</strong></span>
+                                            <input class="input has-text-centered" type="number" value="{{ atributo_ficha.valor }}">
+                                        </div>
                                     </div>
-                                </div>
-                            {% endfor %}
-
+                                {% endfor %}
+                            </container>
                             {% else %}
                                 <div class="column is-full has-text-centered">
                                     <p>Nenhum atributo cadastrado para esta ficha.</p>
@@ -231,16 +231,19 @@
                             <div class="columns"> <!--Proficiências-->
                                 <div class="column is-full">
                                     <strong>Proficiencias</Strong>
-                                    <input class="input is-small" type="text" name="proficiencias" placeholder="Proficiências do personagem..." 
-                                    value="{%if ficha.classes.all%}
+                                    <textarea class="textarea is-small" 
+                                        type="text" name="proficiencias" 
+                                        placeholder="Proficiências do personagem...">
+                                            {%if ficha.classes.all%}
 
-                                        {%for classe in ficha.classes.all%}
+                                                {%for classe in ficha.classes.all%}
 
-                                        {{ classe.proficiencia }}{% if not forloop.last %},{% endif %}
+                                                    {{ classe.proficiencia }}{% if not forloop.last %},{% endif %}
 
-                                        {%endfor%}
-                                    
-                                    {%endif%}">
+                                                {%endfor%}
+
+                                            {%endif%}
+                                        </textarea>
                                 </div>
                             </div>
                             
@@ -266,57 +269,38 @@
             <div class="box"> <!--Fortitude, Reflexos, Vontade-->
                 <section>
                     <strong class="title is-5">Resistências:</strong>
-                        <!--Fortitude-->
-                        <article class="box">
-                            <div class="level">
-                                <div class="level-left">
-                                    <span><strong>Vontade</strong></span>
-                                </div>
-                                <div class="level-item">
-                                    <input class="input is-small has-text-centered" type="number" value="{% for pericia in ficha.periciatreinada_set.all %}{% if pericia.pericia.nome == 'for' %}{{ pericia.calcularValor }}{% endif %}{% endfor %}" style="width: 50px;">
-                                </div>
-                                <div class="level-right">
-                                    <label class="checkbox">
-                                        <input type="checkbox" {% for pericia in ficha.periciatreinada_set.all %}{% if pericia.pericia.nome == 'for' %}{% if pericia.treinado %}checked{% endif %}{% endif %}{% endfor %} disabled>
-                                    </label>
-                                </div>
-                            </div>
-                        </article>
-                             
-                        <!--Reflexos-->
-                        <article class="box">
-                            <div class="level">
-                                <div class="level-left">
-                                    <span><strong>Reflexos</strong></span>
-                                </div>
-                                <div class="level-item">
-                                    <input class="input is-small has-text-centered" type="number" value="{% for pt in ficha.periciatreinada_set.all %}{% if pt.pericia.nome == 'ref' %}{{ pt.calcularValor }}{% endif %}{% endfor %}" style="width: 50px;">
-                                </div>
-                                <div class="level-right">
-                                    <label class="checkbox">
-                                        <input type="checkbox" {% for pt in ficha.periciatreinada_set.all %}{% if pt.pericia.nome == 'ref' %}{% if pt.treinado %}checked{% endif %}{% endif %}{% endfor %} disabled>
-                                    </label>
-                                </div>
-                            </div>
-                        </article>
-                         
-                        <!--Vontade-->
-                        <article class="box">
-                            <div class="level">
-                                <div class="level-left">
-                                    <span><strong>Vontade</strong></span>
-                                </div>
-                                <div class="level-item">
-                                    <input class="input is-small has-text-centered" type="number" value="{% for pt in ficha.periciatreinada_set.all %}{% if pt.pericia.nome == 'von' %}{{ pt.calcularValor }}{% endif %}{% endfor %}" style="width: 50px;">
-                                </div>
-                                <div class="level-right">
-                                    <label class="checkbox">
-                                        <input type="checkbox" {% for pt in ficha.periciatreinada_set.all %}{% if pt.pericia.nome == 'von' %}{% if pt.treinado %}checked{% endif %}{% endif %}{% endfor %} disabled>
-                                    </label>
-                                </div>
-                            </div>
-                        </article>
-                                
+
+                    <ul>
+                        <!--Resistências-->
+                        {% if ficha.pericias.all %}
+
+                            {% for pericia_treinada in ficha.periciatreinada_set.all|dictsort:"pericia.nome" %}
+                            
+                                {%if pericia_treinada.pericia.nome == 'for' or pericia_treinada.pericia.nome == 'ref' or pericia_treinada.pericia.nome == 'von'%}
+                                    <li>
+                                        <article class="box">
+                                            <div class="level">
+                                                <div class="level-left">
+                                                    <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span> </div>
+                                                <div class="level-item">
+                                                    <input class="input is-small has-text-centered" type="number" value="{{ pericia_treinada.valor }}" style="width: 50px;"> </div>
+                                                <div class="level-right">
+                                                    <label class="checkbox">
+                                                        <input type="checkbox" {% if pericia_treinada.treinado %}checked{% endif %}> </label>
+                                                </div>
+                                            </div>
+                                        </article>
+                                    </li>
+                                {%endif%}
+
+                            {% endfor %}
+
+                        {% else %}
+                            <li>
+                                <strong>Sem perícias associadas</strong>
+                            </li>
+                        {% endif %} 
+                    </ul>            
                 </section>
             </div>
         </div>
@@ -335,10 +319,10 @@
                                             <div class="level-left">
                                                 <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span> </div>
                                             <div class="level-item">
-                                                <input class="input is-small has-text-centered" type="number" value="{{ pericia_treinada.calcularValor }}" style="width: 50px;"> </div>
+                                                <input class="input is-small has-text-centered" type="number" value="{{ pericia_treinada.valor }}" style="width: 50px;"> </div>
                                             <div class="level-right">
                                                 <label class="checkbox">
-                                                    <input type="checkbox" {% if pericia_treinada.treinado %}checked{% endif %} disabled> </label>
+                                                    <input type="checkbox" {% if pericia_treinada.treinado %}checked{% endif %}> </label>
                                             </div>
                                         </div>
                                     </article>
@@ -347,7 +331,7 @@
 
                         {% else %}
                             <li>
-                                <strong>Sem classes associadas</strong>
+                                <strong>Sem perícias associadas</strong>
                             </li>
                         {% endif %}
                     </ul>
@@ -382,10 +366,10 @@
                     -->
 
                     <nav class="navbar" role="navigation" aria-label="main navigation"> <!--Barra de navegação entre abas da ficha-->
-                        <a class="button is-white" href="{% url 'ficha_combate' %}"> <!--class="button is-white is-active"-->
+                        <a class="button is-white" href="{% url 'ficha_combate' ficha.id%}"> <!--class="button is-white is-active"-->
                             Combate
                         </a>
-                        <a class="button is-white" href="{% url 'ficha_habilidades' %}">
+                        <a class="button is-white" href="{% url 'ficha_habilidades' ficha.id%}">
                             Habilidades
                         </a>
                         <a class="button is-white" disabled>
