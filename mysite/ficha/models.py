@@ -67,22 +67,33 @@ class PericiaTreinada(models.Model):
 
     def verificarTreino(self):
         if self.treinado:
-            if self.ficha.nivel > 0 and self.ficha.nivel <= 5:
-                self.bonus_treino = 2
-            if self.ficha.nivel > 6 and self.ficha.nivel <= 14:
-                self.bonus_treino = 4
-            if self.ficha.nivel > 15:
-                self.bonus_treino = 6
+            if self.ficha.nivel >= 0 and self.ficha.nivel <= 5:
+                bonus_treino = 2
+            if self.ficha.nivel >= 6 and self.ficha.nivel <= 14:
+                bonus_treino = 4
+            if self.ficha.nivel >= 15:
+                bonus_treino = 6
 
-        return self.bonus_treino
+        return bonus_treino
     
     def calcularValor(self):
-        self.verificarTreino()
-        self.valor = ((self.ficha.nivel)//2) + self.atributo_chave.valor + self.bonus_treino    
-        return self.valor
+        if not self.ficha:
+            return 0
+
+        self.bonus_treino = self.verificarTreino()
+
+        # Soma os valores de todos os atributos-chave relacionados
+        total_atributo = sum(atributo.valor for atributo in self.atributo_chave.all())
+
+        return (self.ficha.nivel // 2) + total_atributo + self.bonus_treino
     
     def adicionarBonus(self, args):
         return self.calcularValor() + args
+    
+    def save(self, *args, **kwargs):
+        self.bonus_treino = self.verificarTreino()
+        self.valor = self.calcularValor()
+        super().save(*args, **kwargs)
     
 class AtributoFicha(models.Model):      
     atributo = models.ForeignKey("Atributo", on_delete=models.SET_NULL, null=True,blank=True)

@@ -1,2 +1,12 @@
 {% extends "ficha/base.html" %}
 
+{% block navbar_habilidades%} 
+    <a class="button is-white is-hovered" href="{% url 'ficha_habilidades' ficha.id%}">
+        Habilidades
+    </a>
+{%endblock%}
+
+{% block aba_conteudo %} 
+
+{% endblock %}
+

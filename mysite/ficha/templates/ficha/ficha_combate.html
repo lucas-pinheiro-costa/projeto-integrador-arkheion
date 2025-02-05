@@ -1,2 +1,12 @@
 {% extends "ficha/base.html" %}
 
+{% block navbar_combate%} 
+    <a class="button is-white is-hovered" href="{% url 'ficha_combate' ficha.id %}"> <!--class="button is-white is-active"-->
+        Combate
+    </a>
+{%endblock%}
+
+{% block aba_conteudo %} 
+
+{% endblock %}
+

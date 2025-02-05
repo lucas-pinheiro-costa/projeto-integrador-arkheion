@@ -364,23 +364,38 @@
 
                     <hr>
                     -->
-
+                    
                     <nav class="navbar" role="navigation" aria-label="main navigation"> <!--Barra de navegação entre abas da ficha-->
-                        <a class="button is-white" href="{% url 'ficha_combate' ficha.id%}"> <!--class="button is-white is-active"-->
-                            Combate
-                        </a>
-                        <a class="button is-white" href="{% url 'ficha_habilidades' ficha.id%}">
-                            Habilidades
-                        </a>
-                        <a class="button is-white" disabled>
-                            Magias
-                        </a>
-                        <a class="button is-white" disabled>
-                            Equipamentos
-                        </a>
-                        <a class="button is-white" disabled>
-                            Descrição
-                        </a>
+                        {% block navbar_combate%} 
+                            <a class="button is-white" href="{% url 'ficha_combate' ficha.id %}"> <!--class="button is-white is-active"-->
+                                Combate
+                            </a>
+                        {%endblock%}
+                        
+                        {% block navbar_habilidades%} 
+                            <a class="button is-white" href="{% url 'ficha_habilidades' ficha.id%}">
+                                Habilidades
+                            </a>
+                        {%endblock%}
+                        
+                        {% block navbar_magias%} 
+                            <a class="button is-white" disabled>
+                                Magias
+                            </a>
+                        {%endblock%}
+                            
+                        {% block navbar_equipamentos%} 
+                            <a class="button is-white" disabled>
+                                Equipamentos
+                            </a>
+                        {%endblock%}
+                        
+                        {% block navbar_descricao%}
+                            <a class="button is-white" disabled>
+                                Descrição
+                            </a>
+                        {%endblock%}
+                        
                     </nav>
                 </section>
 

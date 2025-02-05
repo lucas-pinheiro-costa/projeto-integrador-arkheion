@@ -31,8 +31,10 @@ class FichaCombateView(View):
         return render(request, 'ficha/ficha_combate.html', context)
     
 class FichaHabilidadesView(View):
-    def get(self, request, *args, **kwargs):
-        return render(request, 'ficha/ficha_habilidades.html')
+    def get(self, request, ficha_id, *args, **kwargs): # Usar 'ficha_id' aqui
+        ficha = get_object_or_404(Ficha, pk=ficha_id) # Obter a ficha pelo 'ficha_id'
+        context = {'ficha': ficha}
+        return render(request, 'ficha/ficha_habilidades.html', context)
 
 class IndexView(View):
     def get(self, request, *args, **kwargs):
