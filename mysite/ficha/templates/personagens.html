@@ -57,12 +57,12 @@
 
                             <div class="media-content"> <!--Nome, Classe, Nível do personagem e mesa vinculada-->
                                 <div class="content">
-                                    <h2 class="title">{{ ficha.nome }}</h2> <!--nome do personagem-->
+                                    <h2 class="title"> {{ ficha.nome }} </h2> <!--nome do personagem-->
                                     <p>
                                         {%for classe in ficha.classes.all %}
                                             <strong>{{ classe.nome }}</strong>{% if not forloop.last %}, {% endif %}
                                         {% endfor %}
-                                        <strong>Nível {{ ficha.nivel }}</strong> <!--classe e nível do personagem-->
+                                        <strong>| Nível {{ ficha.nivel }}</strong> <!--classe e nível do personagem-->
                                         <br>
                                     </p>
                                 </div>
@@ -70,9 +70,12 @@
                         </div>
 
                         <div class="level">
-                            <div class="level-left">
+                            <div class="level-left"> <!--Botão excluir ficha-->
                                 <div class="buttons">
-                                    <button class="button is-dark is-small">Excluir ficha</button> <!--Depois botar pra excluir a ficha-->
+                                    <form action="{% url 'ficha_delete' ficha.pk %}" method="post" onsubmit="return confirm('Tem certeza que deseja excluir esta ficha?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="button is-danger is-small">Excluir ficha</button>
+                                    </form>
                                 </div>
                             </div>
             

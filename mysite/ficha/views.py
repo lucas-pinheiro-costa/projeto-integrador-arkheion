@@ -12,6 +12,13 @@ class PersonagensView(View):
         context = {'fichas': fichas}
         
         return render(request,'personagens.html',context)
+
+class FichaDeleteView(View):
+    def post(self, request, pk, *args, **kwargs):
+        ficha = get_object_or_404(Ficha, pk=pk)
+        ficha.delete()
+        messages.success(request, "Ficha excluída com sucesso.")
+        return redirect('personagens')  # Redireciona de volta para a lista de fichas
     
 class FichaCombateView(View):
     def get(self, request, *args, **kwargs):

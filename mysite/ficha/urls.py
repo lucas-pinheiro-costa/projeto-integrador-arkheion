@@ -6,4 +6,5 @@ urlpatterns=[
     path('personagens',views.PersonagensView.as_view(),name='personagens'),
     path('personagens/<int:ficha_id>/combate',views.FichaCombateView.as_view(),name='ficha_combate'),
     path('personagens/<int:ficha_id>/habilidades',views.FichaHabilidadesView.as_view(),name='ficha_habilidades'),
+    path('ficha/<int:pk>/delete/', views.FichaDeleteView.as_view(), name='ficha_delete')
 ]
