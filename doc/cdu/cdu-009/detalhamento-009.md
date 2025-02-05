@@ -1,4 +1,4 @@
-# CDU008. Marcar perícia como treinada.
+# CDU009. Marcar perícia como treinada.
 
 - **Ator principal**: Usuário
 - **Atores secundários**: ---
