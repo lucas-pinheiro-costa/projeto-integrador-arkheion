@@ -89,7 +89,7 @@ class AtributoFicha(models.Model):
     valor = models.CharField(max_length = 200, verbose_name="Valor")         
 
     def __str__(self):
-        return self.ficha.nome 
+        return self.atributo.nome 
 
 class Ataque (models.Model):
     TIPO_DO_DANO = [

@@ -8,10 +8,14 @@ from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, Atributo
 
 class PersonagensView(View):
     def get(self, request, *args, **kwargs):
-        fichas = Ficha.objects.all().order_by('-id') #depois alterar para apenas os do usuário logado
-        context = {'fichas': fichas}
+        query = request.GET.get('q', '')  # Obtém o valor do campo de busca
+        if query:
+            fichas = Ficha.objects.filter(nome__icontains=query).order_by('-id')
+        else:
+            fichas = Ficha.objects.all().order_by('-id')  # Depois alterar para apenas os do usuário logado
         
-        return render(request,'personagens.html',context)
+        context = {'fichas': fichas, 'query': query}
+        return render(request, 'personagens.html', context)
 
 class FichaDeleteView(View):
     def post(self, request, pk, *args, **kwargs):
@@ -21,8 +25,10 @@ class FichaDeleteView(View):
         return redirect('personagens')  # Redireciona de volta para a lista de fichas
     
 class FichaCombateView(View):
-    def get(self, request, *args, **kwargs):
-        return render(request, 'ficha/ficha_combate.html')
+    def get(self, request, ficha_id, *args, **kwargs): # Usar 'ficha_id' aqui
+        ficha = get_object_or_404(Ficha, pk=ficha_id) # Obter a ficha pelo 'ficha_id'
+        context = {'ficha': ficha}
+        return render(request, 'ficha/ficha_combate.html', context)
     
 class FichaHabilidadesView(View):
     def get(self, request, *args, **kwargs):

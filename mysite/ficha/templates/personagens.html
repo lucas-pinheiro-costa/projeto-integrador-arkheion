@@ -2,19 +2,6 @@
 
 {% block title %}Arkheion - Personagens{% endblock %}
 
-{% block navbar-end%} 
-    <div class="navbar-end"> <!--Botão nav para a aba de usuário-->
-        <div class="navbar-item">
-            <a class="button is-light" href="{% url 'personagens' %}"> <!--href provisório-->
-                <span class="icon is-large">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>account-circle</title><path d="M12,19.2C9.5,19.2 7.29,17.92 6,16C6.03,14 10,12.9 12,12.9C14,12.9 17.97,14 18,16C16.71,17.92 14.5,19.2 12,19.2M12,5A3,3 0 0,1 15,8A3,3 0 0,1 12,11A3,3 0 0,1 9,8A3,3 0 0,1 12,5M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z" /></svg>
-                </span>
-                <span>Usuário</span>
-            </a>
-        </div>
-    </div>
-{%endblock%}
-
 {%block conteudo%} 
     <div class="block">
         <div class="level"> <!--Título e botão criar personagem-->
@@ -30,14 +17,16 @@
 
         <hr>
 
-        <div class="field has-addons mt-5"> <!--Barra de pesquisar personagem-->
-            <div class="control is-expanded">
-                <input class="input" type="text" placeholder="Digite o nome de um personagem...">
+        <form method="GET" action="{% url 'personagens' %}"> <!--Barra de pesquisa por nome da ficha-->
+            <div class="field has-addons mt-5">
+                <div class="control is-expanded">
+                    <input class="input" type="text" name="q" placeholder="Digite o nome de um personagem..." value="{{ query }}">
+                </div>
+                <div class="control">
+                    <button class="button is-dark" type="submit">Buscar</button>
+                </div>
             </div>
-            <div class="control">
-                <button class="button is-dark">Buscar</button>
-            </div>
-        </div>
+        </form>
 
          <!--Personagens-->
 
@@ -85,7 +74,7 @@
             
                             <div class="level-right">
                                 <div class="buttons">
-                                    <a class="button is-dark is-small" >Acessar ficha</a>
+                                    <a class="button is-dark is-small" href="{% url 'ficha_combate' ficha.id %}" >Acessar ficha</a>
                                 </div>
                             </div>
                         </div>
@@ -99,7 +88,7 @@
 
         {% else %}
 
-            <p>Você não possui fichas. Crie uma!</p>
+            <p>Nenhum personagem encontrado... Crie um agora!</p>
 
         {% endif %}
         
