@@ -59,8 +59,8 @@ class PericiaTreinada(models.Model):
     pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True,blank=True)
     atributo_chave = models.ManyToManyField('AtributoFicha', verbose_name="Atributo Chave", related_name="atributoChave") #uma pericia possui muitos atributos, um atributo está em diversas pericias.
     treinado = models.BooleanField(default=False, verbose_name="Treinado")
-    valor = 0
     bonus_treino = 0
+    valor = 0
 
     def __str__(self):
         return self.pericia.nome
@@ -68,32 +68,21 @@ class PericiaTreinada(models.Model):
     def verificarTreino(self):
         if self.treinado:
             if self.ficha.nivel >= 0 and self.ficha.nivel <= 5:
-                bonus_treino = 2
+                self.bonus_treino = 2
             if self.ficha.nivel >= 6 and self.ficha.nivel <= 14:
-                bonus_treino = 4
+                self.bonus_treino = 4
             if self.ficha.nivel >= 15:
-                bonus_treino = 6
+                self.bonus_treino = 6
 
-        return bonus_treino
+        return self.bonus_treino
     
     def calcularValor(self):
-        if not self.ficha:
-            return 0
-
-        self.bonus_treino = self.verificarTreino()
-
-        # Soma os valores de todos os atributos-chave relacionados
-        total_atributo = sum(atributo.valor for atributo in self.atributo_chave.all())
-
-        return (self.ficha.nivel // 2) + total_atributo + self.bonus_treino
+        self.verificarTreino()
+        self.valor = ((self.ficha.nivel)//2) + self.atributo_chave.valor + self.bonus_treino    
+        return self.valor
     
     def adicionarBonus(self, args):
         return self.calcularValor() + args
-    
-    def save(self, *args, **kwargs):
-        self.bonus_treino = self.verificarTreino()
-        self.valor = self.calcularValor()
-        super().save(*args, **kwargs)
     
 class AtributoFicha(models.Model):      
     atributo = models.ForeignKey("Atributo", on_delete=models.SET_NULL, null=True,blank=True)

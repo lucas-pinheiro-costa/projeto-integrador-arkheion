@@ -94,62 +94,66 @@
             <div class="box"> 
                 <article>
                     <section> <!--Foto e Informações base-->
-                        <div class="columns">
-                            <div class="column is-half"> <!--imagem do personagem-->
-                                <img src="https://bulma.io/assets/images/placeholders/128x128.png" alt="No picture" /><!--imagem do personagem--> 
-                            </div>
-
-                            <div class="column is-half"> <!--Nome, Origem, Classe, Nível, Raça e deus do personagem-->
-                                <div class="content">
-                                    <div class="level">
-                                        <div class="level-item">
-                                            <strong class="title is-5"> {{ficha.nome}} - {{ficha.nivel}} </strong> <!--nome do personagem-->
-                                        </div>
-                                        <!--botão de editar-->
-                                        <div class="level-item">
-                                            <button>
-                                                <span class="icon">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>pencil</title><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>
-                                                </span>
-                                            </button>
-                                        </div>
-                                    </div>
+                        <!--Nome, Origem, Classe, Nível, Raça e deus do personagem-->
+                        <div class="content">
+                            <div class="level">
+                                <div class="level-left">
+                                    <strong class="title is-5"> {{ficha.nome}} - Nível {{ficha.nivel}} </strong> <!--nome do personagem-->
                                 </div>
-                                <ul>
-                                    <li><strong>Raça: </strong> 
-                                        {% for raca in ficha.racas.all %}
-                                            {{ raca.nome }} {% if not forloop.last %},{% endif %}
-                                        {% endfor %}
-                                    </li>
-                                    <li><strong>Origem: </strong> 
-                                        {% for origem in ficha.origens.all %}
-                                            {{ origem.nome }} {% if not forloop.last %},{% endif %}
-                                        {% endfor %}
-                                    </li>
-                                    <li><strong>Classe(s): </strong> 
-                                        {% for nivel_classe in ficha.nivelclasseficha_set.all %}
-                                            {{ nivel_classe.classe.nome }} (Nível: {{ nivel_classe.nivel }}) {% if not forloop.last %},{% endif %}
-                                        {% endfor %}
-                                    </li>
-                                    <li><strong>Divindade: </strong> {{ ficha.divindade }}</li>
-                                </ul>
-                                
+                                <!--botão de editar-->
+                                <div class="level-right">
+                                    <button>
+                                        <span class="icon">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>Alterar informações</title><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>
+                                        </span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
+                        <ul>
+                            <li><strong>Raça: </strong> 
+                                {% for raca in ficha.racas.all %}
+                                    {{ raca.nome }} {% if not forloop.last %},{% endif %}
+                                {% endfor %}
+                            </li>
+                            <li><strong>Origem: </strong> 
+                                {% for origem in ficha.origens.all %}
+                                    {{ origem.nome }} {% if not forloop.last %},{% endif %}
+                                {% endfor %}
+                            </li>
+                            <li><strong>Classe(s): </strong> 
+                                {% for nivel_classe in ficha.nivelclasseficha_set.all %}
+                                    {{ nivel_classe.classe.nome }} (Nível: {{ nivel_classe.nivel }}) {% if not forloop.last %},{% endif %}
+                                {% endfor %}
+                            </li>
+                            <li><strong>Divindade: </strong> {{ ficha.divindade }}</li>
+                        </ul>
                     </section>
 
                     <hr>
 
                     <section> <!--Atributos-->
                         <div class="container">
-                            <strong class="title is-5">Atributos:</strong>
+                            <container class="level">
+                                <div class="level-left">
+                                    <strong class="title is-6">Atributos:</strong>
+                                </div>
+                                <div class="level-right">
+                                    <button>
+                                        <span class="icon">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>Alterar Atributos</title><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>
+                                        </span>
+                                    </button>
+                                </div>
+                            </container>
+                            
                             {% if ficha.atributoficha_set.all %}
                             <container class="columns mt-5 is-multiline">
                                 {% for atributo_ficha in ficha.atributoficha_set.all %}
                                     <div class="column is-one-third has-text-centered">
                                         <div class="box">
                                             <span><strong>{{ atributo_ficha.atributo.get_nome_display }}</strong></span>
-                                            <input class="input has-text-centered" type="number" value="{{ atributo_ficha.valor }}">
+                                            <input class="input has-text-centered" type="number" value="{{ atributo_ficha.valor }}" readonly>
                                         </div>
                                     </div>
                                 {% endfor %}
@@ -165,15 +169,28 @@
                     <hr>
 
                     <section> <!--Barras de vida e mana-->
+                        <container class="level">
+                            <div class="level-left">
+                                <strong class="title is-6">Vida e Mana:</strong>
+                            </div>
+                            <div class="level-right">
+                                <button>
+                                    <span class="icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>Alterar Vida e Mana</title><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>
+                                    </span>
+                                </button>
+                            </div>
+                        </container>
+
                         <div class="container">
                             <div class="column has-text-centered "> <!--Barra de vida-->
                                 <strong>Vida</strong>
                                 <div class="custom-bar-red">
                                     <button>&laquo;</button>
                                     <button>&lsaquo;</button>
-                                    <input class="input is-transparent is-small has-text-centered" type="number" value="{{ficha.vida_atual}}">
+                                    <input class="input is-transparent is-small has-text-centered" type="number" value="{{ficha.vida_atual}}" readonly>
                                     <p>/</p>
-                                    <input class="input is-transparent is-small has-text-centered" type="number" value="{{ficha.vida_max}}">
+                                    <input class="input is-transparent is-small has-text-centered" type="number" value="{{ficha.vida_max}}" readonly>
                                     <button>&rsaquo;</button>
                                     <button>&raquo;</button>
                                 </div>
@@ -184,9 +201,9 @@
                                 <div class="custom-bar-blue">
                                     <button>&laquo;</button>
                                     <button>&lsaquo;</button>
-                                    <input class="input is-transparent is-small has-text-centered" type="number" value="{{ficha.mana_atual}}">
+                                    <input class="input is-transparent is-small has-text-centered" type="number" value="{{ficha.mana_atual}}" readonly>
                                     <p>/</p>
-                                    <input class="input is-transparent is-small has-text-centered" type="number" value="{{ficha.mana_max}}">
+                                    <input class="input is-transparent is-small has-text-centered" type="number" value="{{ficha.mana_max}}" readonly>
                                     <button>&rsaquo;</button>
                                     <button>&raquo;</button>
                                 </div>
@@ -199,19 +216,32 @@
                     <hr>
 
                     <section> <!--Classe de armadura, CD de magias, Proficiencias, deslocamento,tamanho e experiência-->
+                        <container class="level">
+                            <div class="level-left">
+                                <strong class="title is-6">Outros:</strong>
+                            </div>
+                            <div class="level-right">
+                                <button>
+                                    <span class="icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>Alterar outros</title><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>
+                                    </span>
+                                </button>
+                            </div>
+                        </container>
+
                         <div class="container">
                             <div class="columns">
                                 <div class="column is-one-third has-text-centered"> <!--Classe de armadura-->
                                     <div class="box">
                                         <strong>CA</strong>
-                                        <input class="input is-large has-text-centered" type="number" placeholder="0"> <!--Valor da classe de armadura-->
+                                        <input class="input is-large has-text-centered" type="number" placeholder="0" readonly> <!--Valor da classe de armadura-->
                                     </div>
                                 </div>
 
                                 <div class="column is-one-third has-text-centered"> <!--Classe de armadura-->
                                     <div class="box">
                                         <strong>CD</strong>
-                                        <input class="input is-large has-text-centered" type="number" placeholder="0"> <!--Valor da classe de armadura-->
+                                        <input class="input is-large has-text-centered" type="number" placeholder="0" readonly> <!--Valor da classe de armadura-->
                                     </div>
                                 </div>
                             </div>
@@ -220,11 +250,11 @@
                             <div class="columns"> <!--Deslocamento e Tamanho-->
                                 <div class="column is-half">
                                     <strong>Deslocamento</Strong>
-                                    <input class="input is-small" type="text" placeholder="9 metros...">
+                                    <input class="input is-small" type="text" placeholder="9 metros..." readonly>
                                 </div>
                                 <div class="column is-half">
                                     <strong>Tamanho</Strong>
-                                    <input class="input is-small" type="text" placeholder="Pequeno, médio...">
+                                    <input class="input is-small" type="text" placeholder="Pequeno, médio..." readonly>
                                 </div>
                             </div>
                             
@@ -233,7 +263,7 @@
                                     <strong>Proficiencias</Strong>
                                     <textarea class="textarea is-small" 
                                         type="text" name="proficiencias" 
-                                        placeholder="Proficiências do personagem...">
+                                        placeholder="Proficiências do personagem..." readonly>
                                             {%if ficha.classes.all%}
 
                                                 {%for classe in ficha.classes.all%}
@@ -244,16 +274,6 @@
 
                                             {%endif%}
                                         </textarea>
-                                </div>
-                            </div>
-                            
-
-                            <div class="container"> <!--Barra de experiência-->
-                                <div class="column has-text-centered ">
-                                    <strong>Experiência</strong>
-                                    <div class="custom-bar-green">
-                                        <input class="input is-transparent is-small has-text-centered" type="number" value="{{ficha.exp}}">
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -268,7 +288,18 @@
         <div class="conteiner">  
             <div class="box"> <!--Fortitude, Reflexos, Vontade-->
                 <section>
-                    <strong class="title is-5">Resistências:</strong>
+                    <container class="level">
+                        <div class="level-left">
+                            <strong class="title is-5">Resistências:</strong>
+                        </div>
+                        <div class="level-right">
+                            <button>
+                                <span class="icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>Alterar Resistências:</title><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>
+                                </span>
+                            </button>
+                        </div>
+                    </container>
 
                     <ul>
                         <!--Resistências-->
@@ -283,10 +314,11 @@
                                                 <div class="level-left">
                                                     <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span> </div>
                                                 <div class="level-item">
-                                                    <input class="input is-small has-text-centered" type="number" value="{{ pericia_treinada.valor }}" style="width: 50px;"> </div>
+                                                    <input class="input is-small has-text-centered" type="number" value="{{ pericia_treinada.valor }}" style="width: 50px;" readonly> 
+                                                </div>
                                                 <div class="level-right">
                                                     <label class="checkbox">
-                                                        <input type="checkbox" {% if pericia_treinada.treinado %}checked{% endif %}> </label>
+                                                        <input type="checkbox" {% if pericia_treinada.treinado %}checked{% endif %} disabled> </label>
                                                 </div>
                                             </div>
                                         </article>
@@ -308,7 +340,19 @@
         <div class="container mt-5"> <!--Lista de perícias-->
             <div class="box">
                 <section>
-                    <strong class="title is-5">Perícias:</strong>
+                    <container class="level">
+                        <div class="level-left">
+                            <strong class="title is-5">Perícias:</strong>
+                        </div>
+                        <div class="level-right">
+                            <button>
+                                <span class="icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>Alterar Perícias:</title><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>
+                                </span>
+                            </button>
+                        </div>
+                    </container>
+
                     <ul>
                         {% if ficha.pericias.all %}
 
@@ -319,10 +363,12 @@
                                             <div class="level-left">
                                                 <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span> </div>
                                             <div class="level-item">
-                                                <input class="input is-small has-text-centered" type="number" value="{{ pericia_treinada.valor }}" style="width: 50px;"> </div>
+                                                <input class="input is-small has-text-centered" type="number" value="{{ pericia_treinada.valor }}" style="width: 50px;" readonly> 
+                                            </div>
                                             <div class="level-right">
                                                 <label class="checkbox">
-                                                    <input type="checkbox" {% if pericia_treinada.treinado %}checked{% endif %}> </label>
+                                                    <input type="checkbox" {% if pericia_treinada.treinado %}checked{% endif %} disabled> 
+                                                </label>
                                             </div>
                                         </div>
                                     </article>
