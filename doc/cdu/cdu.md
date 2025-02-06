@@ -16,7 +16,7 @@
 8. [CDU-008 - Adicionar bônus de perícia](cdu-008/detalhamento-008.md)
 9. [CDU-009 - Marcar perícia como treinada](cdu-008/detalhamento-009.md)
 10. [CDU-010 - Subir de nível]
-11. [CDU-011 - Adicionar bônus de atributo]
+11. [CDU-011 - Adicionar bônus de atributo](cdu-008/detalhamento-011.md)
 12. CDU-012 - Editar conta
 13. CDU-013 - Excluir conta
 14. CDU-014 - Vizualizar ficha de Personagem
