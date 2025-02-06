@@ -59,35 +59,39 @@ class PericiaTreinada(models.Model):
     pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True,blank=True)
     atributo_chave = models.ManyToManyField('AtributoFicha', verbose_name="Atributo Chave", related_name="atributoChave") #uma pericia possui muitos atributos, um atributo está em diversas pericias.
     treinado = models.BooleanField(default=False, verbose_name="Treinado")
-    bonus_treino = 0
-    valor = 0
 
     def __str__(self):
         return self.pericia.nome
 
     def verificarTreino(self):
+        bonus_treino = 0
+        
         if self.treinado:
             if self.ficha.nivel >= 0 and self.ficha.nivel <= 5:
-                self.bonus_treino = 2
-            if self.ficha.nivel >= 6 and self.ficha.nivel <= 14:
-                self.bonus_treino = 4
-            if self.ficha.nivel >= 15:
-                self.bonus_treino = 6
+                bonus_treino = 2
+            elif self.ficha.nivel >= 6 and self.ficha.nivel <= 14:
+                bonus_treino = 4
+            elif self.ficha.nivel >= 15:
+                bonus_treino = 6
 
-        return self.bonus_treino
+        return bonus_treino
     
     def calcularValor(self):
-        self.verificarTreino()
-        self.valor = ((self.ficha.nivel)//2) + self.atributo_chave.valor + self.bonus_treino    
-        return self.valor
+        if not self.ficha:
+            return 0
+        
+        atributo_total = sum(attr.valor for attr in self.atributo_chave.all())
+        
+        valor = ((self.ficha.nivel)//2) + atributo_total + self.verificarTreino()  
+        return valor
     
-    def adicionarBonus(self, args):
-        return self.calcularValor() + args
+    def adicionarBonus(self, int):
+        return self.calcularValor() + int
     
 class AtributoFicha(models.Model):      
     atributo = models.ForeignKey("Atributo", on_delete=models.SET_NULL, null=True,blank=True)
     ficha = models.ForeignKey("Ficha", on_delete=models.SET_NULL, null=True,blank=True)
-    valor = models.CharField(max_length = 200, verbose_name="Valor")         
+    valor = models.IntegerField(verbose_name="Valor")         
 
     def __str__(self):
         return self.atributo.nome 
