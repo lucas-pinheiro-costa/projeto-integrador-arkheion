@@ -7,6 +7,60 @@
 {%endblock%}
 
 {% block aba_conteudo %} 
+    <!--Barra de pesquisa-->
+    <container>
+        <form method="get" action="{% url 'ficha_habilidades' ficha.id %}">
+            <div class="field has-addons mt-5">
+                <div class="control is-expanded">
+                    <input class="input" type="text" name="q" placeholder="Digite aqui o nome da habilidade..." value="{{ query }}">
+                </div>
+                <div class="control">
+                    <button class="button is-light">
+                        <span>Buscar habilidade</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+            
+        <div class="buttons">
+            <a class="button is-dark is-small" style="margin-top: 20px;">Nova habilidade</a>
+        </div> 
+    </container>
+
+    <!-- Habilidades -->
+    {% if habilidades %}
+        <h3 class="title is-6" style="margin-top: 20px;">Habilidades encontradas:</h3>
+
+        <section>
+            <ul>
+                {% for habilidade in habilidades %}
+                    <li>
+                        <section> <!--Um habilidade-->
+                            <div class="content mt-5">
+                                <div class="box">
+                                    <h3 class="title is-5">{{habilidade.nome}}</h3>
+
+                                    <ul style="list-style-type: none; padding: 0; margin: 0;">
+                                        <li><strong class="title is-6">Origem da habilidade:</strong> {{habilidade.get_origem_display}}</li>
+                                        <li><strong class="title is-6">Descrição: </strong></li>
+                                    </ul>
+                                    <p>{{habilidade.descricao}}</p>
+                                    
+                                    <button class="button is-small is-danger">
+                                        <span>Excluir habilidade</span>
+                                    </button>
+                                        
+                                </div>
+                            </div>
+                        </section>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% else %}
+        <p class="title is-6" style="margin-top: 20px;">Nenhuma habilidade encontrada.</p>
+    {% endif %}
+
 
 {% endblock %}
 

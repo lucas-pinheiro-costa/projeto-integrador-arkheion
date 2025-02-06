@@ -27,13 +27,31 @@ class FichaDeleteView(View):
 class FichaCombateView(View):
     def get(self, request, ficha_id, *args, **kwargs): # Usar 'ficha_id' aqui
         ficha = get_object_or_404(Ficha, pk=ficha_id) # Obter a ficha pelo 'ficha_id'
-        context = {'ficha': ficha}
+        
+        query = request.GET.get('q', '')  # Captura o parâmetro de busca
+        if query:
+            # Filtra os ataques pela busca no nome
+            ataques = ficha.ataques.filter(nome__icontains=query).order_by('nome')
+        else:
+            # Se não houver busca, mostra todos os ataques
+            ataques = ficha.ataques.all().order_by('nome')
+        
+        context = {'ficha': ficha, 'ataques': ataques, 'query': query}
         return render(request, 'ficha/ficha_combate.html', context)
     
 class FichaHabilidadesView(View):
     def get(self, request, ficha_id, *args, **kwargs): # Usar 'ficha_id' aqui
         ficha = get_object_or_404(Ficha, pk=ficha_id) # Obter a ficha pelo 'ficha_id'
-        context = {'ficha': ficha}
+        
+        query = request.GET.get('q', '')  # Captura o parâmetro de busca
+        if query:
+            # Filtra as habilidades pela busca no nome
+            habilidades = ficha.habilidades.filter(nome__icontains=query).order_by('nome')
+        else:
+            # Se não houver busca, mostra todas as habilidades
+            habilidades = ficha.habilidades.all().order_by('nome')
+        
+        context = {'ficha': ficha, 'habilidades': habilidades, 'query': query}
         return render(request, 'ficha/ficha_habilidades.html', context)
 
 class IndexView(View):

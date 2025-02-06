@@ -35,6 +35,7 @@ class Pericia(models.Model):
         ('von', 'Vontade')       # Sabedoria
     ]
     nome = models.CharField(max_length = 3, choices=PERICIA, verbose_name="Perícia") #fazer responsivo
+    requer_treino = models.BooleanField(verbose_name="Requer treino?", default=False, blank=True, null=True)
 
     def __str__(self):
         return self.get_nome_display()
@@ -78,6 +79,8 @@ class PericiaTreinada(models.Model):
 
     def calcularValor(self):
         if not self.ficha:
+            return 0
+        if self.pericia.requer_treino == True and self.treinado == False:
             return 0
 
         atributo_total = sum(attr.valor for attr in self.atributo_chave.all())
