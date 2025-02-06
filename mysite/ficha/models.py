@@ -4,55 +4,55 @@ from django.db import models
 
 class Pericia(models.Model):
     PERICIA = [
-    ('acr', 'Acrobacia'),    # Destreza
-    ('ade', 'Adestramento'), # Carisma
-    ('atl', 'Atletismo'),    # Força
-    ('atu', 'Atuação'),      # Carisma
-    ('cav', 'Cavalgar'),     # Destreza
-    ('con', 'Conhecimento'), # Inteligência
-    ('cur', 'Cura'),         # Sabedoria
-    ('dip', 'Diplomacia'),   # Carisma
-    ('eng', 'Enganação'),    # Carisma
-    ('for', 'Fortitude'),    # Constituição
-    ('fur', 'Furtividade'),  # Destreza
-    ('gue', 'Guerra'),       # Inteligência
-    ('ini', 'Iniciativa'),   # Destreza
-    ('int', 'Intimidação'),  # Carisma
-    ('inu', 'Intuição'),     # Sabedoria
-    ('inv', 'Investigação'), # Inteligência
-    ('jog', 'Jogatina'),     # Carisma
-    ('lad', 'Ladinagem'),    # Destreza
-    ('lut', 'Luta'),         # Força
-    ('mis', 'Misticismo'),   # Inteligência
-    ('nob', 'Nobreza'),      # Inteligência
-    ('ofi', 'Ofício'),       # Inteligência
-    ('per', 'Percepção'),    # Sabedoria
-    ('pil', 'Pilotagem'),    # Destreza
-    ('pon', 'Pontaria'),     # Destreza
-    ('ref', 'Reflexos'),     # Destreza
-    ('rel', 'Religião'),     # Sabedoria
-    ('sob', 'Sobrevivência'),# Sabedoria
-    ('von', 'Vontade')       # Sabedoria
+        ('acr', 'Acrobacia'),    # Destreza
+        ('ade', 'Adestramento'), # Carisma
+        ('atl', 'Atletismo'),    # Força
+        ('atu', 'Atuação'),      # Carisma
+        ('cav', 'Cavalgar'),     # Destreza
+        ('con', 'Conhecimento'), # Inteligência
+        ('cur', 'Cura'),         # Sabedoria
+        ('dip', 'Diplomacia'),   # Carisma
+        ('eng', 'Enganação'),    # Carisma
+        ('for', 'Fortitude'),    # Constituição
+        ('fur', 'Furtividade'),  # Destreza
+        ('gue', 'Guerra'),       # Inteligência
+        ('ini', 'Iniciativa'),   # Destreza
+        ('int', 'Intimidação'),  # Carisma
+        ('inu', 'Intuição'),     # Sabedoria
+        ('inv', 'Investigação'), # Inteligência
+        ('jog', 'Jogatina'),     # Carisma
+        ('lad', 'Ladinagem'),    # Destreza
+        ('lut', 'Luta'),         # Força
+        ('mis', 'Misticismo'),   # Inteligência
+        ('nob', 'Nobreza'),      # Inteligência
+        ('ofi', 'Ofício'),       # Inteligência
+        ('per', 'Percepção'),    # Sabedoria
+        ('pil', 'Pilotagem'),    # Destreza
+        ('pon', 'Pontaria'),     # Destreza
+        ('ref', 'Reflexos'),     # Destreza
+        ('rel', 'Religião'),     # Sabedoria
+        ('sob', 'Sobrevivência'),# Sabedoria
+        ('von', 'Vontade')       # Sabedoria
     ]
     nome = models.CharField(max_length = 3, choices=PERICIA, verbose_name="Perícia") #fazer responsivo
 
     def __str__(self):
-        return self.nome 
+        return self.get_nome_display()
 
 class Atributo(models.Model):
     ATRIBUTO = [
-    ('for', 'Força'),
-    ('des', 'Destreza'),
-    ('con', 'Constituição'),
-    ('int', 'Inteligência'),
-    ('sab', 'Sabedoria'),
-    ('car', 'Carisma')
+        ('for', 'Força'),
+        ('des', 'Destreza'),
+        ('con', 'Constituição'),
+        ('int', 'Inteligência'),
+        ('sab', 'Sabedoria'),
+        ('car', 'Carisma')
     ]
-    nome = models.CharField(max_length = 3, choices=ATRIBUTO, verbose_name="Atributo")                 
+    nome = models.CharField(max_length = 3, choices=ATRIBUTO, verbose_name="Atributo")
     ordem = models.IntegerField(default=1)
 
     def __str__(self):
-        return self.nome 
+        return self.get_nome_display()
 
 class PericiaTreinada(models.Model):
     ficha = models.ForeignKey("Ficha", on_delete=models.SET_NULL, null=True,blank=True)
@@ -65,7 +65,7 @@ class PericiaTreinada(models.Model):
 
     def verificarTreino(self):
         bonus_treino = 0
-        
+
         if self.treinado:
             if self.ficha.nivel >= 0 and self.ficha.nivel <= 5:
                 bonus_treino = 2
@@ -75,26 +75,26 @@ class PericiaTreinada(models.Model):
                 bonus_treino = 6
 
         return bonus_treino
-    
+
     def calcularValor(self):
         if not self.ficha:
             return 0
-        
+
         atributo_total = sum(attr.valor for attr in self.atributo_chave.all())
-        
-        valor = ((self.ficha.nivel)//2) + atributo_total + self.verificarTreino()  
+
+        valor = ((self.ficha.nivel)//2) + atributo_total + self.verificarTreino()
         return valor
-    
+
     def adicionarBonus(self, int):
         return self.calcularValor() + int
-    
-class AtributoFicha(models.Model):      
+
+class AtributoFicha(models.Model):
     atributo = models.ForeignKey("Atributo", on_delete=models.SET_NULL, null=True,blank=True)
     ficha = models.ForeignKey("Ficha", on_delete=models.SET_NULL, null=True,blank=True)
-    valor = models.IntegerField(verbose_name="Valor")         
+    valor = models.IntegerField(verbose_name="Valor")
 
     def __str__(self):
-        return self.atributo.nome 
+        return self.atributo.nome
 
 class Ataque (models.Model):
     TIPO_DO_DANO = [
@@ -119,7 +119,7 @@ class Ataque (models.Model):
     resistencia = models.CharField(max_length = 200, verbose_name="Resistencia",default="---")
 
     def __str__(self):
-        return self.nome 
+        return self.nome
 
 class Classe(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
@@ -135,7 +135,7 @@ class Classe(models.Model):
 
     def __str__(self):
         return self.nome
-    
+
 class NivelHabilidadeClasse(models.Model):
     nivel_da_habilidade = models.IntegerField(default=1, verbose_name="Nível")
     classe = models.ForeignKey("Classe", on_delete=models.CASCADE, null=True, blank=True)
@@ -143,14 +143,14 @@ class NivelHabilidadeClasse(models.Model):
 
     def __str__(self):
         return self.habilidades.nome
-    
-class NivelClasseFicha(models.Model):      
+
+class NivelClasseFicha(models.Model):
     classe = models.ForeignKey("Classe", on_delete=models.SET_NULL, null=True,blank=True)
     ficha = models.ForeignKey("Ficha", on_delete=models.CASCADE, null=True,blank=True)
-    nivel = models.IntegerField(default=1, verbose_name="Nivel")         
+    nivel = models.IntegerField(default=1, verbose_name="Nivel")
 
     def __str__(self):
-        return self.ficha.nome 
+        return self.ficha.nome
 
 class Origem(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
@@ -168,16 +168,16 @@ class Raca(models.Model):
 
 
 class Habilidade(models.Model):
-    ORIGEM = {
-        'rc': 'Raça',
-        'or': 'Origem',
-        'cl': 'Classe',
-        'ge': 'Geral',
-        'de': 'Destino',
-        'to': 'Tormenta',
-        'ou': 'Outro',
-    }
-    nome = models.CharField(max_length = 200)   
+    ORIGEM = [
+        ('rc', 'Raça'),
+        ('or', 'Origem'),
+        ('cl', 'Classe'),
+        ('ge', 'Geral'),
+        ('de', 'Destino'),
+        ('to', 'Tormenta'),
+        ('ou', 'Outro'),
+    ]
+    nome = models.CharField(max_length = 200)
     descricao = models.TextField("Descrição do Habilidade")
     origem = models.CharField(max_length = 2, choices=ORIGEM)
     ativo = models.BooleanField(default=False)
@@ -185,7 +185,7 @@ class Habilidade(models.Model):
     origem_pers = models.ForeignKey(Origem, on_delete=models.CASCADE, null=True, blank=True)
 
     def __str__(self):
-        return self.nome 
+        return self.nome
 
 
 class Ficha(models.Model):
@@ -212,7 +212,7 @@ class Ficha(models.Model):
 
     def __str__(self):
         return self.nome
-    
+
     def calcularVida(self):
         const = 0
         for atributo in self.atributos.all():
@@ -220,11 +220,11 @@ class Ficha(models.Model):
                 const = atributo.valor
         vida_total = self.classes.vida_base + const + ((self.classes.vida_por_nivel + const) * self.nivel)
         return vida_total
-    
+
     def calcularMana(self):
         mana_total = self.classes.mana_base + (self.classes.mana_por_nivel) * self.nivel
         return mana_total
-    
+
     def setarNivel(self, args):
         self.nivel = args
         self.calcular_todas_pericias()
@@ -232,7 +232,7 @@ class Ficha(models.Model):
     def subirUmNivel(self):
         self.nivel = self.nivel+1
         self.calcular_todas_pericias()
-    
+
     def calcular_todas_pericias(self):
         pericias_valores = {}
         for pericia_treinada in self.periciatreinada_set.all():
@@ -245,4 +245,4 @@ class Usuario(models.Model):
     senha = models.CharField(max_length = 200, verbose_name="Senha")
 
     def __str__(self):
-        return self.nome 
+        return self.nome
