@@ -16,6 +16,52 @@ class PersonagensView(View):
         
         context = {'fichas': fichas, 'query': query}
         return render(request, 'personagens.html', context)
+    
+class CriarFichaView(View):
+    def get(self, request, *args, **kwargs):
+        context = {
+            "racas": Raca.objects.all(),
+            "origens": Origem.objects.all(),
+            "classes": Classe.objects.all(),
+            "atributos": Atributo.objects.all(),
+            "pericias": Pericia.objects.all(),
+            "divindades": Ficha.DIVINDADES,
+        }
+        return render(request, "editar/criar_ficha.html", context)
+
+    def post(self, request, *args, **kwargs):
+        nome = request.POST.get("nome")
+        nivel = request.POST.get("nivel")
+        divindade = request.POST.get("divindade")
+        raca = Raca.objects.get(id=request.POST.get("raca"))
+        origem = Origem.objects.get(id=request.POST.get("origem"))
+        classe = Classe.objects.get(id=request.POST.get("classe"))
+        ataques = request.POST.get("ataques")
+
+        # Criar a ficha no banco de dados
+        ficha = Ficha.objects.create(
+            nome=nome,
+            nivel=nivel,
+            divindade=divindade,
+            raca=raca,
+            origem=origem,
+            classe=classe,
+            ataques=ataques,
+        )
+
+        # Associar atributos à ficha
+        for atributo in Atributo.objects.all():
+            valor = request.POST.get(f"atributo_{atributo.id}", 1)
+            AtributoFicha.objects.create(ficha=ficha, atributo=atributo, valor=int(valor))
+
+        # Associar perícias treinadas à ficha
+        pericias_treinadas_ids = request.POST.getlist("pericias")
+        for pericia_id in pericias_treinadas_ids:
+            pericia = Pericia.objects.get(id=pericia_id)
+            PericiaTreinada.objects.create(ficha=ficha, pericia=pericia)
+
+        messages.success(request, "Ficha criada com sucesso!")
+        return redirect("personagens")
 
 class FichaDeleteView(View):
     def post(self, request, pk, *args, **kwargs):
@@ -57,4 +103,3 @@ class FichaHabilidadesView(View):
 class IndexView(View):
     def get(self, request, *args, **kwargs):
         return render(request, 'index.html')
-    

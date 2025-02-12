@@ -35,7 +35,7 @@ class Pericia(models.Model):
         ('von', 'Vontade')       # Sabedoria
     ]
     nome = models.CharField(max_length = 3, choices=PERICIA, verbose_name="Perícia") #fazer responsivo
-    requer_treino = models.BooleanField(verbose_name="Requer treino?", default=False, blank=True, null=True)
+    requer_treino = models.BooleanField(verbose_name="Requer treino?", default=False)
 
     def __str__(self):
         return self.get_nome_display()
@@ -192,10 +192,34 @@ class Habilidade(models.Model):
 
 
 class Ficha(models.Model):
+    DIVINDADES = [
+    ('NO', 'Nenhuma'),
+    ('AH', 'Aharadak, Deus da Tormenta'),
+    ('AL', 'Allihanna, Deusa da Natureza'),
+    ('AR', 'Arsenal, Deus da Guerra'),
+    ('AZ', 'Azgher, Deus do Sol'),
+    ('HY', 'Hyninn, Deus da Trapaça'),
+    ('KA', 'Kallyadranoch, Deus dos Dragões'),
+    ('KH', 'Khalmyr, Deus da Justiça'),
+    ('LE', 'Lena, Deusa da Vida'),
+    ('LI', 'Lin-Wu, Deus da Honra'),
+    ('MA', 'Marah, Deusa da Paz'),
+    ('ME', 'Megalokk, Deus dos Monstros'),
+    ('NI', 'Nimb, Deus do Caos'),
+    ('OC', 'Oceano, Deus do Oceano'),
+    ('SS', 'Sszzaas, Deus da Traição'),
+    ('TA', 'Tanna-Toh, Deusa do Conhecimento'),
+    ('TE', 'Tenebra, Deusa da Noite'),
+    ('TH', 'Thwor, Deus dos Goblinóides'),
+    ('TY', 'Thyatis, Deus da Ressurreição'),
+    ('VA', 'Valkaria, Deusa da Ambição'),
+    ('WY', 'Wynna, Deusa da Magia'),
+]
+    
     dono = models.ForeignKey("Usuario", on_delete=models.CASCADE,null=True,blank=True)
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     nivel = models.IntegerField(default=0, verbose_name="Nível")
-    divindade = models.CharField(max_length = 200, verbose_name="divindade")
+    divindade = models.CharField(max_length = 2, choices=DIVINDADES, verbose_name="Divindade")
     cd = models.CharField(max_length = 200, verbose_name="Classe de Dificuldade de Magias")
     ca = models.CharField(max_length = 200, verbose_name="Classe de Armadura")
     vida_atual = models.IntegerField(default=0, verbose_name="Vida Atual")
