@@ -17,8 +17,8 @@
 ## Fluxo Alternativo I - Caractere Inválido.
 | Ações do ator | Ações do sistema |
 | :-----------------: |:-----------------: |   
-| 7.1 - Preenche os dados nos campos informados incorretamente, com caracteres inválidos. | 4.1 - Envia um aviso de caractere inválido, pedindo para que tente novamente. A ação se repete até que os dados sejam inseridos corretamente. |
-| 5.1 - Insere os dados corretamente. | 6.1 - Autentica os dados e volta para a página de vizualização de ficha com o valor do atributo atualizada. |
+| 7.1 - Preenche os dados nos campos informados incorretamente, com caracteres inválidos. | 8.1 - Envia um aviso de caractere inválido, pedindo para que tente novamente. A ação se repete até que os dados sejam inseridos corretamente. |
+| 9.1 - Insere os dados corretamente. | 10.1 - Autentica os dados e volta para a página de vizualização de ficha com o valor do atributo atualizada. |
 
 > Obs. as seções a seguir apenas serão utilizadas na segunda unidade do PDSWeb (segundo orientações do gerente do projeto).
 
