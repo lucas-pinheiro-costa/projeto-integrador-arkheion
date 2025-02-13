@@ -63,7 +63,7 @@
                                 <div class="buttons">
                                     <form action="{% url 'ficha_delete' ficha.pk %}" method="post" onsubmit="return confirm('Tem certeza que deseja excluir esta ficha?');">
                                         {% csrf_token %}
-                                        <button type="submit" class="button is-danger is-small">Excluir ficha</button>
+                                        <button type="submit" class="button is-danger is-dark is-small">Excluir ficha</button>
                                     </form>
                                 </div>
                             </div>

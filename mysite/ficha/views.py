@@ -31,35 +31,45 @@ class CriarFichaView(View):
 
     def post(self, request, *args, **kwargs):
         nome = request.POST.get("nome")
-        nivel = request.POST.get("nivel")
+        nivel = request.POST.get("nivel", 1)
         divindade = request.POST.get("divindade")
         raca = Raca.objects.get(id=request.POST.get("raca"))
         origem = Origem.objects.get(id=request.POST.get("origem"))
         classe = Classe.objects.get(id=request.POST.get("classe"))
-        ataques = request.POST.get("ataques")
-
-        # Criar a ficha no banco de dados
+        ataques = request.POST.get("ataques", "")
+        
+        #Criar a ficha no banco de dados
         ficha = Ficha.objects.create(
             nome=nome,
             nivel=nivel,
             divindade=divindade,
-            raca=raca,
-            origem=origem,
-            classe=classe,
-            ataques=ataques,
         )
+        
+        #Definir relações ManyToMany
+        ficha.racas.set([raca])
+        ficha.origens.set([origem])
+        ficha.classes.set([classe])
 
-        # Associar atributos à ficha
+        #Associar atributos à ficha
         for atributo in Atributo.objects.all():
             valor = request.POST.get(f"atributo_{atributo.id}", 1)
             AtributoFicha.objects.create(ficha=ficha, atributo=atributo, valor=int(valor))
 
-        # Associar perícias treinadas à ficha
+        #Associar perícias treinadas à ficha
         pericias_treinadas_ids = request.POST.getlist("pericias")
         for pericia_id in pericias_treinadas_ids:
             pericia = Pericia.objects.get(id=pericia_id)
             PericiaTreinada.objects.create(ficha=ficha, pericia=pericia)
 
+        # Adicionar automaticamente o ataque "Ataque desarmado"
+        pericia_luta = Pericia.objects.get(nome='lut')
+        ataque_desarmado, _ = Ataque.objects.get_or_create(nome="Ataque desarmado", defaults={"dano": "1d4","pericia": pericia_luta,"tipo_dano": "imp"})
+        ficha.ataques.set([ataque_desarmado])
+
+        #Associar todas as perícias à ficha
+        for pericia in Pericia.objects.all():
+            PericiaTreinada.objects.create(ficha=ficha, pericia=pericia, treinado=False)
+        
         messages.success(request, "Ficha criada com sucesso!")
         return redirect("personagens")
 
