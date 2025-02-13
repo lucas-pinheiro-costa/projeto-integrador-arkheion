@@ -2,7 +2,7 @@ from django.shortcuts import render,get_object_or_404,redirect
 from django.views import View
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, Usuario
+from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, Usuario, NivelClasseFicha
 
 # Create your views here.
 
@@ -36,7 +36,6 @@ class CriarFichaView(View):
         raca = Raca.objects.get(id=request.POST.get("raca"))
         origem = Origem.objects.get(id=request.POST.get("origem"))
         classe = Classe.objects.get(id=request.POST.get("classe"))
-        ataques = request.POST.get("ataques", "")
         
         #Criar a ficha no banco de dados
         ficha = Ficha.objects.create(
@@ -61,11 +60,26 @@ class CriarFichaView(View):
             pericia = Pericia.objects.get(id=pericia_id)
             PericiaTreinada.objects.create(ficha=ficha, pericia=pericia)
 
-        # Adicionar automaticamente o ataque "Ataque desarmado"
+        #Adicionar automaticamente o ataque "Ataque desarmado"
         pericia_luta = Pericia.objects.get(nome='lut')
         ataque_desarmado, _ = Ataque.objects.get_or_create(nome="Ataque desarmado", defaults={"dano": "1d4","pericia": pericia_luta,"tipo_dano": "imp"})
         ficha.ataques.set([ataque_desarmado])
-
+        
+        #Associar habilidades de nível 1 da classe à ficha
+        habilidades_classe = Habilidade.objects.filter(classe_pers=classe, origem='cl', nivel_habilidade=1)
+        for habilidade in habilidades_classe:
+            ficha.habilidades.add(habilidade)
+        
+        #Associar habilidades de origem à ficha
+        habilidades_origem = Habilidade.objects.filter(origem_pers=origem, origem='or')
+        for habilidade in habilidades_origem:
+            ficha.habilidades.add(habilidade)
+            
+        #Associar habilidades de raça à ficha
+        habilidades_raca = Habilidade.objects.filter(raca_pers=raca, origem='rc')
+        for habilidade in habilidades_raca:
+            ficha.habilidades.add(habilidade)
+        
         #Associar todas as perícias à ficha
         for pericia in Pericia.objects.all():
             PericiaTreinada.objects.create(ficha=ficha, pericia=pericia, treinado=False)

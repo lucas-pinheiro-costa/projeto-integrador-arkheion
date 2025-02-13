@@ -134,18 +134,9 @@ class Classe(models.Model):
     mana_por_nivel = models.IntegerField(default=0, verbose_name="Mana por nivel")
     pericias_treinadas = models.TextField(verbose_name="Perícias Treinadas",null=True,blank=True)
     pericias_para_escolher = models.TextField(verbose_name="Perícias para escolher",null=True,blank=True)
-    habilidades_por_nivel = models.ManyToManyField("Habilidade", through="NivelHabilidadeClasse", related_name="habilidadesPorNivel")
 
     def __str__(self):
         return self.nome
-
-class NivelHabilidadeClasse(models.Model):
-    nivel_da_habilidade = models.IntegerField(default=1, verbose_name="Nível")
-    classe = models.ForeignKey("Classe", on_delete=models.CASCADE, null=True, blank=True)
-    habilidades = models.ForeignKey("Habilidade", on_delete=models.CASCADE, null=True, blank=True)
-
-    def __str__(self):
-        return self.habilidades.nome
 
 class NivelClasseFicha(models.Model):
     classe = models.ForeignKey("Classe", on_delete=models.SET_NULL, null=True,blank=True)
@@ -184,8 +175,10 @@ class Habilidade(models.Model):
     descricao = models.TextField("Descrição do Habilidade")
     origem = models.CharField(max_length = 2, choices=ORIGEM)
     ativo = models.BooleanField(default=False)
-    raca_pers = models.ForeignKey(Raca, on_delete=models.CASCADE, null=True, blank=True)
-    origem_pers = models.ForeignKey(Origem, on_delete=models.CASCADE, null=True, blank=True)
+    nivel_habilidade = models.IntegerField(default=0, verbose_name="Nível da Habilidade")
+    raca_pers = models.ForeignKey(Raca, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Raça de origem")
+    origem_pers = models.ForeignKey(Origem, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Origem de origem")
+    classe_pers = models.ForeignKey(Classe, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Classe de origem")
 
     def __str__(self):
         return self.nome
