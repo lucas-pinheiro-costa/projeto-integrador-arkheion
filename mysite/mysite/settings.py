@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'ficha',
     'index',
+    'usuarios',
 ]
 
 MIDDLEWARE = [
