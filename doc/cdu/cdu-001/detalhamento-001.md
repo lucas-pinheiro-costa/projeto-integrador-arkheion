@@ -12,12 +12,58 @@
 | 3 - Escolhe a ficha e clica na opção de "Acessar ficha". | 4 - Mostra a tela de ficha ja preenchida | 
 
 
-> Obs. as seções a seguir apenas serão utilizadas na segunda unidade do PDSWeb (segundo orientações do gerente do projeto).
+## Diagrama de Interação (Sequência ou Comunicação)
 
 ![Diagrama de comunicação](cdu001-comunicação.png)
 
-> Substituir pela imagem correspondente...
-
 ## Diagrama de Classes de Projeto
 
-> Substituir pela imagem contendo as classes (modelo, visão e templates) que implementam o respectivo CDU...
+```mermaid
+graph TD;
+classDiagram
+    class CriarFichaView {
+        +get()
+        +post()
+    }
+
+    class Usuario {
+        +id: Integer
+        +nome: CharField
+    }
+
+    class Ficha {
+        +id: Integer
+        +nome: CharField
+        +nivel: Integer
+        +vida_max: Integer
+        +mana_max: Integer
+    }
+
+    class Classe {
+        +id: Integer
+        +nome: CharField
+    }
+
+    class Origem {
+        +id: Integer
+        +nome: CharField
+    }
+
+    class Raca {
+        +id: Integer
+        +nome: CharField
+    }
+
+    class Ataque {
+        +id: Integer
+        +nome: CharField
+        +dano: CharField
+        +tipo_dano: CharField
+    }
+
+    Usuario "1" --> "*"  CriarFichaView : request()
+    CriarFichaView "1" --> "1" Ficha : cria
+    Ficha "1" --> "1" Classe : pertence
+    Ficha "1" --> "1" Origem : pertence
+    Ficha "1" --> "1" Raca : pertence
+    Ficha "*" --> "*" Ataque : possui
