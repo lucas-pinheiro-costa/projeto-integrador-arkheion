@@ -10,7 +10,7 @@
             </div>
             <div class="level-right"> <!--Botão criar personagem-->
                 <div class="buttons" >
-                    <a class="button is-dark">Criar personagem</a> <!--Link pra uma nova ficha vazia-->
+                    <a class="button is-dark" href="{% url 'criar_ficha' %}">Criar personagem</a>
                 </div>
             </div>
         </div>
@@ -63,7 +63,7 @@
                                 <div class="buttons">
                                     <form action="{% url 'ficha_delete' ficha.pk %}" method="post" onsubmit="return confirm('Tem certeza que deseja excluir esta ficha?');">
                                         {% csrf_token %}
-                                        <button type="submit" class="button is-danger is-small">Excluir ficha</button>
+                                        <button type="submit" class="button is-danger is-dark is-small">Excluir ficha</button>
                                     </form>
                                 </div>
                             </div>

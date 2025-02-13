@@ -126,7 +126,7 @@
                                     {{ nivel_classe.classe.nome }} (Nível: {{ nivel_classe.nivel }}) {% if not forloop.last %},{% endif %}
                                 {% endfor %}
                             </li>
-                            <li><strong>Divindade: </strong> {{ ficha.divindade }}</li>
+                            <li><strong>Divindade: </strong> {{ ficha.get_divindade_display }}</li>
                         </ul>
                     </section>
 

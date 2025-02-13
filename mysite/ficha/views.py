@@ -2,7 +2,7 @@ from django.shortcuts import render,get_object_or_404,redirect
 from django.views import View
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, Usuario
+from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, Usuario, NivelClasseFicha
 
 # Create your views here.
 
@@ -16,6 +16,76 @@ class PersonagensView(View):
         
         context = {'fichas': fichas, 'query': query}
         return render(request, 'personagens.html', context)
+    
+class CriarFichaView(View):
+    def get(self, request, *args, **kwargs):
+        context = {
+            "racas": Raca.objects.all(),
+            "origens": Origem.objects.all(),
+            "classes": Classe.objects.all(),
+            "atributos": Atributo.objects.all(),
+            "pericias": Pericia.objects.all(),
+            "divindades": Ficha.DIVINDADES,
+        }
+        return render(request, "editar/criar_ficha.html", context)
+
+    def post(self, request, *args, **kwargs):
+        nome = request.POST.get("nome")
+        nivel = request.POST.get("nivel", 1)
+        divindade = request.POST.get("divindade")
+        raca = Raca.objects.get(id=request.POST.get("raca"))
+        origem = Origem.objects.get(id=request.POST.get("origem"))
+        classe = Classe.objects.get(id=request.POST.get("classe"))
+        
+        #Criar a ficha no banco de dados
+        ficha = Ficha.objects.create(
+            nome=nome,
+            nivel=nivel,
+            divindade=divindade,
+        )
+        
+        #Definir relações ManyToMany
+        ficha.racas.set([raca])
+        ficha.origens.set([origem])
+        ficha.classes.set([classe])
+
+        #Associar atributos à ficha
+        for atributo in Atributo.objects.all():
+            valor = request.POST.get(f"atributo_{atributo.id}", 1)
+            AtributoFicha.objects.create(ficha=ficha, atributo=atributo, valor=int(valor))
+
+        #Associar perícias treinadas à ficha
+        pericias_treinadas_ids = request.POST.getlist("pericias")
+        for pericia_id in pericias_treinadas_ids:
+            pericia = Pericia.objects.get(id=pericia_id)
+            PericiaTreinada.objects.create(ficha=ficha, pericia=pericia)
+
+        #Adicionar automaticamente o ataque "Ataque desarmado"
+        pericia_luta = Pericia.objects.get(nome='lut')
+        ataque_desarmado, _ = Ataque.objects.get_or_create(nome="Ataque desarmado", defaults={"dano": "1d4","pericia": pericia_luta,"tipo_dano": "imp"})
+        ficha.ataques.set([ataque_desarmado])
+        
+        #Associar habilidades de nível 1 da classe à ficha
+        habilidades_classe = Habilidade.objects.filter(classe_pers=classe, origem='cl', nivel_habilidade=1)
+        for habilidade in habilidades_classe:
+            ficha.habilidades.add(habilidade)
+        
+        #Associar habilidades de origem à ficha
+        habilidades_origem = Habilidade.objects.filter(origem_pers=origem, origem='or')
+        for habilidade in habilidades_origem:
+            ficha.habilidades.add(habilidade)
+            
+        #Associar habilidades de raça à ficha
+        habilidades_raca = Habilidade.objects.filter(raca_pers=raca, origem='rc')
+        for habilidade in habilidades_raca:
+            ficha.habilidades.add(habilidade)
+        
+        #Associar todas as perícias à ficha
+        for pericia in Pericia.objects.all():
+            PericiaTreinada.objects.create(ficha=ficha, pericia=pericia, treinado=False)
+        
+        messages.success(request, "Ficha criada com sucesso!")
+        return redirect("personagens")
 
 class FichaDeleteView(View):
     def post(self, request, pk, *args, **kwargs):
@@ -57,4 +127,3 @@ class FichaHabilidadesView(View):
 class IndexView(View):
     def get(self, request, *args, **kwargs):
         return render(request, 'index.html')
-    

@@ -35,7 +35,7 @@ class Pericia(models.Model):
         ('von', 'Vontade')       # Sabedoria
     ]
     nome = models.CharField(max_length = 3, choices=PERICIA, verbose_name="Perícia") #fazer responsivo
-    requer_treino = models.BooleanField(verbose_name="Requer treino?", default=False, blank=True, null=True)
+    requer_treino = models.BooleanField(verbose_name="Requer treino?", default=False)
 
     def __str__(self):
         return self.get_nome_display()
@@ -134,18 +134,9 @@ class Classe(models.Model):
     mana_por_nivel = models.IntegerField(default=0, verbose_name="Mana por nivel")
     pericias_treinadas = models.TextField(verbose_name="Perícias Treinadas",null=True,blank=True)
     pericias_para_escolher = models.TextField(verbose_name="Perícias para escolher",null=True,blank=True)
-    habilidades_por_nivel = models.ManyToManyField("Habilidade", through="NivelHabilidadeClasse", related_name="habilidadesPorNivel")
 
     def __str__(self):
         return self.nome
-
-class NivelHabilidadeClasse(models.Model):
-    nivel_da_habilidade = models.IntegerField(default=1, verbose_name="Nível")
-    classe = models.ForeignKey("Classe", on_delete=models.CASCADE, null=True, blank=True)
-    habilidades = models.ForeignKey("Habilidade", on_delete=models.CASCADE, null=True, blank=True)
-
-    def __str__(self):
-        return self.habilidades.nome
 
 class NivelClasseFicha(models.Model):
     classe = models.ForeignKey("Classe", on_delete=models.SET_NULL, null=True,blank=True)
@@ -184,18 +175,44 @@ class Habilidade(models.Model):
     descricao = models.TextField("Descrição do Habilidade")
     origem = models.CharField(max_length = 2, choices=ORIGEM)
     ativo = models.BooleanField(default=False)
-    raca_pers = models.ForeignKey(Raca, on_delete=models.CASCADE, null=True, blank=True)
-    origem_pers = models.ForeignKey(Origem, on_delete=models.CASCADE, null=True, blank=True)
+    nivel_habilidade = models.IntegerField(default=0, verbose_name="Nível da Habilidade")
+    raca_pers = models.ForeignKey(Raca, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Raça de origem")
+    origem_pers = models.ForeignKey(Origem, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Origem de origem")
+    classe_pers = models.ForeignKey(Classe, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Classe de origem")
 
     def __str__(self):
         return self.nome
 
 
 class Ficha(models.Model):
+    DIVINDADES = [
+    ('NO', 'Nenhuma'),
+    ('AH', 'Aharadak, Deus da Tormenta'),
+    ('AL', 'Allihanna, Deusa da Natureza'),
+    ('AR', 'Arsenal, Deus da Guerra'),
+    ('AZ', 'Azgher, Deus do Sol'),
+    ('HY', 'Hyninn, Deus da Trapaça'),
+    ('KA', 'Kallyadranoch, Deus dos Dragões'),
+    ('KH', 'Khalmyr, Deus da Justiça'),
+    ('LE', 'Lena, Deusa da Vida'),
+    ('LI', 'Lin-Wu, Deus da Honra'),
+    ('MA', 'Marah, Deusa da Paz'),
+    ('ME', 'Megalokk, Deus dos Monstros'),
+    ('NI', 'Nimb, Deus do Caos'),
+    ('OC', 'Oceano, Deus do Oceano'),
+    ('SS', 'Sszzaas, Deus da Traição'),
+    ('TA', 'Tanna-Toh, Deusa do Conhecimento'),
+    ('TE', 'Tenebra, Deusa da Noite'),
+    ('TH', 'Thwor, Deus dos Goblinóides'),
+    ('TY', 'Thyatis, Deus da Ressurreição'),
+    ('VA', 'Valkaria, Deusa da Ambição'),
+    ('WY', 'Wynna, Deusa da Magia'),
+]
+    
     dono = models.ForeignKey("Usuario", on_delete=models.CASCADE,null=True,blank=True)
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     nivel = models.IntegerField(default=0, verbose_name="Nível")
-    divindade = models.CharField(max_length = 200, verbose_name="divindade")
+    divindade = models.CharField(max_length = 2, choices=DIVINDADES, verbose_name="Divindade")
     cd = models.CharField(max_length = 200, verbose_name="Classe de Dificuldade de Magias")
     ca = models.CharField(max_length = 200, verbose_name="Classe de Armadura")
     vida_atual = models.IntegerField(default=0, verbose_name="Vida Atual")
