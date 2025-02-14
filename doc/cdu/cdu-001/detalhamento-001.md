@@ -44,6 +44,10 @@ classDiagram
     class Classe {
         +id: Integer
         +nome: CharField
+        +vida_base: Integer
+        +vida_por_nivel: Integer
+        +mana_base =  Integer
+        +mana_por_nivel: Integer
     }
 
     class Origem {
