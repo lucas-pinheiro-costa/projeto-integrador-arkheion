@@ -34,7 +34,10 @@ classDiagram
         +post()
     }
 
-    class User {
+    namespace django.contrib.auth{
+        class User {
+            <<Django Model>>
+        }
     }
 
     class Ficha {
@@ -100,7 +103,7 @@ classDiagram
     User "1" *--> "*"  CriarFichaView 
     CriarFichaView "1" * --> "1" Ficha 
     Ficha "*" o--> "*" Classe 
-    Ficha "*" o--> "1" Origem 
+    Ficha "1" o--> "*" Origem 
     Ficha "*" o--> "*" Raca 
     Ficha "*" o--> "*" Ataque
     Ficha "1" *--> "*" AtributoFicha
