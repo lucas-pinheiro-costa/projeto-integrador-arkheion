@@ -14,12 +14,14 @@
 
 ## Diagrama de Interação (Sequência ou Comunicação)
 
-![Diagrama de comunicação](cdu001-comunicação.png)
+```mermaid
+sequenceDiagram
+
+```
 
 ## Diagrama de Classes de Projeto
 
 ```mermaid
-graph TD;
 classDiagram
     class CriarFichaView {
         +get()
@@ -67,3 +69,4 @@ classDiagram
     Ficha "1" --> "1" Origem : pertence
     Ficha "1" --> "1" Raca : pertence
     Ficha "*" --> "*" Ataque : possui
+```
