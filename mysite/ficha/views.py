@@ -145,6 +145,18 @@ class AddHabilidadeView(View):
             ficha.habilidades.add(habilidade)  #Adiciona a habilidade à ficha
 
         return redirect('add_habilidade', ficha_id=ficha.id) 
+    
+class RemoveHabilidadeView(View):
+    def post(self, request, ficha_id, *args, **kwargs):
+        ficha = get_object_or_404(Ficha, pk=ficha_id)
+        habilidade_id = request.POST.get("habilidade_id")  # ID da habilidade a ser removida
+
+        if habilidade_id:
+            habilidade = get_object_or_404(Habilidade, pk=habilidade_id)
+            ficha.habilidades.remove(habilidade)  # Remove a habilidade da ficha
+            messages.success(request, f"Habilidade '{habilidade.nome}' removida com sucesso!")
+
+        return redirect("ficha_habilidades", ficha_id=ficha.id)
 
 class IndexView(View):
     def get(self, request, *args, **kwargs):

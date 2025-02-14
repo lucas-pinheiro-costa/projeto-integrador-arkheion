@@ -8,5 +8,6 @@ urlpatterns = [
     path('personagens/<int:ficha_id>/habilidades', views.FichaHabilidadesView.as_view(), name='ficha_habilidades'),
     path('ficha/<int:pk>/delete/', views.FichaDeleteView.as_view(), name='ficha_delete'),
     path("ficha/nova/", views.CriarFichaView.as_view(), name='criar_ficha'),
-    path('personagens/<int:ficha_id>/habilidades/adicionar/', views.AddHabilidadeView.as_view(), name='add_habilidade')
+    path('personagens/<int:ficha_id>/habilidades/adicionar/', views.AddHabilidadeView.as_view(), name='add_habilidade'),
+    path("ficha/<int:ficha_id>/remove_habilidade/", views.RemoveHabilidadeView.as_view(), name="remove_habilidade"),
 ]

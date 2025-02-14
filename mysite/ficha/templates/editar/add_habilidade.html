@@ -36,15 +36,17 @@
                 <div class="column is-one-third"> <!--Habilidade-->
                     <div class="box is-flex is-flex-direction-column" style="height: 100%;"> 
                         <div class="content" style="flex-grow: 1;">
-                            <div class="is-flex is-align-items-center mb-2">
-                                <h3 class="title is-5 m-0">{{habilidade.nome}}</h3>
-                                <p class="ml-2 m-0">
-                                    {% if habilidade.ativo %}
-                                        <i>(Ativa)</i>
-                                    {% else %}
-                                        <i>(Passiva)</i>
-                                    {% endif %}
-                                </p>
+                            <div class="is-flex is-align-items-center is-justify-content-space-between mb-2">
+                                <div class="is-flex is-align-items-center">
+                                    <h3 class="title is-5 m-0">{{ habilidade.nome }}</h3>
+                                    <p class="ml-2 m-0">
+                                        {% if habilidade.ativo %}
+                                            <i>(Ativa)</i>
+                                        {% else %}
+                                            <i>(Passiva)</i>
+                                        {% endif %}
+                                    </p>
+                                </div>
                             </div>
                         
                             <ul style="list-style-type: none; padding: 0; margin: 0;">
@@ -68,9 +70,13 @@
                                 
                             <div class = "level">
                                 <div class = "level-left"> <!-- Botão para remover a habilidade -->
-                                    <button class="button is-small is-danger is-dark" type="submit">
-                                        <span>Remover habilidade</span>
-                                    </button>
+                                    <form method="POST" action="{% url 'remove_habilidade' ficha.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="habilidade_id" value="{{ habilidade.id }}">
+                                        <button class="button is-small is-danger is-dark" type="submit">
+                                            <span>Remover habilidade</span>
+                                        </button>
+                                    </form>
                                 </div>
                                 <div class="level-right">
                                     <button class="button is-small is-dark" disabled> <!-- Botão desabilitado para adicionar a habilidade -->
@@ -104,11 +110,15 @@
 
         {% endif %}
 
-        <div class="field">
-            <div class="control">
-                <a href="{% url 'ficha_habilidades' ficha.id %}" class="button is-medium is-danger is-dark">Cancelar</a>
+        <section class="level">
+            <div class="level-left">
+                <div class="field">
+                    <div class="control">
+                        <a href="{% url 'ficha_habilidades' ficha.id %}" class="button is-medium is-light">Voltar</a>
+                    </div>
+                </div>
             </div>
-        </div>
+        </section>
         
     </div>
 {%endblock%}
