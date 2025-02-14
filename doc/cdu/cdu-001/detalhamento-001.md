@@ -56,6 +56,30 @@ classDiagram
         +nome: CharField
     }
 
+    class Atributo{
+        + id: Interger
+        + nome: CharField
+        + ordem: Interger
+    }
+
+    class AtributoFicha{
+        + id: Interger
+        + valor: Interger
+
+    }
+
+    class Pericia{
+        + id: Interger
+        + nome: CharField
+        + requer_treino: Boolean
+    }
+
+    class PericiaFicha{
+        + id: Interger
+        + valor: Interger
+        + treinado: Boolean
+    }
+
     class Ataque {
         +id: Integer
         +nome: CharField
@@ -63,10 +87,15 @@ classDiagram
         +tipo_dano: CharField
     }
 
-    Usuario "1" --> "*"  CriarFichaView : request()
-    CriarFichaView "1" --> "1" Ficha : cria
-    Ficha "1" --> "1" Classe : pertence
-    Ficha "1" --> "1" Origem : pertence
-    Ficha "1" --> "1" Raca : pertence
-    Ficha "*" --> "*" Ataque : possui
+    Usuario "1" *--> "*"  CriarFichaView 
+    CriarFichaView "1" * --> "1" Ficha 
+    Ficha "1" o--> "1" Classe 
+    Ficha "1" o--> "1" Origem 
+    Ficha "1" o--> "1" Raca 
+    Ficha "*" o--> "*" Ataque
+    Ficha *--> AtributoFicha
+    AtributoFicha *--> Atributo
+    Ficha *--> PericiaFicha
+    PericiaFicha *--> Pericia
+    PericiaFicha *--> AtributoFicha
 ```
