@@ -19,7 +19,6 @@
 ## Diagrama de Classes de Projeto
 
 ```mermaid
-graph TD;
 classDiagram
     class CriarFichaView {
         +get()
