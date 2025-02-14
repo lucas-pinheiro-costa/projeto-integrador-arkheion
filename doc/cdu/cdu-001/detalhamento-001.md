@@ -34,9 +34,7 @@ classDiagram
         +post()
     }
 
-    class Usuario {
-        +id: Integer
-        +nome: CharField
+    class User {
     }
 
     class Ficha {
@@ -99,11 +97,11 @@ classDiagram
         +Ataque.objects.getbo(nome="Ataque desarmado")
     }
 
-    Usuario "1" *--> "*"  CriarFichaView 
+    User "1" *--> "*"  CriarFichaView 
     CriarFichaView "1" * --> "1" Ficha 
-    Ficha "1" o--> "1" Classe 
-    Ficha "1" o--> "1" Origem 
-    Ficha "1" o--> "1" Raca 
+    Ficha "*" o--> "*" Classe 
+    Ficha "*" o--> "1" Origem 
+    Ficha "*" o--> "*" Raca 
     Ficha "*" o--> "*" Ataque
     Ficha "1" *--> "*" AtributoFicha
     AtributoFicha "*" *--> "1" Atributo
