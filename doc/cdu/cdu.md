@@ -19,6 +19,6 @@
 11. [CDU-011 - Adicionar bônus de atributo](cdu-011/detalhamento-011.md)
 12. CDU-012 - Editar conta
 13. CDU-013 - Excluir conta
-14. CDU-014 - Vizualizar ficha de Personagem
+14. [CDU-014 - Vizualizar ficha de Personagem](cdu-014/detalhamento-014.md)
 15. CDU-015 - Gerenciar Habilidades (cdu-015/detalhamento-015.md)
 
