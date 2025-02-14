@@ -37,8 +37,8 @@ classDiagram
         +id: Integer
         +nome: CharField
         +nivel: Integer
-        +vida_max: Integer
-        +mana_max: Integer
+        +calcularVida()
+        +calcularMana()
     }
 
     class Classe {
@@ -74,10 +74,11 @@ classDiagram
         + requer_treino: Boolean
     }
 
-    class PericiaFicha{
+    class PericiaTreinada{
         + id: Interger
-        + valor: Interger
         + treinado: Boolean
+        + calcularValor()
+        + verificarTreino()
     }
 
     class Ataque {
@@ -85,6 +86,7 @@ classDiagram
         +nome: CharField
         +dano: CharField
         +tipo_dano: CharField
+        +Ataque.objects.getbo(nome="Ataque desarmado")
     }
 
     Usuario "1" *--> "*"  CriarFichaView 
@@ -93,9 +95,9 @@ classDiagram
     Ficha "1" o--> "1" Origem 
     Ficha "1" o--> "1" Raca 
     Ficha "*" o--> "*" Ataque
-    Ficha *--> AtributoFicha
-    AtributoFicha *--> Atributo
-    Ficha *--> PericiaFicha
-    PericiaFicha *--> Pericia
-    PericiaFicha *--> AtributoFicha
+    Ficha "1" *--> "*" AtributoFicha
+    AtributoFicha "*" *--> "1" Atributo
+    Ficha "1" *--> "*" PericiaTreinada
+    PericiaTreinada "*" *--> "1" Pericia
+    PericiaTreinada "*" *--> "1" AtributoFicha
 ```
