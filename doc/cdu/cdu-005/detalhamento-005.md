@@ -23,11 +23,9 @@
 | :-----------------: |:-----------------: | 
 | 5.2 - Aperta em cima do número para alterar os pontos de mana/vida do personagem, e informa a quantidade de pontos que deseja soomar ou subtrair. | 6.2 - Altera, de acordo com a quantidade informada, a quantidade de mana/vida atual. | 
 
-> Obs. as seções a seguir apenas serão utilizadas na segunda unidade do PDSWeb (segundo orientações do gerente do projeto).
-
 ## Diagrama de Interação (Sequência ou Comunicação)
 
-> Substituir pela imagem correspondente...
+![Diagrama de comunicação](cdu005-comunicação.png)
 
 ## Diagrama de Classes de Projeto
 
