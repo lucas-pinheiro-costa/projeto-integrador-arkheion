@@ -22,36 +22,67 @@
             </div>
         </form>
             
-        <div class="buttons">
-            <a class="button is-dark is-small" style="margin-top: 20px;">Nova habilidade</a>
-        </div> 
+        <div class="is-flex is-justify-content-flex-end">
+            <div class="buttons">
+                <a class="button is-dark is-small" href="{% url 'add_habilidade' ficha.id %}" style="margin-top: 20px;">Adicionar habilidade</a>
+            </div>
+        </div>
+        
     </container>
 
     <!-- Habilidades -->
     {% if habilidades %}
-        <h3 class="title is-6" style="margin-top: 20px;">Habilidades encontradas:</h3>
+        <h3 class="title is-6" style="margin-top: 20px;">Habilidades:</h3>
 
         <section>
             <ul>
                 {% for habilidade in habilidades %}
                     <li>
-                        <section> <!--Um habilidade-->
-                            <div class="content mt-5">
-                                <div class="box">
-                                    <h3 class="title is-5">{{habilidade.nome}}</h3>
-
+                        <section class="mt-5"> <!--Uma habilidade-->
+                            <div class="box is-flex is-flex-direction-column" style="height: 100%;"> 
+                                <div class="content" style="flex-grow: 1;">
+                                    <div class="is-flex is-align-items-center mb-2">
+                                        <h3 class="title is-5 m-0">{{habilidade.nome}}</h3>
+                                        <p class="ml-2 m-0">
+                                            {% if habilidade.ativo %}
+                                                <i>(Ativa)</i>
+                                            {% else %}
+                                                <i>(Passiva)</i>
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                
                                     <ul style="list-style-type: none; padding: 0; margin: 0;">
-                                        <li><strong class="title is-6">Origem da habilidade:</strong> {{habilidade.get_origem_display}}</li>
+                                        <li><strong class="title is-6">Origem da habilidade:</strong> {{habilidade.get_origem_display}}
+                                            {% if habilidade.raca_pers %}
+                                                ({{habilidade.raca_pers.nome}})
+                                            {% endif %}
+                                            {% if habilidade.origem_pers %}
+                                                ({{habilidade.origem_pers.nome}})
+                                            {% endif %}
+                                            {% if habilidade.classe_pers %}
+                                                ({{habilidade.classe_pers.nome}} {{habilidade.nivel_habilidade}})
+                                            {% endif %}
+                                        </li>
                                         <li><strong class="title is-6">Descrição: </strong></li>
                                     </ul>
                                     <p>{{habilidade.descricao}}</p>
-                                    
-                                    <button class="button is-small is-danger is-dark">
-                                        <span>Excluir habilidade</span>
-                                    </button>
-                                        
                                 </div>
+                                
+                                <div class = "level">
+                                    <div class = "level-left"> <!-- Botão para remover a habilidade -->
+                                        <form method="POST" action="{% url 'remove_habilidade' ficha.id %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="habilidade_id" value="{{ habilidade.id }}">
+                                            <button class="button is-small is-danger is-dark" type="submit">
+                                                <span>Remover habilidade</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+
                             </div>
+                            
                         </section>
                     </li>
                 {% endfor %}
