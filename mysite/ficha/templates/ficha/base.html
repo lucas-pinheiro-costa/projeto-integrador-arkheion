@@ -185,7 +185,7 @@
                                            value="{{ ficha.vida_atual }}" oninput="atualizarFicha()">
                                     <p>/</p>
                                     <input class="input is-transparent is-small has-text-centered" type="number"
-                                           value="{{ ficha.vida_max }}" readonly>
+                                           value="{{ ficha.calcularVida }}" readonly> 
                                     <button onclick="alterarValor('vida_atual', 1)">&rsaquo;</button>
                                     <button onclick="alterarValor('vida_atual', 5)">&raquo;</button>
                                 </div>
@@ -200,7 +200,7 @@
                                            value="{{ ficha.mana_atual }}" oninput="atualizarFicha()">
                                     <p>/</p>
                                     <input class="input is-transparent is-small has-text-centered" type="number"
-                                           value="{{ ficha.mana_max }}" readonly>
+                                           value="{{ ficha.calcularMana}}" readonly>
                                     <button onclick="alterarValor('mana_atual', 1)">&rsaquo;</button>
                                     <button onclick="alterarValor('mana_atual', 5)">&raquo;</button>
                                 </div>
