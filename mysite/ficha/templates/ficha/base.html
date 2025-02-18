@@ -333,7 +333,7 @@
     </div>
 
     <div class="column is-one-fifth"> <!--Perícias-->
-        <div class="conteiner">  
+        <div class="container">  
             <div class="box"> <!--Fortitude, Reflexos, Vontade-->
                 <section>
                     <container class="level">
@@ -348,44 +348,36 @@
                             </button>
                         </div>
                     </container>
-
+    
                     <ul>
-                        <!--Resistências-->
-                        {% if ficha.pericias.all %}
-
-                            {% for pericia_treinada in ficha.periciatreinada_set.all|dictsort:"pericia.nome" %}
-                            
-                                {%if pericia_treinada.pericia.nome == 'for' or pericia_treinada.pericia.nome == 'ref' or pericia_treinada.pericia.nome == 'von'%}
-                                    <li>
-                                        <article class="box">
-                                            <div class="level">
-                                                <div class="level-left">
-                                                    <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span> </div>
-                                                <div class="level-item">
-                                                    <input class="input is-small has-text-centered" type="number" value="{{ pericia_treinada.calcularValor }}" style="width: 50px;" readonly> 
-                                                </div>
-                                                <div class="level-right">
-                                                    <label class="checkbox">
-                                                        <input type="checkbox" {% if pericia_treinada.treinado %}checked{% endif %} disabled> 
-                                                    </label>
-                                                </div>
+                        {% for pericia_treinada in ficha.periciatreinada_set.all|dictsort:"pericia.nome" %}
+                            {% if pericia_treinada.pericia.nome in 'for ref von' %}
+                                <li>
+                                    <article class="box">
+                                        <div class="level">
+                                            <div class="level-left">
+                                                <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span>
                                             </div>
-                                        </article>
-                                    </li>
-                                {%endif%}
-
-                            {% endfor %}
-
-                        {% else %}
-                            <li>
-                                <strong>Sem perícias associadas</strong>
-                            </li>
-                        {% endif %} 
+                                            <div class="level-item">
+                                                <input class="input is-small has-text-centered" type="number"
+                                                    value="{{ pericia_treinada.calcularValor }}" style="width: 50px;" readonly>
+                                            </div>
+                                            <div class="level-right">
+                                                <label class="checkbox">
+                                                    <input type="checkbox" {% if pericia_treinada.treinado %}checked{% endif %}
+                                                        disabled> 
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </article>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
                     </ul>            
                 </section>
             </div>
         </div>
-
+    
         <div class="container mt-5"> <!--Lista de perícias-->
             <div class="box">
                 <section>
@@ -401,39 +393,41 @@
                             </button>
                         </div>
                     </container>
-
+    
                     <ul>
-                        {% if ficha.pericias.all %}
-
-                            {% for pericia_treinada in ficha.periciatreinada_set.all|dictsort:"pericia.nome" %}  
+                        {% for pericia_treinada in ficha.periciatreinada_set.all|dictsort:"pericia.nome" %}
+                            {% if pericia_treinada.pericia.nome not in 'for ref von' %}
                                 <li>
                                     <article class="box">
                                         <div class="level">
                                             <div class="level-left">
-                                                <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span> </div>
+                                                <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span>
+                                            </div>
                                             <div class="level-item">
-                                                <input class="input is-small has-text-centered" type="number" value="{{ pericia_treinada.calcularValor }}" style="width: 50px;" readonly> 
+                                                <!-- Agora o campo de bônus pode ser editado -->
+                                                <input class="input is-small has-text-centered pericia-bonus" type="number"
+                                                    value="{{ pericia_treinada.calcularValor }}" style="width: 50px;"
+                                                    data-pericia-id="{{ pericia_treinada.pericia.id }}">
                                             </div>
                                             <div class="level-right">
                                                 <label class="checkbox">
-                                                    <input type="checkbox" {% if pericia_treinada.treinado %}checked{% endif %} disabled> 
+                                                    <!-- Agora pode marcar/desmarcar treinado -->
+                                                    <input type="checkbox" class="pericia-treinada"
+                                                        data-pericia-id="{{ pericia_treinada.pericia.id }}"
+                                                        {% if pericia_treinada.treinado %}checked{% endif %}> 
                                                 </label>
                                             </div>
                                         </div>
                                     </article>
                                 </li>
-                            {% endfor %}
-
-                        {% else %}
-                            <li>
-                                <strong>Sem perícias associadas</strong>
-                            </li>
-                        {% endif %}
+                            {% endif %}
+                        {% endfor %}
                     </ul>
                 </section>
             </div>
         </div>
     </div>
+    
 
     <div class="column"> <!--Abas-->
         <div class="conteiner">

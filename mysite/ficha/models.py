@@ -274,14 +274,6 @@ class Ficha(models.Model):
             pericias_valores[pericia_treinada.pericia.nome] = pericia_treinada.calcularValor()
         return pericias_valores
 
-    @property
-    def vida_max(self):
-        return self.calcularVida()
-
-    @property
-    def mana_max(self):
-        return self.calcularMana()
-
 class Usuario(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     email = models.EmailField(verbose_name="Email")
