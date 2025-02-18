@@ -216,9 +216,7 @@ class Ficha(models.Model):
     cd = models.CharField(max_length = 200, verbose_name="Classe de Dificuldade de Magias")
     ca = models.CharField(max_length = 200, verbose_name="Classe de Armadura")
     vida_atual = models.IntegerField(default=0, verbose_name="Vida Atual")
-    vida_max = models.IntegerField(default=0, verbose_name="Vida Máxima")
     mana_atual =  models.IntegerField(default=0, verbose_name="Mana Atual")
-    mana_max =  models.IntegerField(default=0, verbose_name="Mana Máxima")
     exp = models.IntegerField(default=0, verbose_name="Experiência")
 
     #relacionamentos
@@ -235,15 +233,32 @@ class Ficha(models.Model):
 
     def calcularVida(self):
         const = 0
-        for atributo in self.atributos.all():
-            if atributo.nome == 'con':
-                const = atributo.valor
-        vida_total = self.classes.vida_base + const + ((self.classes.vida_por_nivel + const) * self.nivel)
-        return vida_total
+        atributo_const = self.atributoficha_set.filter(atributo__nome="con").first()
+        if atributo_const:
+            const = atributo_const.valor
+
+        classe = self.classes.first()
+        if not classe:
+            return 10  # Valor padrão caso não tenha classe
+
+        # No nível 1, apenas vida base + Constituição
+        if self.nivel == 1:
+            return classe.vida_base + const
+
+        # A partir do nível 2, adiciona-se o bônus por nível
+        return classe.vida_base + const + ((classe.vida_por_nivel + const) * (self.nivel - 1))
 
     def calcularMana(self):
-        mana_total = self.classes.mana_base + (self.classes.mana_por_nivel) * self.nivel
-        return mana_total
+        classe = self.classes.first()
+        if not classe:
+            return 0  # Sem classe, sem mana
+
+        # No nível 1, apenas mana base
+        if self.nivel == 1:
+            return classe.mana_base
+
+        # A partir do nível 2, adiciona-se o bônus por nível
+        return classe.mana_base + (classe.mana_por_nivel * (self.nivel - 1))
 
     def setarNivel(self, args):
         self.nivel = args
@@ -258,6 +273,14 @@ class Ficha(models.Model):
         for pericia_treinada in self.periciatreinada_set.all():
             pericias_valores[pericia_treinada.pericia.nome] = pericia_treinada.calcularValor()
         return pericias_valores
+
+    @property
+    def vida_max(self):
+        return self.calcularVida()
+
+    @property
+    def mana_max(self):
+        return self.calcularMana()
 
 class Usuario(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
