@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Editar Perfil</h2>
+
+  <form method="POST">
+    {% csrf_token %}
+    <div>
+      <label for="username">Nome de usuário:</label>
+      <input type="text" id="username" name="username" value="{{ request.user.username }}" required>
+    </div>
+    <div>
+      <label for="email">Email:</label>
+      <input type="email" id="email" name="email" value="{{ request.user.email }}" required>
+    </div>
+    <div>
+      <label for="senha_atual">Senha Atual:</label>
+      <input type="password" id="senha_atual" name="senha_atual">
+    </div>
+    <div>
+      <label for="nova_senha">Nova Senha:</label>
+      <input type="password" id="nova_senha" name="nova_senha">
+    </div>
+    <button type="submit">Salvar</button>
+  </form>
+
+  {% for message in messages %}
+    <div class="alert">
+      <p>{{ message }}</p>
+    </div>
+  {% endfor %}
+{% endblock %}

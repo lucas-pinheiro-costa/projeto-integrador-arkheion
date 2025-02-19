@@ -3,6 +3,9 @@ from django.views import View
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, Usuario, NivelClasseFicha
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.contrib.auth import update_session_auth_hash
 
 # Create your views here.
 
@@ -161,3 +164,35 @@ class RemoveHabilidadeView(View):
 class IndexView(View):
     def get(self, request, *args, **kwargs):
         return render(request, 'index.html')
+
+
+
+@login_required
+def editar_usuario(request):
+    if request.method == "POST":
+        user = request.user
+        username = request.POST.get("username")
+        email = request.POST.get("email")
+        senha_atual = request.POST.get("senha_atual")
+        nova_senha = request.POST.get("nova_senha")
+
+        # Atualiza nome de usuário e email
+        if username:
+            user.username = username
+        if email:
+            user.email = email
+
+        # Atualiza senha se o usuário informou a senha correta
+        if senha_atual and nova_senha:
+            if user.check_password(senha_atual):
+                user.set_password(nova_senha)
+                update_session_auth_hash(request, user)  # Mantém o usuário logado após a troca de senha
+                messages.success(request, "Senha alterada com sucesso!")
+            else:
+                messages.error(request, "Senha atual incorreta.")
+
+        user.save()
+        messages.success(request, "Perfil atualizado com sucesso!")
+        return redirect("editar_usuario")
+
+    return render(request, "editar_usuario.html")
