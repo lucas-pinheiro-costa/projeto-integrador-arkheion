@@ -332,7 +332,7 @@
         </div>
     </div>
 
-    <div class="column is-one-fifth"> <!-- Perícias -->
+    <div class="column is-one-trird"> <!-- Perícias -->
         <div class="container">
             <div class="box"> <!-- Resistências -->
                 <section>
@@ -345,40 +345,44 @@
                     <ul>
                         {% for pericia_treinada in ficha.periciatreinada_set.all|dictsort:"pericia.nome" %}
                             {% if pericia_treinada.pericia.nome in 'for ref von' %}
-                                <li>
-                                    <article class="box">
-                                        <div class="level">
-                                            <div class="level-left">
-                                                <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span>
-                                            </div>
-                                            <div class="level-item">
-                                                <!-- Campo de bônus -->
-                                                <input class="input is-small has-text-centered pericia-bonus" type="number"
-                                                    value="{{ pericia_treinada.calcularValor }}" style="width: 40px;" readonly id="valor_pericia_{{ pericia_treinada.id }}">
-    
-                                                <!-- Campo de bônus adicional -->
-                                                <input class="input is-small has-text-centered bonus" type="number" value="0"
-                                                    style="width: 50px;" id="bonus_{{ pericia_treinada.id }}">
-    
-                                                <!-- Atributo chave -->
-                                                <select class="input is-small" id="atributo_chave_{{ pericia_treinada.id }}">
-                                                    <option value="for" {% if pericia_treinada.atributo_chave.nome == 'for' %}selected{% endif %}>For</option>
-                                                    <option value="des" {% if pericia_treinada.atributo_chave.nome == 'des' %}selected{% endif %}>Des</option>
-                                                    <option value="car" {% if pericia_treinada.atributo_chave.nome == 'car' %}selected{% endif %}>Car</option>
-                                                    <option value="int" {% if pericia_treinada.atributo_chave.nome == 'int' %}selected{% endif %}>Int</option>
-                                                    <option value="sab" {% if pericia_treinada.atributo_chave.nome == 'sab' %}selected{% endif %}>Sab</option>
-                                                </select>                                                
-                                            </div>
-                                            <div class="level-right">
-                                                <label class="checkbox">
-                                                    <input type="checkbox" class="pericia-treinada"
-                                                        data-pericia-id="{{ pericia_treinada.pericia.id }}"
-                                                        {% if pericia_treinada.treinado %}checked{% endif %}> 
-                                                </label>
-                                            </div>
+                            <li>
+                                <article class="box">
+                                    <div class="level">
+                                        <div class="level-left">
+                                            <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span>
                                         </div>
-                                    </article>
-                                </li>
+                                        <div class="level-item">
+                                            <!-- Campo de valor (calculado) -->
+                                            <input class="input is-small has-text-centered pericia-bonus" type="number"
+                                                value="{{ pericia_treinada.calcularValor }}" style="width: 50px;" readonly id="valor_pericia_{{ pericia_treinada.id }}">
+                
+                                            <!-- Campo de bônus adicional -->
+                                            <input class="input is-small has-text-centered bonus" type="number" 
+                                                value="{{ pericia_treinada.bonus_adicional }}" style="width: 50px;" 
+                                                id="bonus_{{ pericia_treinada.id }}" 
+                                                onchange="atualizarBonus({{ pericia_treinada.id }}, this.value)">
+                
+                                            <!-- Atributo chave -->
+                                            <select class="input is-small" id="atributo_chave_{{ pericia_treinada.id }}" 
+                                                onchange="atualizarAtributoChave({{ pericia_treinada.id }}, this.value)">
+                                                <option value="for" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'for' %}selected{% endif %}>For</option>
+                                                <option value="des" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'des' %}selected{% endif %}>Des</option>
+                                                <option value="car" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'car' %}selected{% endif %}>Car</option>
+                                                <option value="int" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'int' %}selected{% endif %}>Int</option>
+                                                <option value="sab" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'sab' %}selected{% endif %}>Sab</option>
+                                            </select>                                                
+                                        </div>
+                                        <div class="level-right">
+                                            <label class="checkbox">
+                                                <input type="checkbox" class="pericia-treinada"
+                                                    data-pericia-id="{{ pericia_treinada.id }}"
+                                                    {% if pericia_treinada.treinado %}checked{% endif %}
+                                                    onchange="atualizarTreinamento({{ pericia_treinada.id }}, this.checked)">
+                                            </label>
+                                        </div>
+                                    </div>
+                                </article>
+                            </li>
                             {% endif %}
                         {% endfor %}
                     </ul>
@@ -394,7 +398,6 @@
                             <strong class="title is-5">Perícias:</strong>
                         </div>
                     </container>
-    
                     <ul>
                         {% for pericia_treinada in ficha.periciatreinada_set.all|dictsort:"pericia.nome" %}
                             {% if pericia_treinada.pericia.nome not in 'for ref von' %}
@@ -405,28 +408,32 @@
                                                 <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span>
                                             </div>
                                             <div class="level-item">
-                                                <!-- Campo de bônus -->
+                                                <!-- Campo de valor (calculado) -->
                                                 <input class="input is-small has-text-centered pericia-bonus" type="number"
-                                                    value="{{ pericia_treinada.calcularValor }}" style="width: 40px;" readonly id="valor_pericia_{{ pericia_treinada.id }}">
-    
+                                                    value="{{ pericia_treinada.calcularValor }}" style="width: 50px;" readonly id="valor_pericia_{{ pericia_treinada.id }}">
+                    
                                                 <!-- Campo de bônus adicional -->
-                                                <input class="input is-small has-text-centered bonus" type="number" value="0"
-                                                    style="width: 50px;" id="bonus_{{ pericia_treinada.id }}">
-    
+                                                <input class="input is-small has-text-centered bonus" type="number" 
+                                                    value="{{ pericia_treinada.bonus_adicional }}" style="width: 50px;" 
+                                                    id="bonus_{{ pericia_treinada.id }}" 
+                                                    onchange="atualizarBonus({{ pericia_treinada.id }}, this.value)">
+                    
                                                 <!-- Atributo chave -->
-                                                <select id="atributo_chave_{{ pericia_treinada.id }}" class="input-pericia" data-ficha-id="{{ ficha.id }}" data-pericia-id="{{ pericia_treinada.id }}">
-                                                    {% for atributo in ficha.atributos.all %}
-                                                        <option value="{{ atributo.id }}" {% if atributo.id == pericia_treinada.atributo_chave.id %} selected {% endif %}>
-                                                            {{ atributo.atributo.nome }}
-                                                        </option>
-                                                    {% endfor %}
+                                                <select class="input is-small" id="atributo_chave_{{ pericia_treinada.id }}" 
+                                                    onchange="atualizarAtributoChave({{ pericia_treinada.id }}, this.value)">
+                                                    <option value="for" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'for' %}selected{% endif %}>For</option>
+                                                    <option value="des" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'des' %}selected{% endif %}>Des</option>
+                                                    <option value="car" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'car' %}selected{% endif %}>Car</option>
+                                                    <option value="int" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'int' %}selected{% endif %}>Int</option>
+                                                    <option value="sab" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'sab' %}selected{% endif %}>Sab</option>
                                                 </select>                                                
                                             </div>
                                             <div class="level-right">
                                                 <label class="checkbox">
                                                     <input type="checkbox" class="pericia-treinada"
-                                                        data-pericia-id="{{ pericia_treinada.pericia.id }}"
-                                                        {% if pericia_treinada.treinado %}checked{% endif %}> 
+                                                        data-pericia-id="{{ pericia_treinada.id }}"
+                                                        {% if pericia_treinada.treinado %}checked{% endif %}
+                                                        onchange="atualizarTreinamento({{ pericia_treinada.id }}, this.checked)">
                                                 </label>
                                             </div>
                                         </div>
@@ -441,45 +448,57 @@
     </div>
     
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            // Selecionando todos os checkboxes
-            const checkboxes = document.querySelectorAll(".pericia-treinada");
-    
-            checkboxes.forEach(function(checkbox) {
-                checkbox.addEventListener("change", function() {
-                    const periciaId = checkbox.dataset.periciaId;
-                    const treinado = checkbox.checked;
-                    const periciaIdInput = document.getElementById("valor_pericia_" + periciaId);
-                    const bonusInput = document.getElementById("bonus_" + periciaId);
-                    const atributoChaveSelect = document.getElementById("atributo_chave_" + periciaId);
-    
-                    // Fazer uma requisição AJAX para atualizar o campo 'treinado' e recalcular o valor
-                    fetch(`/atualizar_pericia/${periciaId}/`, {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
-                        },
-                        body: JSON.stringify({
-                            treinado: treinado,
-                            atributo_chave: atributoChaveSelect.value,
-                            bonus: bonusInput.value
-                        })
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        // Atualize o valor da perícia com o novo cálculo
-                        if (data.success) {
-                            periciaIdInput.value = data.novo_valor;
-                        }
-                    })
-                    .catch(error => {
-                        console.error("Erro ao atualizar a perícia:", error);
-                    });
-                });
+        function atualizarBonus(periciaId, bonus) {
+            fetch(`/atualizar_bonus/${periciaId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ bonus: bonus })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById(`valor_pericia_${periciaId}`).value = data.valor;
+                }
             });
-        });
-    </script>    
+        }
+    
+        function atualizarAtributoChave(periciaId, atributoNome) {
+            fetch(`/atualizar_atributo_chave/${periciaId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ atributo: atributoNome })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById(`valor_pericia_${periciaId}`).value = data.valor;
+                }
+            });
+        }
+    
+        function atualizarTreinamento(periciaId, treinado) {
+            fetch(`/atualizar_treinamento/${periciaId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ treinado: treinado })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById(`valor_pericia_${periciaId}`).value = data.valor;
+                }
+            });
+        }
+    </script>
     
     
 

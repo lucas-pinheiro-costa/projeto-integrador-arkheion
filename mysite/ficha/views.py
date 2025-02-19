@@ -190,6 +190,36 @@ class AtualizarFichaView(View):
             return JsonResponse({"status": "success", "vida_atual": ficha.vida_atual, "mana_atual": ficha.mana_atual})
         except Exception as e:
             return JsonResponse({"status": "error", "message": str(e)})
+        
+@method_decorator(csrf_exempt, name='dispatch')
+class AtualizarBonusView(View):
+    def post(self, request, pericia_id, *args, **kwargs):
+        pericia_treinada = get_object_or_404(PericiaTreinada, id=pericia_id)
+        data = json.loads(request.body)
+        pericia_treinada.bonus_adicional = int(data.get('bonus', 0))
+        pericia_treinada.save()
+        return JsonResponse({"status": "success", "valor": pericia_treinada.calcularValor()})
+
+@method_decorator(csrf_exempt, name='dispatch')
+class AtualizarAtributoChaveView(View):
+    def post(self, request, pericia_id, *args, **kwargs):
+        pericia_treinada = get_object_or_404(PericiaTreinada, id=pericia_id)
+        data = json.loads(request.body)
+        atributo_nome = data.get('atributo')
+        atributo = Atributo.objects.get(nome=atributo_nome)
+        atributo_ficha = AtributoFicha.objects.get(ficha=pericia_treinada.ficha, atributo=atributo)
+        pericia_treinada.atributo_chave.set([atributo_ficha])
+        pericia_treinada.save()
+        return JsonResponse({"status": "success", "valor": pericia_treinada.calcularValor()})
+
+@method_decorator(csrf_exempt, name='dispatch')
+class AtualizarTreinamentoView(View):
+    def post(self, request, pericia_id, *args, **kwargs):
+        pericia_treinada = get_object_or_404(PericiaTreinada, id=pericia_id)
+        data = json.loads(request.body)
+        pericia_treinada.treinado = data.get('treinado', False)
+        pericia_treinada.save()
+        return JsonResponse({"status": "success", "valor": pericia_treinada.calcularValor()})
 
 class IndexView(View):
     def get(self, request, *args, **kwargs):

@@ -60,7 +60,7 @@ class PericiaTreinada(models.Model):
     pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True,blank=True)
     atributo_chave = models.ManyToManyField('AtributoFicha', verbose_name="Atributo Chave", related_name="atributoChave") #uma pericia possui muitos atributos, um atributo está em diversas pericias.
     treinado = models.BooleanField(default=False, verbose_name="Treinado")
-    bonus_pericia = models.IntegerField(default=0)
+    bonus_adicional = models.IntegerField(default=0)
 
     def __str__(self):
         return self.pericia.nome
@@ -86,7 +86,7 @@ class PericiaTreinada(models.Model):
 
         atributo_total = sum(attr.valor for attr in self.atributo_chave.all())
 
-        valor = ((self.ficha.nivel)//2) + atributo_total + self.verificarTreino()
+        valor = ((self.ficha.nivel) // 2) + atributo_total + self.verificarTreino() + self.bonus_adicional
         return valor
 
     def adicionarBonus(self, int):
