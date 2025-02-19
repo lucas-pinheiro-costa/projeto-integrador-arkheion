@@ -1,7 +1,10 @@
 from django.shortcuts import render,get_object_or_404,redirect
 from django.views import View
 from django.contrib import messages
+from django.contrib.auth import login
 from django.core.exceptions import ValidationError
+from django.contrib.auth.models import User
+from .forms import CustomUserCreationForm 
 from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, Usuario, NivelClasseFicha
 
 # Create your views here.
@@ -161,3 +164,16 @@ class RemoveHabilidadeView(View):
 class IndexView(View):
     def get(self, request, *args, **kwargs):
         return render(request, 'index.html')
+    
+def register(request):
+    if request.method == "POST":
+        form = CustomUserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)  # Faz login automático após o registro
+            messages.success(request, "Registro realizado com sucesso!")
+            return redirect("index") 
+    else:
+        form = CustomUserCreationForm()
+    
+    return render(request, "registration/register.html", {"form": form})
