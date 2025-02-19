@@ -162,31 +162,33 @@ class RemoveHabilidadeView(View):
 
         return redirect("ficha_habilidades", ficha_id=ficha.id)
 
-def escolher_subir_nivel(request, ficha_id):
-    ficha = get_object_or_404(Ficha, id=ficha_id)
-    classes = Classe.objects.all()  # Lista de classes disponíveis
-    return render(request, 'editar/escolher_subir_nivel.html', {'ficha': ficha, 'classes': classes})
+class EscolherSubirNivelView(View):
+    def get(self, request, ficha_id):
+        ficha = get_object_or_404(Ficha, id=ficha_id)
+        classes = Classe.objects.all()  # Lista de classes disponíveis
+        return render(request, 'editar/escolher_subir_nivel.html', {'ficha': ficha, 'classes': classes})
 
-def subir_nivel_classe_atual(request, ficha_id):
-    ficha = get_object_or_404(Ficha, id=ficha_id)
-    
-    # Aumenta o nível do personagem
-    ficha.nivel += 1
-    ficha.save()
-    
-    # Aumenta o nível da classe atual (se houver)
-    nivel_classe = NivelClasseFicha.objects.filter(ficha=ficha).first()
-    if nivel_classe:
-        nivel_classe.nivel += 1
-        nivel_classe.save()
-    
-    messages.success(request, "Nível da classe atual aumentado com sucesso!")
-    return redirect('ficha_combate', ficha_id=ficha.id)
+class SubirNivelClasseAtualView(View):
+    def post(self, request, ficha_id):
+        ficha = get_object_or_404(Ficha, id=ficha_id)
+        
+        # Aumenta o nível do personagem
+        ficha.nivel += 1
+        ficha.save()
+        
+        # Aumenta o nível da classe atual (se houver)
+        nivel_classe = NivelClasseFicha.objects.filter(ficha=ficha).first()
+        if nivel_classe:
+            nivel_classe.nivel += 1
+            nivel_classe.save()
+        
+        messages.success(request, "Nível da classe atual aumentado com sucesso!")
+        return redirect('ficha_combate', ficha_id=ficha.id)
 
-def adicionar_nova_classe(request, ficha_id):
-    ficha = get_object_or_404(Ficha, id=ficha_id)
-    
-    if request.method == 'POST':
+class AdicionarNovaClasseView(View):
+    def post(self, request, ficha_id):
+        ficha = get_object_or_404(Ficha, id=ficha_id)
+        
         classe_id = request.POST.get('classe_id')
         nivel = int(request.POST.get('nivel', 1))
         
@@ -205,36 +207,35 @@ def adicionar_nova_classe(request, ficha_id):
         
         messages.success(request, f"Nova classe {classe.nome} adicionada com sucesso!")
         return redirect('ficha_combate', ficha_id=ficha.id)
-    
-    messages.error(request, "Erro ao adicionar nova classe.")
-    return redirect('escolher_subir_nivel', ficha_id=ficha.id)
 
-def subir_nivel_classe(request, ficha_id, classe_id):
-    ficha = get_object_or_404(Ficha, id=ficha_id)
-    nivel_classe = get_object_or_404(NivelClasseFicha, ficha=ficha, classe_id=classe_id)
+class SubirNivelClasseView(View):
+    def post(self, request, ficha_id, classe_id):
+        ficha = get_object_or_404(Ficha, id=ficha_id)
+        nivel_classe = get_object_or_404(NivelClasseFicha, ficha=ficha, classe_id=classe_id)
 
-    # Aumenta o nível da classe
-    nivel_classe.nivel += 1
-    nivel_classe.save()
+        # Aumenta o nível da classe
+        nivel_classe.nivel += 1
+        nivel_classe.save()
 
-    # Aumenta o nível do personagem
-    ficha.nivel += 1
-    ficha.save()
+        # Aumenta o nível do personagem
+        ficha.nivel += 1
+        ficha.save()
 
-    messages.success(request, f"Nível da classe {nivel_classe.classe.nome} aumentado para {nivel_classe.nivel}!")
-    return redirect('escolher_subir_nivel', ficha_id=ficha.id)
+        messages.success(request, f"Nível da classe {nivel_classe.classe.nome} aumentado para {nivel_classe.nivel}!")
+        return redirect('escolher_subir_nivel', ficha_id=ficha.id)
 
-def deletar_classe(request, ficha_id, classe_id):
-    ficha = get_object_or_404(Ficha, id=ficha_id)
-    nivel_classe = get_object_or_404(NivelClasseFicha, ficha=ficha, classe_id=classe_id)
+class DeletarClasseView(View):
+    def post(self, request, ficha_id, classe_id):
+        ficha = get_object_or_404(Ficha, id=ficha_id)
+        nivel_classe = get_object_or_404(NivelClasseFicha, ficha=ficha, classe_id=classe_id)
 
-    # Remove a classe e diminui o nível do personagem
-    nivel_classe.delete()
-    ficha.nivel -= nivel_classe.nivel
-    ficha.save()
+        # Remove a classe e diminui o nível do personagem
+        nivel_classe.delete()
+        ficha.nivel -= nivel_classe.nivel
+        ficha.save()
 
-    messages.success(request, f"Classe {nivel_classe.classe.nome} removida! Níveis perdidos: {nivel_classe.nivel}.")
-    return redirect('escolher_subir_nivel', ficha_id=ficha.id)
+        messages.success(request, f"Classe {nivel_classe.classe.nome} removida! Níveis perdidos: {nivel_classe.nivel}.")
+        return redirect('escolher_subir_nivel', ficha_id=ficha.id)
 
 @method_decorator(csrf_exempt, name='dispatch')
 class AtualizarOutrosView(View):
