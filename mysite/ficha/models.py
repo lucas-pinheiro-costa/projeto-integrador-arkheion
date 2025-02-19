@@ -232,33 +232,44 @@ class Ficha(models.Model):
         return self.nome
 
     def calcularVida(self):
+        # Obtém o valor da Constituição
         const = 0
         atributo_const = self.atributoficha_set.filter(atributo__nome="con").first()
         if atributo_const:
             const = atributo_const.valor
 
-        classe = self.classes.first()
-        if not classe:
+        # Obtém todas as classes da ficha
+        niveis_classes = self.nivelclasseficha_set.all()
+
+        if not niveis_classes.exists():
             return 10  # Valor padrão caso não tenha classe
 
-        # No nível 1, apenas vida base + Constituição
-        if self.nivel == 1:
-            return classe.vida_base + const
+        # Vida base da primeira classe + Constituição
+        primeira_classe = niveis_classes.first()
+        vida_total = primeira_classe.classe.vida_base + const
 
-        # A partir do nível 2, adiciona-se o bônus por nível
-        return classe.vida_base + const + ((classe.vida_por_nivel + const) * (self.nivel - 1))
+        # Adiciona vida por nível para cada classe
+        for nivel_classe in niveis_classes:
+            vida_total += nivel_classe.classe.vida_por_nivel * nivel_classe.nivel
+
+        return vida_total
 
     def calcularMana(self):
-        classe = self.classes.first()
-        if not classe:
-            return 0  # Sem classe, sem mana
+        # Obtém todas as classes da ficha
+        niveis_classes = self.nivelclasseficha_set.all()
 
-        # No nível 1, apenas mana base
-        if self.nivel == 1:
-            return classe.mana_base
+        if not niveis_classes.exists():
+            return 0  # Valor padrão caso não tenha classe
 
-        # A partir do nível 2, adiciona-se o bônus por nível
-        return classe.mana_base + (classe.mana_por_nivel * (self.nivel - 1))
+        # Mana base da primeira classe
+        primeira_classe = niveis_classes.first()
+        mana_total = primeira_classe.classe.mana_base
+
+        # Adiciona mana por nível para cada classe
+        for nivel_classe in niveis_classes:
+            mana_total += nivel_classe.classe.mana_por_nivel * nivel_classe.nivel
+
+        return mana_total
 
     def setarNivel(self, args):
         self.nivel = args
