@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Criar Ficha - Arkheion{% endblock %}
+
+{% block conteudo %}
+
+<div class="content">
+    <div class="level">
+        <div class="level-left">
+            <strong class="title is-5">
+                {{ ficha.nome }} - Nível {{ ficha.nivel }}
+            </strong>
+        </div>
+    </div>
+
+    <!-- Opção 1: Subir nível da classe atual -->
+    <div class="box">
+        <h2 class="subtitle">Subir Nível da Classe Atual</h2>
+        <form method="post" action="{% url 'subir_nivel_classe_atual' ficha.id %}">
+            {% csrf_token %}
+            <button type="submit" class="button is-primary">
+                Subir Nível da Classe Atual
+            </button>
+        </form>
+    </div>
+
+    <!-- Opção 2: Adicionar uma nova classe -->
+    <div class="box">
+        <h2 class="subtitle">Adicionar uma Nova Classe</h2>
+        <form method="post" action="{% url 'adicionar_nova_classe' ficha.id %}">
+            {% csrf_token %}
+            <div class="field">
+                <label class="label">Selecione uma Classe</label>
+                <div class="control">
+                    <div class="select">
+                        <select name="classe_id" required>
+                            <option value="" disabled selected>Selecione uma classe</option>
+                            {% for classe in classes %}
+                                <option value="{{ classe.id }}">{{ classe.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="field">
+                <label class="label">Nível da Classe</label>
+                <div class="control">
+                    <input class="input" type="number" name="nivel" min="1" placeholder="Nível" required>
+                </div>
+            </div>
+            <div class="field">
+                <div class="control">
+                    <button type="submit" class="button is-info">
+                        Adicionar Classe
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

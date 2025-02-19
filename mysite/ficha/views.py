@@ -158,6 +158,53 @@ class RemoveHabilidadeView(View):
 
         return redirect("ficha_habilidades", ficha_id=ficha.id)
 
+def escolher_subir_nivel(request, ficha_id):
+    ficha = get_object_or_404(Ficha, id=ficha_id)
+    classes = Classe.objects.all()  # Lista de classes disponíveis
+    return render(request, 'editar/escolher_subir_nivel.html', {'ficha': ficha, 'classes': classes})
+
+def subir_nivel_classe_atual(request, ficha_id):
+    ficha = get_object_or_404(Ficha, id=ficha_id)
+    
+    # Aumenta o nível do personagem
+    ficha.nivel += 1
+    ficha.save()
+    
+    # Aumenta o nível da classe atual (se houver)
+    nivel_classe = NivelClasseFicha.objects.filter(ficha=ficha).first()
+    if nivel_classe:
+        nivel_classe.nivel += 1
+        nivel_classe.save()
+    
+    messages.success(request, "Nível da classe atual aumentado com sucesso!")
+    return redirect('ficha_combate', ficha_id=ficha.id)
+
+def adicionar_nova_classe(request, ficha_id):
+    ficha = get_object_or_404(Ficha, id=ficha_id)
+    
+    if request.method == 'POST':
+        classe_id = request.POST.get('classe_id')
+        nivel = int(request.POST.get('nivel', 1))
+        
+        classe = get_object_or_404(Classe, id=classe_id)
+        
+        # Adiciona a nova classe à ficha
+        NivelClasseFicha.objects.create(
+            ficha=ficha,
+            classe=classe,
+            nivel=nivel
+        )
+        
+        # Aumenta o nível do personagem
+        ficha.nivel += 1
+        ficha.save()
+        
+        messages.success(request, f"Nova classe {classe.nome} adicionada com sucesso!")
+        return redirect('ficha_combate', ficha_id=ficha.id)
+    
+    messages.error(request, "Erro ao adicionar nova classe.")
+    return redirect('escolher_subir_nivel', ficha_id=ficha.id)
+
 class IndexView(View):
     def get(self, request, *args, **kwargs):
         return render(request, 'index.html')

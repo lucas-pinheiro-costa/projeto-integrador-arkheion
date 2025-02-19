@@ -97,8 +97,22 @@
                         <!--Nome, Origem, Classe, Nível, Raça e deus do personagem-->
                         <div class="content">
                             <div class="level">
-                                <div class="level-left">
-                                    <strong class="title is-5"> {{ficha.nome}} - Nível {{ficha.nivel}} </strong> <!--nome do personagem-->
+                                <div class="level">
+                                    <div class="level-left">
+                                        <!-- Nome e nível do personagem -->
+                                        <strong class="title is-5">
+                                            {{ ficha.nome }} - Nível {{ ficha.nivel }}
+                                        </strong>
+                                    </div>
+                                </div>
+                            
+                                <!-- Botão para subir de nível -->
+                                <div class="level">
+                                    <div class="level-left">
+                                        <a href="{% url 'escolher_subir_nivel' ficha.id %}" class="button is-primary">
+                                            Subir de Nível
+                                        </a>
+                                    </div>
                                 </div>
                                 <!--botão de editar-->
                                 <div class="level-right">
