@@ -3,6 +3,10 @@ from django.views import View
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, Usuario, NivelClasseFicha
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
+import json
 
 # Create your views here.
 
@@ -204,6 +208,53 @@ def adicionar_nova_classe(request, ficha_id):
     
     messages.error(request, "Erro ao adicionar nova classe.")
     return redirect('escolher_subir_nivel', ficha_id=ficha.id)
+
+def subir_nivel_classe(request, ficha_id, classe_id):
+    ficha = get_object_or_404(Ficha, id=ficha_id)
+    nivel_classe = get_object_or_404(NivelClasseFicha, ficha=ficha, classe_id=classe_id)
+
+    # Aumenta o nível da classe
+    nivel_classe.nivel += 1
+    nivel_classe.save()
+
+    # Aumenta o nível do personagem
+    ficha.nivel += 1
+    ficha.save()
+
+    messages.success(request, f"Nível da classe {nivel_classe.classe.nome} aumentado para {nivel_classe.nivel}!")
+    return redirect('escolher_subir_nivel', ficha_id=ficha.id)
+
+def deletar_classe(request, ficha_id, classe_id):
+    ficha = get_object_or_404(Ficha, id=ficha_id)
+    nivel_classe = get_object_or_404(NivelClasseFicha, ficha=ficha, classe_id=classe_id)
+
+    # Remove a classe e diminui o nível do personagem
+    nivel_classe.delete()
+    ficha.nivel -= nivel_classe.nivel
+    ficha.save()
+
+    messages.success(request, f"Classe {nivel_classe.classe.nome} removida! Níveis perdidos: {nivel_classe.nivel}.")
+    return redirect('escolher_subir_nivel', ficha_id=ficha.id)
+
+@method_decorator(csrf_exempt, name='dispatch')
+class AtualizarOutrosView(View):
+    def post(self, request, ficha_id, *args, **kwargs):
+        ficha = get_object_or_404(Ficha, id=ficha_id)
+        data = json.loads(request.body)
+
+        # Atualiza apenas o campo enviado
+        if 'ca' in data:
+            ficha.ca = int(data['ca'])
+        if 'cd' in data:
+            ficha.cd = int(data['cd'])
+        if 'deslocamento' in data:
+            ficha.deslocamento = data['deslocamento']
+        if 'tamanho' in data:
+            ficha.tamanho = data['tamanho']
+
+        ficha.save()
+
+        return JsonResponse({"status": "success"})
 
 class IndexView(View):
     def get(self, request, *args, **kwargs):

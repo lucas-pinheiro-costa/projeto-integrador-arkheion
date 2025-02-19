@@ -97,29 +97,19 @@
                         <!--Nome, Origem, Classe, Nível, Raça e deus do personagem-->
                         <div class="content">
                             <div class="level">
-                                <div class="level">
-                                    <div class="level-left">
-                                        <!-- Nome e nível do personagem -->
-                                        <strong class="title is-5">
-                                            {{ ficha.nome }} - Nível {{ ficha.nivel }}
-                                        </strong>
-                                    </div>
+                                <div class="level-left">
+                                    <!-- Nome e nível do personagem -->
+                                    <strong class="title is-5">
+                                        {{ ficha.nome }} - Nível {{ ficha.nivel }}
+                                    </strong>
                                 </div>
                             
                                 <!-- Botão para subir de nível -->
-                                <div class="level">
-                                    <div class="level-left">
-                                        <a href="{% url 'escolher_subir_nivel' ficha.id %}" class="button is-primary">
-                                            Subir de Nível
-                                        </a>
-                                    </div>
-                                </div>
-                                <!--botão de editar-->
                                 <div class="level-right">
                                     <button>
-                                        <span class="icon">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>Alterar informações</title><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>
-                                        </span>
+                                        <a href="{% url 'escolher_subir_nivel' ficha.id %}" class="button is-primary is-small">
+                                            Subir de Nível
+                                        </a>
                                     </button>
                                 </div>
                             </div>
@@ -234,41 +224,35 @@
                             <div class="level-left">
                                 <strong class="title is-6">Outros:</strong>
                             </div>
-                            <div class="level-right">
-                                <button>
-                                    <span class="icon">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>Alterar outros</title><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>
-                                    </span>
-                                </button>
-                            </div>
                         </container>
 
                         <div class="container">
+                            <!-- CA e CD -->
                             <div class="columns">
-                                <div class="column is-one-third has-text-centered"> <!--Classe de armadura-->
+                                <div class="column is-one-half has-text-centered"> <!--Classe de armadura-->
                                     <div class="box">
                                         <strong>CA</strong>
-                                        <input class="input is-large has-text-centered" type="number" placeholder="0" readonly> <!--Valor da classe de armadura-->
+                                        <input class="input is-large has-text-centered" type="number" id="ca" value="{{ ficha.ca }}">
                                     </div>
                                 </div>
 
-                                <div class="column is-one-third has-text-centered"> <!--Classe de armadura-->
+                                <div class="column is-one-half has-text-centered"> <!--Classe de dificuldade de magias-->
                                     <div class="box">
                                         <strong>CD</strong>
-                                        <input class="input is-large has-text-centered" type="number" placeholder="0" readonly> <!--Valor da classe de armadura-->
+                                        <input class="input is-large has-text-centered" type="number" id="cd" value="{{ ficha.cd }}">
                                     </div>
                                 </div>
                             </div>
 
-
-                            <div class="columns"> <!--Deslocamento e Tamanho-->
+                            <!-- Deslocamento e Tamanho -->
+                            <div class="columns">
                                 <div class="column is-half">
-                                    <strong>Deslocamento</Strong>
-                                    <input class="input is-small" type="text" placeholder="9 metros..." readonly>
+                                    <strong>Deslocamento</strong>
+                                    <input class="input is-small" type="text" id="deslocamento" value="{{ ficha.deslocamento }}">
                                 </div>
                                 <div class="column is-half">
-                                    <strong>Tamanho</Strong>
-                                    <input class="input is-small" type="text" placeholder="Pequeno, médio..." readonly>
+                                    <strong>Tamanho</strong>
+                                    <input class="input is-small" type="text" id="tamanho" value="{{ ficha.tamanho }}">
                                 </div>
                             </div>
                             
@@ -297,6 +281,46 @@
             </div>
         </div>
     </div>
+
+    <!-- JavaScript para salvar automaticamente -->
+<script>
+    // Função para salvar as alterações
+    function salvarCampo(campo, valor) {
+        fetch(`/atualizar_outros/{{ ficha.id }}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                [campo]: valor
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status !== 'success') {
+                alert('Erro ao salvar alterações.');
+            }
+        });
+    }
+
+    // Adiciona eventos para salvar automaticamente
+    document.getElementById('ca').addEventListener('change', function() {
+        salvarCampo('ca', this.value);
+    });
+
+    document.getElementById('cd').addEventListener('change', function() {
+        salvarCampo('cd', this.value);
+    });
+
+    document.getElementById('deslocamento').addEventListener('change', function() {
+        salvarCampo('deslocamento', this.value);
+    });
+
+    document.getElementById('tamanho').addEventListener('change', function() {
+        salvarCampo('tamanho', this.value);
+    });
+</script>
 
     <div class="column is-one-fifth"> <!--Perícias-->
         <div class="conteiner">  
