@@ -1,32 +1,50 @@
-{% extends 'base.html' %}
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Usuário</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
+</head>
+<body class="has-background-light">
+    <section class="section">
+        <div class="container">
+            <h2 class="title">Editar Usuário</h2>
+            <form>
+                <div class="box">
+                    <div class="field">
+                        <label class="label">Nome de Usuário</label>
+                        <div class="control">
+                            <input class="input" type="text" value="usuario_exemplo">
+                        </div>
+                    </div>
 
-{% block content %}
-  <h2>Editar Perfil</h2>
+                    <div class="field">
+                        <label class="label">E-mail</label>
+                        <div class="control">
+                            <input class="input" type="email" value="usuario@email.com">
+                        </div>
+                    </div>
 
-  <form method="POST">
-    {% csrf_token %}
-    <div>
-      <label for="username">Nome de usuário:</label>
-      <input type="text" id="username" name="username" value="{{ request.user.username }}" required>
-    </div>
-    <div>
-      <label for="email">Email:</label>
-      <input type="email" id="email" name="email" value="{{ request.user.email }}" required>
-    </div>
-    <div>
-      <label for="senha_atual">Senha Atual:</label>
-      <input type="password" id="senha_atual" name="senha_atual">
-    </div>
-    <div>
-      <label for="nova_senha">Nova Senha:</label>
-      <input type="password" id="nova_senha" name="nova_senha">
-    </div>
-    <button type="submit">Salvar</button>
-  </form>
+                    <div class="field">
+                        <label class="label">Senha Atual</label>
+                        <div class="control">
+                            <input class="input" type="password" placeholder="Digite sua senha atual">
+                        </div>
+                    </div>
 
-  {% for message in messages %}
-    <div class="alert">
-      <p>{{ message }}</p>
-    </div>
-  {% endfor %}
-{% endblock %}
+                    <div class="field">
+                        <label class="label">Nova Senha</label>
+                        <div class="control">
+                            <input class="input" type="password" placeholder="Digite a nova senha">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="button is-primary">Salvar</button>
+                <a class="button is-light" href="#">Cancelar</a>
+            </form>
+        </div>
+    </section>
+</body>
+</html>
