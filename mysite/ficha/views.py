@@ -3,9 +3,10 @@ from django.views import View
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, Usuario, NivelClasseFicha
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse_lazy
 
 # Create your views here.
 
@@ -167,9 +168,13 @@ class IndexView(View):
 
 
 
-@login_required
-def editar_usuario(request):
-    if request.method == "POST":
+class EditarUsuarioView(LoginRequiredMixin, View):
+    template_name = "editar_usuario.html"
+
+    def get(self, request):
+        return render(request, self.template_name, {"user": request.user})
+
+    def post(self, request):
         user = request.user
         username = request.POST.get("username")
         email = request.POST.get("email")
@@ -190,9 +195,8 @@ def editar_usuario(request):
                 messages.success(request, "Senha alterada com sucesso!")
             else:
                 messages.error(request, "Senha atual incorreta.")
+                return render(request, self.template_name, {"user": user})
 
         user.save()
         messages.success(request, "Perfil atualizado com sucesso!")
         return redirect("editar_usuario")
-
-    return render(request, "editar_usuario.html")

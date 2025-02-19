@@ -1,6 +1,5 @@
 from django.urls import path
 from . import views
-from .views import editar_usuario
 
 urlpatterns = [
     path('', views.IndexView.as_view(), name='index'),
@@ -11,5 +10,5 @@ urlpatterns = [
     path("ficha/nova/", views.CriarFichaView.as_view(), name='criar_ficha'),
     path('personagens/<int:ficha_id>/habilidades/adicionar/', views.AddHabilidadeView.as_view(), name='add_habilidade'),
     path("ficha/<int:ficha_id>/remove_habilidade/", views.RemoveHabilidadeView.as_view(), name="remove_habilidade"),
-    path("editar_usuario/", editar_usuario, name="editar_usuario"),
+    path("editar_usuario/", views.EditarUsuarioView.as_view(), name="editar_usuario"),
 ]
