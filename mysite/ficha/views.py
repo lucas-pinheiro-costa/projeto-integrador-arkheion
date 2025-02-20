@@ -3,6 +3,10 @@ from django.views import View
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, Usuario, NivelClasseFicha
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
+import json
 
 # Create your views here.
 
@@ -84,6 +88,10 @@ class CriarFichaView(View):
         for pericia in Pericia.objects.all():
             PericiaTreinada.objects.create(ficha=ficha, pericia=pericia, treinado=False)
         
+        ficha.vida_max = ficha.calcularVida()
+        ficha.mana_max = ficha.calcularMana()
+        ficha.save()
+        
         messages.success(request, "Ficha criada com sucesso!")
         return redirect("personagens")
 
@@ -157,6 +165,21 @@ class RemoveHabilidadeView(View):
             messages.success(request, f"Habilidade '{habilidade.nome}' removida com sucesso!")
 
         return redirect("ficha_habilidades", ficha_id=ficha.id)
+
+@method_decorator(csrf_exempt, name='dispatch')  # Para permitir requisições AJAX sem CSRF Token (se necessário)
+class AtualizarFichaView(View):
+    def post(self, request, ficha_id, *args, **kwargs):
+        ficha = get_object_or_404(Ficha, id=ficha_id)
+
+        try:
+            data = json.loads(request.body)
+            ficha.vida_atual = int(data.get("vida_atual", ficha.vida_atual))
+            ficha.mana_atual = int(data.get("mana_atual", ficha.mana_atual))
+            ficha.save()
+
+            return JsonResponse({"status": "success", "vida_atual": ficha.vida_atual, "mana_atual": ficha.mana_atual})
+        except Exception as e:
+            return JsonResponse({"status": "error", "message": str(e)})
 
 class IndexView(View):
     def get(self, request, *args, **kwargs):
