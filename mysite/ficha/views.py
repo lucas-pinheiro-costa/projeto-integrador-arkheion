@@ -6,6 +6,10 @@ from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
 from .forms import CustomUserCreationForm 
 from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, Usuario, NivelClasseFicha
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
+import json
 
 # Create your views here.
 
@@ -57,11 +61,25 @@ class CriarFichaView(View):
             valor = request.POST.get(f"atributo_{atributo.id}", 1)
             AtributoFicha.objects.create(ficha=ficha, atributo=atributo, valor=int(valor))
 
-        #Associar perícias treinadas à ficha
-        pericias_treinadas_ids = request.POST.getlist("pericias")
-        for pericia_id in pericias_treinadas_ids:
-            pericia = Pericia.objects.get(id=pericia_id)
-            PericiaTreinada.objects.create(ficha=ficha, pericia=pericia)
+        
+        # Mapeamento das perícias para seus atributos-chave
+        atributos_por_pericia = {
+            'acr': 'des', 'ade': 'car', 'atl': 'for', 'atu': 'car', 'cav': 'des',
+            'con': 'int', 'cur': 'sab', 'dip': 'car', 'eng': 'car', 'for': 'con',
+            'fur': 'des', 'gue': 'int', 'ini': 'des', 'int': 'car', 'inu': 'sab',
+            'inv': 'int', 'jog': 'car', 'lad': 'des', 'lut': 'for', 'mis': 'int',
+            'nob': 'int', 'ofi': 'int', 'per': 'sab', 'pil': 'des', 'pon': 'des',
+            'ref': 'des', 'rel': 'sab', 'sob': 'sab', 'von': 'sab'
+        }
+
+        for pericia in Pericia.objects.all():
+            if pericia.nome in atributos_por_pericia:
+                atributo_nome = atributos_por_pericia[pericia.nome]
+                atributo_ch = AtributoFicha.objects.get(ficha=ficha, atributo__nome=atributo_nome)
+                
+                pericia_treinada = PericiaTreinada.objects.create(ficha=ficha, pericia=pericia, treinado=False)
+                pericia_treinada.atributo_chave.set([atributo_ch])  # Define o atributo chave
+
 
         #Adicionar automaticamente o ataque "Ataque desarmado"
         pericia_luta = Pericia.objects.get(nome='lut')
@@ -83,9 +101,9 @@ class CriarFichaView(View):
         for habilidade in habilidades_raca:
             ficha.habilidades.add(habilidade)
         
-        #Associar todas as perícias à ficha
-        for pericia in Pericia.objects.all():
-            PericiaTreinada.objects.create(ficha=ficha, pericia=pericia, treinado=False)
+        ficha.vida_max = ficha.calcularVida()
+        ficha.mana_max = ficha.calcularMana()
+        ficha.save()
         
         messages.success(request, "Ficha criada com sucesso!")
         return redirect("personagens")
@@ -160,6 +178,51 @@ class RemoveHabilidadeView(View):
             messages.success(request, f"Habilidade '{habilidade.nome}' removida com sucesso!")
 
         return redirect("ficha_habilidades", ficha_id=ficha.id)
+
+@method_decorator(csrf_exempt, name='dispatch')  # Para permitir requisições AJAX sem CSRF Token (se necessário)
+class AtualizarFichaView(View):
+    def post(self, request, ficha_id, *args, **kwargs):
+        ficha = get_object_or_404(Ficha, id=ficha_id)
+
+        try:
+            data = json.loads(request.body)
+            ficha.vida_atual = int(data.get("vida_atual", ficha.vida_atual))
+            ficha.mana_atual = int(data.get("mana_atual", ficha.mana_atual))
+            ficha.save()
+
+            return JsonResponse({"status": "success", "vida_atual": ficha.vida_atual, "mana_atual": ficha.mana_atual})
+        except Exception as e:
+            return JsonResponse({"status": "error", "message": str(e)})
+        
+@method_decorator(csrf_exempt, name='dispatch')
+class AtualizarBonusView(View):
+    def post(self, request, pericia_id, *args, **kwargs):
+        pericia_treinada = get_object_or_404(PericiaTreinada, id=pericia_id)
+        data = json.loads(request.body)
+        pericia_treinada.bonus_adicional = int(data.get('bonus', 0))
+        pericia_treinada.save()
+        return JsonResponse({"status": "success", "valor": pericia_treinada.calcularValor()})
+
+@method_decorator(csrf_exempt, name='dispatch')
+class AtualizarAtributoChaveView(View):
+    def post(self, request, pericia_id, *args, **kwargs):
+        pericia_treinada = get_object_or_404(PericiaTreinada, id=pericia_id)
+        data = json.loads(request.body)
+        atributo_nome = data.get('atributo')
+        atributo = Atributo.objects.get(nome=atributo_nome)
+        atributo_ficha = AtributoFicha.objects.get(ficha=pericia_treinada.ficha, atributo=atributo)
+        pericia_treinada.atributo_chave.set([atributo_ficha])
+        pericia_treinada.save()
+        return JsonResponse({"status": "success", "valor": pericia_treinada.calcularValor()})
+
+@method_decorator(csrf_exempt, name='dispatch')
+class AtualizarTreinamentoView(View):
+    def post(self, request, pericia_id, *args, **kwargs):
+        pericia_treinada = get_object_or_404(PericiaTreinada, id=pericia_id)
+        data = json.loads(request.body)
+        pericia_treinada.treinado = data.get('treinado', False)
+        pericia_treinada.save()
+        return JsonResponse({"status": "success", "valor": pericia_treinada.calcularValor()})
 
 class IndexView(View):
     def get(self, request, *args, **kwargs):
