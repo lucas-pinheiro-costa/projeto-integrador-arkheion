@@ -56,10 +56,11 @@ class Atributo(models.Model):
         return self.get_nome_display()
 
 class PericiaTreinada(models.Model):
-    ficha = models.ForeignKey("Ficha", on_delete=models.SET_NULL, null=True,blank=True)
+    ficha = models.ForeignKey("Ficha", on_delete=models.CASCADE, null=True,blank=True)
     pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True,blank=True)
     atributo_chave = models.ManyToManyField('AtributoFicha', verbose_name="Atributo Chave", related_name="atributoChave") #uma pericia possui muitos atributos, um atributo está em diversas pericias.
     treinado = models.BooleanField(default=False, verbose_name="Treinado")
+    bonus_adicional = models.IntegerField(default=0)
 
     def __str__(self):
         return self.pericia.nome
@@ -85,15 +86,16 @@ class PericiaTreinada(models.Model):
 
         atributo_total = sum(attr.valor for attr in self.atributo_chave.all())
 
-        valor = ((self.ficha.nivel)//2) + atributo_total + self.verificarTreino()
+        valor = ((self.ficha.nivel) // 2) + atributo_total + self.verificarTreino() + self.bonus_adicional
         return valor
 
     def adicionarBonus(self, int):
+        self.bonus_pericia = int
         return self.calcularValor() + int
 
 class AtributoFicha(models.Model):
     atributo = models.ForeignKey("Atributo", on_delete=models.SET_NULL, null=True,blank=True)
-    ficha = models.ForeignKey("Ficha", on_delete=models.SET_NULL, null=True,blank=True)
+    ficha = models.ForeignKey("Ficha", on_delete=models.CASCADE, null=True,blank=True)
     valor = models.IntegerField(verbose_name="Valor")
 
     def __str__(self):
