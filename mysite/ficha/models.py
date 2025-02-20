@@ -56,8 +56,8 @@ class Atributo(models.Model):
         return self.get_nome_display()
 
 class PericiaTreinada(models.Model):
-    ficha = models.ForeignKey("Ficha", on_delete=models.CASCADE, null=True,blank=True)
-    pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True,blank=True)
+    ficha = models.ForeignKey("Ficha", on_delete=models.SET_NULL, null=True,blank=True)
+    pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True, blank=True)
     atributo_chave = models.ManyToManyField('AtributoFicha', verbose_name="Atributo Chave", related_name="atributoChave") #uma pericia possui muitos atributos, um atributo está em diversas pericias.
     treinado = models.BooleanField(default=False, verbose_name="Treinado")
     bonus_adicional = models.IntegerField(default=0)
@@ -159,6 +159,7 @@ class Raca(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     descricao = models.TextField("Descrição de Raça", null=True, blank=True)
     poderes_concedidos_raca = models.CharField(max_length = 200, verbose_name="Poderes Concedidos", null=True, blank=True)
+
     def __str__(self):
         return self.nome
 
@@ -215,11 +216,13 @@ class Ficha(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     nivel = models.IntegerField(default=0, verbose_name="Nível")
     divindade = models.CharField(max_length = 2, choices=DIVINDADES, verbose_name="Divindade")
-    cd = models.CharField(max_length = 200, verbose_name="Classe de Dificuldade de Magias")
-    ca = models.CharField(max_length = 200, verbose_name="Classe de Armadura")
+    cd = models.CharField(max_length = 200, default="10", verbose_name="Classe de Dificuldade de Magias")
+    ca = models.CharField(max_length = 200, default="10", verbose_name="Classe de Armadura")
     vida_atual = models.IntegerField(default=0, verbose_name="Vida Atual")
     mana_atual =  models.IntegerField(default=0, verbose_name="Mana Atual")
     exp = models.IntegerField(default=0, verbose_name="Experiência")
+    deslocamento = models.CharField(max_length=50, default="9 metros/ 6 quadrados", verbose_name="Deslocamento")
+    tamanho = models.CharField(max_length=50, default="Médio", verbose_name="Tamanho")
 
     #relacionamentos
     atributos = models.ManyToManyField(Atributo, through="AtributoFicha") #uma ficha possui muitos atributos, um atributo está em diversas fichas.
