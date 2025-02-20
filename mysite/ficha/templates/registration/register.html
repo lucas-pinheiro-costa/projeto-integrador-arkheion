@@ -1,9 +1,51 @@
-{% block content %}
-  <h2>Registro</h2>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Registrar</button>
-  </form>
-  <p>Já tem uma conta? <a href="{% url 'login' %}">Entre aqui</a>.</p>
-{% endblock %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+</head>
+<body>
+
+<section class="section">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-half">
+        <h2 class="title has-text-centered">Registro</h2>
+        <form method="post" class="box">
+          {% csrf_token %}
+          
+          <!-- Exibe os campos do formulário com estilização do Bulma -->
+          {% for field in form %}
+            <div class="field">
+              <label class="label">{{ field.label_tag }}</label>
+              <div class="control">
+                {{ field }}
+              </div>
+              {% if field.help_text %}
+                <p class="help">{{ field.help_text }}</p>
+              {% endif %}
+              {% for error in field.errors %}
+                <p class="help is-danger">{{ error }}</p>
+              {% endfor %}
+            </div>
+          {% endfor %}
+
+          <div class="field">
+            <div class="control">
+              <button type="submit" class="button is-primary is-fullwidth">Registrar</button>
+            </div>
+          </div>
+        </form>
+
+        <p class="has-text-centered">
+          Já tem uma conta? <a href="{% url 'login' %}" class="has-text-link">Entre aqui</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
