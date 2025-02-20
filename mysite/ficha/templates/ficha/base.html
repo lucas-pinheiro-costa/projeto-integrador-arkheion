@@ -177,42 +177,90 @@
                             <div class="level-left">
                                 <strong class="title is-6">Vida e Mana:</strong>
                             </div>
-                            <div class="level-right">
-                                <button>
-                                    <span class="icon">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>Alterar Vida e Mana</title><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>
-                                    </span>
-                                </button>
-                            </div>
                         </container>
 
                         <div class="container">
-                            <div class="column has-text-centered "> <!--Barra de vida-->
+                            <div class="column has-text-centered"> <!-- Barra de Vida -->
                                 <strong>Vida</strong>
                                 <div class="custom-bar-red">
-                                    <button>&laquo;</button>
-                                    <button>&lsaquo;</button>
-                                    <input class="input is-transparent is-small has-text-centered" type="number" value="{{ficha.vida_atual}}" readonly>
+                                    <button onclick="alterarValor('vida_atual', -5)">&laquo;</button>
+                                    <button onclick="alterarValor('vida_atual', -1)">&lsaquo;</button>
+                                    <input id="vida_atual" class="input is-transparent is-small has-text-centered" type="number"
+                                           value="{{ ficha.vida_atual }}" oninput="atualizarFicha()">
                                     <p>/</p>
-                                    <input class="input is-transparent is-small has-text-centered" type="number" value="{{ficha.vida_max}}" readonly>
-                                    <button>&rsaquo;</button>
-                                    <button>&raquo;</button>
+                                    <input class="input is-transparent is-small has-text-centered" type="number"
+                                           value="{{ ficha.calcularVida }}" readonly> 
+                                    <button onclick="alterarValor('vida_atual', 1)">&rsaquo;</button>
+                                    <button onclick="alterarValor('vida_atual', 5)">&raquo;</button>
                                 </div>
                             </div>
-
-                            <div class="column has-text-centered "> <!--Barra de mana-->
+                        
+                            <div class="column has-text-centered"> <!-- Barra de Mana -->
                                 <strong>Mana</strong>
                                 <div class="custom-bar-blue">
-                                    <button>&laquo;</button>
-                                    <button>&lsaquo;</button>
-                                    <input class="input is-transparent is-small has-text-centered" type="number" value="{{ficha.mana_atual}}" readonly>
+                                    <button onclick="alterarValor('mana_atual', -5)">&laquo;</button>
+                                    <button onclick="alterarValor('mana_atual', -1)">&lsaquo;</button>
+                                    <input id="mana_atual" class="input is-transparent is-small has-text-centered" type="number"
+                                           value="{{ ficha.mana_atual }}" oninput="atualizarFicha()">
                                     <p>/</p>
-                                    <input class="input is-transparent is-small has-text-centered" type="number" value="{{ficha.mana_max}}" readonly>
-                                    <button>&rsaquo;</button>
-                                    <button>&raquo;</button>
+                                    <input class="input is-transparent is-small has-text-centered" type="number"
+                                           value="{{ ficha.calcularMana}}" readonly>
+                                    <button onclick="alterarValor('mana_atual', 1)">&rsaquo;</button>
+                                    <button onclick="alterarValor('mana_atual', 5)">&raquo;</button>
                                 </div>
                             </div>
                         </div>
+                        
+                        <script>
+                        function atualizarFicha() {
+                            let fichaId = "{{ ficha.id }}";  // Obtém o ID da ficha
+                            let vidaAtual = document.getElementById("vida_atual").value;
+                            let manaAtual = document.getElementById("mana_atual").value;
+                        
+                            fetch(`/ficha/${fichaId}/atualizar/`, {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "X-CSRFToken": getCookie("csrftoken")  // Necessário para segurança
+                                },
+                                body: JSON.stringify({
+                                    vida_atual: vidaAtual,
+                                    mana_atual: manaAtual
+                                })
+                            }).then(response => response.json())
+                            .then(data => {
+                                if (data.status === "success") {
+                                    console.log("Ficha atualizada!");
+                                } else {
+                                    console.error("Erro ao atualizar:", data.message);
+                                }
+                            });
+                        }
+                        
+                        // Função para modificar valores com os botões
+                        function alterarValor(campo, valor) {
+                            let input = document.getElementById(campo);
+                            input.value = Math.max(0, parseInt(input.value) + valor); // Garante que não fique negativo
+                            atualizarFicha(); // Atualiza automaticamente
+                        }
+                        
+                        // Função para obter o token CSRF
+                        function getCookie(name) {
+                            let cookieValue = null;
+                            if (document.cookie && document.cookie !== "") {
+                                let cookies = document.cookie.split(";");
+                                for (let i = 0; i < cookies.length; i++) {
+                                    let cookie = cookies[i].trim();
+                                    if (cookie.startsWith(name + "=")) {
+                                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                                        break;
+                                    }
+                                }
+                            }
+                            return cookieValue;
+                        }
+                        </script>
+                        
 
                         
                     </section>
@@ -330,100 +378,167 @@
                         <div class="level-left">
                             <strong class="title is-5">Resistências:</strong>
                         </div>
-                        <div class="level-right">
-                            <button>
-                                <span class="icon">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>Alterar Resistências:</title><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>
-                                </span>
-                            </button>
-                        </div>
                     </container>
-
+    
                     <ul>
-                        <!--Resistências-->
-                        {% if ficha.pericias.all %}
-
-                            {% for pericia_treinada in ficha.periciatreinada_set.all|dictsort:"pericia.nome" %}
-                            
-                                {%if pericia_treinada.pericia.nome == 'for' or pericia_treinada.pericia.nome == 'ref' or pericia_treinada.pericia.nome == 'von'%}
-                                    <li>
-                                        <article class="box">
-                                            <div class="level">
-                                                <div class="level-left">
-                                                    <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span> </div>
-                                                <div class="level-item">
-                                                    <input class="input is-small has-text-centered" type="number" value="{{ pericia_treinada.calcularValor }}" style="width: 50px;" readonly> 
-                                                </div>
-                                                <div class="level-right">
-                                                    <label class="checkbox">
-                                                        <input type="checkbox" {% if pericia_treinada.treinado %}checked{% endif %} disabled> 
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </article>
-                                    </li>
-                                {%endif%}
-
-                            {% endfor %}
-
-                        {% else %}
+                        {% for pericia_treinada in ficha.periciatreinada_set.all|dictsort:"pericia.nome" %}
+                            {% if pericia_treinada.pericia.nome in 'for ref von' %}
                             <li>
-                                <strong>Sem perícias associadas</strong>
+                                <article class="box">
+                                    <div class="level">
+                                        <div class="level-left">
+                                            <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span>
+                                        </div>
+                                        <div class="level-item">
+                                            <!-- Campo de valor (calculado) -->
+                                            <input class="input is-small has-text-centered pericia-bonus" type="number"
+                                                value="{{ pericia_treinada.calcularValor }}" style="width: 50px;" readonly id="valor_pericia_{{ pericia_treinada.id }}">
+                
+                                            <!-- Campo de bônus adicional -->
+                                            <input class="input is-small has-text-centered bonus" type="number" 
+                                                value="{{ pericia_treinada.bonus_adicional }}" style="width: 50px;" 
+                                                id="bonus_{{ pericia_treinada.id }}" 
+                                                onchange="atualizarBonus({{ pericia_treinada.id }}, this.value)">
+                
+                                            <!-- Atributo chave -->
+                                            <select class="input is-small" id="atributo_chave_{{ pericia_treinada.id }}" 
+                                                onchange="atualizarAtributoChave({{ pericia_treinada.id }}, this.value)">
+                                                <option value="for" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'for' %}selected{% endif %}>For</option>
+                                                <option value="des" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'des' %}selected{% endif %}>Des</option>
+                                                <option value="car" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'car' %}selected{% endif %}>Car</option>
+                                                <option value="int" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'int' %}selected{% endif %}>Int</option>
+                                                <option value="sab" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'sab' %}selected{% endif %}>Sab</option>
+                                            </select>                                                
+                                        </div>
+                                        <div class="level-right">
+                                            <label class="checkbox">
+                                                <input type="checkbox" class="pericia-treinada"
+                                                    data-pericia-id="{{ pericia_treinada.id }}"
+                                                    {% if pericia_treinada.treinado %}checked{% endif %}
+                                                    onchange="atualizarTreinamento({{ pericia_treinada.id }}, this.checked)">
+                                            </label>
+                                        </div>
+                                    </div>
+                                </article>
                             </li>
-                        {% endif %} 
-                    </ul>            
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
                 </section>
             </div>
         </div>
-
-        <div class="container mt-5"> <!--Lista de perícias-->
+    
+        <div class="container mt-5"> <!-- Lista de perícias -->
             <div class="box">
                 <section>
                     <container class="level">
                         <div class="level-left">
                             <strong class="title is-5">Perícias:</strong>
                         </div>
-                        <div class="level-right">
-                            <button>
-                                <span class="icon">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>Alterar Perícias:</title><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>
-                                </span>
-                            </button>
-                        </div>
                     </container>
-
                     <ul>
-                        {% if ficha.pericias.all %}
-
-                            {% for pericia_treinada in ficha.periciatreinada_set.all|dictsort:"pericia.nome" %}  
+                        {% for pericia_treinada in ficha.periciatreinada_set.all|dictsort:"pericia.nome" %}
+                            {% if pericia_treinada.pericia.nome not in 'for ref von' %}
                                 <li>
                                     <article class="box">
                                         <div class="level">
                                             <div class="level-left">
-                                                <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span> </div>
+                                                <span><strong>{{ pericia_treinada.pericia.get_nome_display }}</strong></span>
+                                            </div>
                                             <div class="level-item">
-                                                <input class="input is-small has-text-centered" type="number" value="{{ pericia_treinada.calcularValor }}" style="width: 50px;" readonly> 
+                                                <!-- Campo de valor (calculado) -->
+                                                <input class="input is-small has-text-centered pericia-bonus" type="number"
+                                                    value="{{ pericia_treinada.calcularValor }}" style="width: 50px;" readonly id="valor_pericia_{{ pericia_treinada.id }}">
+                    
+                                                <!-- Campo de bônus adicional -->
+                                                <input class="input is-small has-text-centered bonus" type="number" 
+                                                    value="{{ pericia_treinada.bonus_adicional }}" style="width: 50px;" 
+                                                    id="bonus_{{ pericia_treinada.id }}" 
+                                                    onchange="atualizarBonus({{ pericia_treinada.id }}, this.value)">
+                    
+                                                <!-- Atributo chave -->
+                                                <select class="input is-small" id="atributo_chave_{{ pericia_treinada.id }}" 
+                                                    onchange="atualizarAtributoChave({{ pericia_treinada.id }}, this.value)">
+                                                    <option value="for" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'for' %}selected{% endif %}>For</option>
+                                                    <option value="des" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'des' %}selected{% endif %}>Des</option>
+                                                    <option value="car" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'car' %}selected{% endif %}>Car</option>
+                                                    <option value="int" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'int' %}selected{% endif %}>Int</option>
+                                                    <option value="sab" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'sab' %}selected{% endif %}>Sab</option>
+                                                </select>                                                
                                             </div>
                                             <div class="level-right">
                                                 <label class="checkbox">
-                                                    <input type="checkbox" {% if pericia_treinada.treinado %}checked{% endif %} disabled> 
+                                                    <input type="checkbox" class="pericia-treinada"
+                                                        data-pericia-id="{{ pericia_treinada.id }}"
+                                                        {% if pericia_treinada.treinado %}checked{% endif %}
+                                                        onchange="atualizarTreinamento({{ pericia_treinada.id }}, this.checked)">
                                                 </label>
                                             </div>
                                         </div>
                                     </article>
                                 </li>
-                            {% endfor %}
-
-                        {% else %}
-                            <li>
-                                <strong>Sem perícias associadas</strong>
-                            </li>
-                        {% endif %}
+                            {% endif %}
+                        {% endfor %}
                     </ul>
                 </section>
             </div>
         </div>
     </div>
+    
+    <script>
+        function atualizarBonus(periciaId, bonus) {
+            fetch(`/atualizar_bonus/${periciaId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ bonus: bonus })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById(`valor_pericia_${periciaId}`).value = data.valor;
+                }
+            });
+        }
+    
+        function atualizarAtributoChave(periciaId, atributoNome) {
+            fetch(`/atualizar_atributo_chave/${periciaId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ atributo: atributoNome })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById(`valor_pericia_${periciaId}`).value = data.valor;
+                }
+            });
+        }
+    
+        function atualizarTreinamento(periciaId, treinado) {
+            fetch(`/atualizar_treinamento/${periciaId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ treinado: treinado })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById(`valor_pericia_${periciaId}`).value = data.valor;
+                }
+            });
+        }
+    </script>
+    
+    
 
     <div class="column"> <!--Abas-->
         <div class="conteiner">
