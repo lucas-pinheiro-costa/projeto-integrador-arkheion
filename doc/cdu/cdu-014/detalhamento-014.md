@@ -19,24 +19,23 @@ sequenceDiagram
     participant FichaCombateView
     participant Ficha
 
-    Usuário->>+FichaCombateView: 1: Acessa a tela de personagem (GET)
-    Note over FichaCombateView: O usuário entra na tela de personagem.
-    FichaCombateView->>Usuário: 2: Renderiza a tela de personagem
-    Note over Usuário: O usuário vê a lista de personagens.
+    Usuário->>+FichaCombateView: 1: GET /personagem/
+    FichaCombateView->>Usuário: 2: render(request, 'personagem.html')
 
-    Usuário->>FichaCombateView: 3: Escolhe a ficha e clica em "Acessar ficha" (GET com ficha_id)
-    Note over FichaCombateView: O usuário seleciona uma ficha específica.
-    opt
-        FichaCombateView->>+Ficha: 3.1: Busca a ficha pelo ID (get_object_or_404(Ficha, pk=ficha_id))
-        Note over Ficha: A ficha é buscada no banco de dados.
-        Ficha-->>-FichaCombateView: 3.2: Retorna a ficha encontrada
+    Usuário->>+FichaCombateView: 3: GET /ficha/<ficha_id>/
+    FichaCombateView->>+Ficha: 3.1: get_object_or_404(Ficha, pk=ficha_id)
+    Ficha-->>-FichaCombateView: 3.2: Retorna ficha
+
+    FichaCombateView->>FichaCombateView: 3.3: query = request.GET.get('q', '')
+    alt Se houver busca
+        FichaCombateView->>+Ficha: 3.4: ficha.ataques.filter(nome__icontains=query).order_by('nome')
+    else Se não houver busca
+        FichaCombateView->>+Ficha: 3.4: ficha.ataques.all().order_by('nome')
     end
-    Note over FichaCombateView: A ficha é carregada para exibição.
+    Ficha-->>-FichaCombateView: 3.5: Retorna ataques
 
-    FichaCombateView->>FichaCombateView: 4: Prepara o contexto (context = {'ficha': ficha, 'ataques': ataques, 'query': query})
-    Note over FichaCombateView: Contexto é montado para renderização.
-    FichaCombateView->>-Usuário: 5: Renderiza a tela de ficha preenchida (ficha/ficha_combate.html)
-    Note over Usuário: O usuário visualiza a ficha completa.
+    FichaCombateView->>FichaCombateView: 3.6: context = {'ficha': ficha, 'ataques': ataques, 'query': query}
+    FichaCombateView->>-Usuário: 4: render(request, 'ficha/ficha_combate.html', context)
 ```
 
 ## Diagrama de Comunicação
