@@ -25,46 +25,46 @@ sequenceDiagram
     actor Usuário
     participant CriarFichaView
 
-    Usuário->>+CriarFichaView: CriarFichaView(request):httpResponse
+    Usuário->>+CriarFichaView: 1: CriarFichaView(request):httpResponse
     CriarFichaView->>-Usuário: "editar/criar_ficha.html"
 
-    Usuário->>+CriarFichaView: CriarFichaView(request):httpResponse
+    Usuário->>+CriarFichaView: 2: CriarFichaView(request):httpResponse
     create participant Ficha
-    CriarFichaView->>Ficha: <<create>> Ficha.objects.create(nome=nome, nivel=nivel, divindade=divindade)
+    CriarFichaView->>Ficha: 2.1: <<create>> Ficha.objects.create(nome=nome, nivel=nivel, divindade=divindade)
 
     loop 
         create participant AtributoFicha
-        CriarFichaView->>AtributoFicha: <<create>> AtributoFicha.objects.create(ficha=ficha, atributo=atributo, valor=int(valor))
-        AtributoFicha-->>CriarFichaView: save()
+        CriarFichaView->>AtributoFicha: 2.3: <<create>> AtributoFicha.objects.create(ficha=ficha, atributo=atributo, valor=int(valor))
+        AtributoFicha-->>CriarFichaView: 2.4: save()
     end
 
     loop
         create participant PericiaTreinada
-        CriarFichaView->>PericiaTreinada: <<create>> PericiaTreinada.objects.create(ficha=ficha, pericia=pericia, treinado=False)
-        PericiaTreinada->>Pericia: for pericia in Pericia.objects.all()
+        CriarFichaView->>PericiaTreinada: 2.5: <<create>> PericiaTreinada.objects.create(ficha=ficha, pericia=pericia, treinado=False)
+        PericiaTreinada->>Pericia: 2.6: for pericia in Pericia.objects.all()
         Pericia ->> PericiaTreinada: save()
-        PericiaTreinada->>AtributoFicha: atributo_ch = AtributoFicha.objects.get(ficha=ficha, atributo__nome=atributo_nome)
-        PericiaTreinada-->>CriarFichaView: pericia_treinada.atributo_chave.set([atributo_ch])
+        PericiaTreinada->>AtributoFicha: 2.7: atributo_ch = AtributoFicha.objects.get(ficha=ficha, atributo__nome=atributo_nome)
+        PericiaTreinada-->>CriarFichaView: 2.8: pericia_treinada.atributo_chave.set([atributo_ch])
         CriarFichaView->>Ficha: Ficha.PericiaTreinada.calcularValor()
-        Ficha-->>CriarFichaView: Retorna valores calculados 
+        Ficha-->>CriarFichaView: 2.14: Retorna valores calculados 
     end
 
-    CriarFichaView->>Ataque: Ataque.objects.get_or_create(nome="Ataque desarmado", defaults={"dano": "1d4","pericia": pericia_luta,"tipo_dano": "imp"})
-    Ataque-->>CriarFichaView: ficha.ataques.set([ataque_desarmado])
+    CriarFichaView->>Ataque: 2.9: Ataque.objects.get_or_create(nome="Ataque desarmado", defaults={"dano": "1d4","pericia": pericia_luta,"tipo_dano": "imp"})
+    Ataque-->>CriarFichaView: 2.10: ficha.ataques.set([ataque_desarmado])
 
-    CriarFichaView->>Habilidade: habilidades_classe = Habilidade.objects.filter(classe_pers=classe, origem='cl', nivel_habilidade=1)
-    Habilidade-->>CriarFichaView: for habilidade in habilidades_classe: ficha.habilidades.add(habilidade)
+    CriarFichaView->>Habilidade: 2.11: habilidades_classe = Habilidade.objects.filter(classe_pers=classe, origem='cl', nivel_habilidade=1)
+    Habilidade-->>CriarFichaView: 2.12: for habilidade in habilidades_classe: ficha.habilidades.add(habilidade)
 
-    CriarFichaView->>Habilidade: habilidades_origem = Habilidade.objects.filter(origem_pers=origem, origem='or')
-    Habilidade-->>CriarFichaView: for habilidade in habilidades_origem: ficha.habilidades.add(habilidade)
+    CriarFichaView->>Habilidade: 2.11: habilidades_origem = Habilidade.objects.filter(origem_pers=origem, origem='or')
+    Habilidade-->>CriarFichaView: 2.12: for habilidade in habilidades_origem: ficha.habilidades.add(habilidade)
 
-    CriarFichaView->>Habilidade: habilidades_raca = Habilidade.objects.filter(raca_pers=raca, origem='rc')
-    Habilidade-->>CriarFichaView: for habilidade in habilidades_raca: ficha.habilidades.add(habilidade)
+    CriarFichaView->>Habilidade: 2.11: habilidades_raca = Habilidade.objects.filter(raca_pers=raca, origem='rc')
+    Habilidade-->>CriarFichaView: 2.12: for habilidade in habilidades_raca: ficha.habilidades.add(habilidade)
 
-    CriarFichaView->>Ficha: ficha.vida_max = ficha.calcularVida()
-    Ficha-->>CriarFichaView: Retorna valores calculados
-    CriarFichaView->>Ficha: ficha.mana_max = ficha.calcularMana()
-    Ficha-->>CriarFichaView: Retorna valores calculados
+    CriarFichaView->>Ficha: 2.13: ficha.vida_max = ficha.calcularVida()
+    Ficha-->>CriarFichaView: 2.14: Retorna valores calculados
+    CriarFichaView->>Ficha: 2.13: ficha.mana_max = ficha.calcularMana()
+    Ficha-->>CriarFichaView: 2.14: Retorna valores calculados
 
     Ficha-->>CriarFichaView: ficha.save()
     CriarFichaView->>-Usuário: redirect("personagens")
