@@ -15,14 +15,100 @@
 ## Fluxo Alternativo I - Usuário não logado.
 | Ações do ator | Ações do sistema |
 | :-----------------: | :-----------------: | 
-| 3.1 - Clica na opção de "Criar  personagem". | 4.1 - Mostra a mensagem de erro, informando que é necessário estar logado para criar uma ficha.|
+| 3.1 - Clica na opção de "Criar personagem". | 4.1 - Mostra a mensagem de erro, informando que é necessário estar logado para criar uma ficha.|
 | 5.1 - Decide logar para continuar o processo de criação de ficha. | 6.1 - Redireciona para o caso de uso de logar usuário. | 
 
-## Diagrama de Interação (Sequência ou Comunicação)
+## Diagrama de Sequência
 
 ```mermaid
 sequenceDiagram
+    actor Usuário
+    participant CriarFichaView
 
+    Usuário->>+CriarFichaView: CriarFichaView(request):httpResponse
+    CriarFichaView->>-Usuário: "editar/criar_ficha.html"
+
+    Usuário->>+CriarFichaView: CriarFichaView(request):httpResponse
+    create participant Ficha
+    CriarFichaView->>Ficha: <<create>> Ficha.objects.create(nome=nome, nivel=nivel, divindade=divindade)
+
+    loop 
+        create participant AtributoFicha
+        CriarFichaView->>AtributoFicha: <<create>> AtributoFicha.objects.create(ficha=ficha, atributo=atributo, valor=int(valor))
+        AtributoFicha-->>CriarFichaView: save()
+    end
+
+    loop
+        create participant PericiaTreinada
+        CriarFichaView->>PericiaTreinada: <<create>> PericiaTreinada.objects.create(ficha=ficha, pericia=pericia, treinado=False)
+        PericiaTreinada->>Pericia: for pericia in Pericia.objects.all()
+        Pericia ->> PericiaTreinada: save()
+        PericiaTreinada->>AtributoFicha: atributo_ch = AtributoFicha.objects.get(ficha=ficha, atributo__nome=atributo_nome)
+        PericiaTreinada-->>CriarFichaView: pericia_treinada.atributo_chave.set([atributo_ch])
+        CriarFichaView->>Ficha: Ficha.PericiaTreinada.calcularValor()
+        Ficha-->>CriarFichaView: Retorna valores calculados 
+    end
+
+    CriarFichaView->>Ataque: Ataque.objects.get_or_create(nome="Ataque desarmado", defaults={"dano": "1d4","pericia": pericia_luta,"tipo_dano": "imp"})
+    Ataque-->>CriarFichaView: ficha.ataques.set([ataque_desarmado])
+
+    CriarFichaView->>Habilidade: habilidades_classe = Habilidade.objects.filter(classe_pers=classe, origem='cl', nivel_habilidade=1)
+    Habilidade-->>CriarFichaView: for habilidade in habilidades_classe: ficha.habilidades.add(habilidade)
+
+    CriarFichaView->>Habilidade: habilidades_origem = Habilidade.objects.filter(origem_pers=origem, origem='or')
+    Habilidade-->>CriarFichaView: for habilidade in habilidades_origem: ficha.habilidades.add(habilidade)
+
+    CriarFichaView->>Habilidade: habilidades_raca = Habilidade.objects.filter(raca_pers=raca, origem='rc')
+    Habilidade-->>CriarFichaView: for habilidade in habilidades_raca: ficha.habilidades.add(habilidade)
+
+    CriarFichaView->>Ficha: ficha.vida_max = ficha.calcularVida()
+    Ficha-->>CriarFichaView: Retorna valores calculados
+    CriarFichaView->>Ficha: ficha.mana_max = ficha.calcularMana()
+    Ficha-->>CriarFichaView: Retorna valores calculados
+
+    Ficha-->>CriarFichaView: ficha.save()
+    CriarFichaView->>-Usuário: redirect("personagens")
+```
+
+## Diagrama de Comunicação
+
+```mermaid
+sequenceDiagram
+    participant Usuário
+    participant CriarFichaView
+
+    Usuário->>CriarFichaView: 1: Acessa a tela de criação de ficha (GET)
+    CriarFichaView->>Usuário: Renderiza o formulário de criação de ficha
+
+    Usuário->>CriarFichaView: 2: Preenche e envia o formulário (POST)
+    create participant Ficha
+    CriarFichaView->>Ficha: 2.1: Cria uma nova instância de Ficha
+    Ficha-->>CriarFichaView: 2.2: Retorna a ficha criada
+
+    loop
+        create participant AtributoFicha
+        CriarFichaView->>AtributoFicha: 2.3: Cria instâncias de AtributoFicha para cada atributo
+        AtributoFicha-->>CriarFichaView: 2.4: Retorna atributos associados à ficha
+    end 
+
+    loop
+        create participant PericiaTreinada
+        CriarFichaView->>PericiaTreinada: 2.5: Cria instâncias de PericiaTreinada para cada perícia
+        PericiaTreinada->>Pericia: 2.6: Associa a perícia correspondente
+        PericiaTreinada->>AtributoFicha: 2.7: Associa o atributo chave
+        PericiaTreinada-->>CriarFichaView: 2.8: Retorna perícias treinadas associadas à ficha
+    end
+
+    CriarFichaView->>Ataque: 2.9: Cria o ataque "Ataque desarmado"
+    Ataque-->>CriarFichaView: 2.10: Retorna o ataque criado
+
+    CriarFichaView->>Habilidade: 2.11: Associa habilidades da classe, origem e raça
+    Habilidade-->>CriarFichaView: 2.12: Retorna habilidades associadas à ficha
+
+    CriarFichaView->>Ficha: 2.13: Calcula vida, mana e valor das perícias (calcularVida(), calcularMana(), calcularValor())
+    Ficha-->>CriarFichaView: 2.14: Retorna valores calculados
+
+    CriarFichaView->>Usuário: Redireciona para a tela de ficha criada
 ```
 
 ## Diagrama de Classes de Projeto
