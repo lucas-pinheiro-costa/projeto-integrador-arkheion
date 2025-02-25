@@ -57,9 +57,10 @@ class Atributo(models.Model):
 
 class PericiaTreinada(models.Model):
     ficha = models.ForeignKey("Ficha", on_delete=models.SET_NULL, null=True,blank=True)
-    pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True,blank=True)
+    pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True, blank=True)
     atributo_chave = models.ManyToManyField('AtributoFicha', verbose_name="Atributo Chave", related_name="atributoChave") #uma pericia possui muitos atributos, um atributo está em diversas pericias.
     treinado = models.BooleanField(default=False, verbose_name="Treinado")
+    bonus_adicional = models.IntegerField(default=0)
 
     def __str__(self):
         return self.pericia.nome
@@ -85,15 +86,16 @@ class PericiaTreinada(models.Model):
 
         atributo_total = sum(attr.valor for attr in self.atributo_chave.all())
 
-        valor = ((self.ficha.nivel)//2) + atributo_total + self.verificarTreino()
+        valor = ((self.ficha.nivel) // 2) + atributo_total + self.verificarTreino() + self.bonus_adicional
         return valor
 
     def adicionarBonus(self, int):
+        self.bonus_pericia = int
         return self.calcularValor() + int
 
 class AtributoFicha(models.Model):
     atributo = models.ForeignKey("Atributo", on_delete=models.SET_NULL, null=True,blank=True)
-    ficha = models.ForeignKey("Ficha", on_delete=models.SET_NULL, null=True,blank=True)
+    ficha = models.ForeignKey("Ficha", on_delete=models.CASCADE, null=True,blank=True)
     valor = models.IntegerField(verbose_name="Valor")
 
     def __str__(self):
@@ -157,6 +159,7 @@ class Raca(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     descricao = models.TextField("Descrição de Raça", null=True, blank=True)
     poderes_concedidos_raca = models.CharField(max_length = 200, verbose_name="Poderes Concedidos", null=True, blank=True)
+
     def __str__(self):
         return self.nome
 
@@ -213,13 +216,13 @@ class Ficha(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     nivel = models.IntegerField(default=0, verbose_name="Nível")
     divindade = models.CharField(max_length = 2, choices=DIVINDADES, verbose_name="Divindade")
-    cd = models.CharField(max_length = 200, verbose_name="Classe de Dificuldade de Magias")
-    ca = models.CharField(max_length = 200, verbose_name="Classe de Armadura")
+    cd = models.CharField(max_length = 200, default="10", verbose_name="Classe de Dificuldade de Magias")
+    ca = models.CharField(max_length = 200, default="10", verbose_name="Classe de Armadura")
     vida_atual = models.IntegerField(default=0, verbose_name="Vida Atual")
-    vida_max = models.IntegerField(default=0, verbose_name="Vida Máxima")
     mana_atual =  models.IntegerField(default=0, verbose_name="Mana Atual")
-    mana_max =  models.IntegerField(default=0, verbose_name="Mana Máxima")
     exp = models.IntegerField(default=0, verbose_name="Experiência")
+    deslocamento = models.CharField(max_length=50, default="9 metros/ 6 quadrados", verbose_name="Deslocamento")
+    tamanho = models.CharField(max_length=50, default="Médio", verbose_name="Tamanho")
 
     #relacionamentos
     atributos = models.ManyToManyField(Atributo, through="AtributoFicha") #uma ficha possui muitos atributos, um atributo está em diversas fichas.
@@ -234,15 +237,43 @@ class Ficha(models.Model):
         return self.nome
 
     def calcularVida(self):
+        # Obtém o valor da Constituição
         const = 0
-        for atributo in self.atributos.all():
-            if atributo.nome == 'con':
-                const = atributo.valor
-        vida_total = self.classes.vida_base + const + ((self.classes.vida_por_nivel + const) * self.nivel)
+        atributo_const = self.atributoficha_set.filter(atributo__nome="con").first()
+        if atributo_const:
+            const = atributo_const.valor
+
+        # Obtém todas as classes da ficha
+        niveis_classes = self.nivelclasseficha_set.all()
+
+        if not niveis_classes.exists():
+            return 10  # Valor padrão caso não tenha classe
+
+        # Vida base da primeira classe + Constituição
+        primeira_classe = niveis_classes.first()
+        vida_total = primeira_classe.classe.vida_base + const
+
+        # Adiciona vida por nível para cada classe
+        for nivel_classe in niveis_classes:
+            vida_total += nivel_classe.classe.vida_por_nivel * nivel_classe.nivel
+
         return vida_total
 
     def calcularMana(self):
-        mana_total = self.classes.mana_base + (self.classes.mana_por_nivel) * self.nivel
+        # Obtém todas as classes da ficha
+        niveis_classes = self.nivelclasseficha_set.all()
+
+        if not niveis_classes.exists():
+            return 0  # Valor padrão caso não tenha classe
+
+        # Mana base da primeira classe
+        primeira_classe = niveis_classes.first()
+        mana_total = primeira_classe.classe.mana_base
+
+        # Adiciona mana por nível para cada classe
+        for nivel_classe in niveis_classes:
+            mana_total += nivel_classe.classe.mana_por_nivel * nivel_classe.nivel
+
         return mana_total
 
     def setarNivel(self, args):
