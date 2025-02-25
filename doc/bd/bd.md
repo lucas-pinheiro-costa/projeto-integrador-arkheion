@@ -123,6 +123,131 @@ erDiagram
 
 ![Diagrama Entidade-Relacionamento](ER.png)
 
+```mermaid
+erDiagram
+    USUARIO {
+        int id PK
+        string nome
+        string email
+        string senha
+    }
+
+    FICHA {
+        int id PK
+        int dono_id FK
+        string nome
+        int nivel
+        string divindade
+        string cd
+        string ca
+        int vida_atual
+        int mana_atual
+        int exp
+        string deslocamento
+        string tamanho
+    }
+
+    RACA {
+        int id PK
+        string nome
+        string descricao
+        string poderes_concedidos_raca
+    }
+
+    ORIGEM {
+        int id PK
+        string nome
+        string descricao
+        string poderes_concedidos_origem
+    }
+
+    CLASSE {
+        int id PK
+        string nome
+        string descricao
+        string proficiencia
+        int vida_base
+        int vida_por_nivel
+        int mana_base
+        int mana_por_nivel
+        string pericias_treinadas
+        string pericias_para_escolher
+    }
+
+    HABILIDADE {
+        int id PK
+        string nome
+        string descricao
+        string origem
+        boolean ativo
+        int nivel_habilidade
+        int raca_pers_id FK
+        int origem_pers_id FK
+        int classe_pers_id FK
+    }
+
+    ATAQUE {
+        int id PK
+        string nome
+        string descricao
+        string dano
+        string tipo_dano
+        string resistencia
+        int pericia_id FK
+    }
+
+    PERICIA {
+        int id PK
+        string nome
+        boolean requer_treino
+    }
+
+    ATRIBUTO {
+        int id PK
+        string nome
+        int ordem
+    }
+
+    ATRIBUTO_FICHA {
+        int id PK
+        int ficha_id FK
+        int atributo_id FK
+        int valor
+    }
+
+    PERICIA_TREINADA {
+        int id PK
+        int ficha_id FK
+        int pericia_id FK
+        boolean treinado
+        int bonus_adicional
+    }
+
+    NIVEL_CLASSE_FICHA {
+        int id PK
+        int ficha_id FK
+        int classe_id FK
+        int nivel
+    }
+
+    USUARIO ||--o{ FICHA : ""
+    FICHA ||--o{ ATRIBUTO_FICHA : ""
+    FICHA ||--o{ PERICIA_TREINADA : ""
+    FICHA ||--o{ NIVEL_CLASSE_FICHA : ""
+    FICHA ||--o{ RACA : ""
+    FICHA ||--o{ ORIGEM : ""
+    FICHA ||--o{ HABILIDADE : ""
+    FICHA ||--o{ ATAQUE : ""
+    PERICIA_TREINADA }|--|| PERICIA : ""
+    PERICIA_TREINADA }o--o{ ATRIBUTO_FICHA : ""
+    ATRIBUTO_FICHA }|--|| ATRIBUTO : ""
+    NIVEL_CLASSE_FICHA }|--|| CLASSE : ""
+    HABILIDADE }|--|| RACA : ""
+    HABILIDADE }|--|| ORIGEM : ""
+    HABILIDADE }|--|| CLASSE : ""
+    ATAQUE }|--|| PERICIA : ""
+```
+
 - ||--o{ → Relacionamento um para muitos (1:N)
 - }o--|| → Relacionamento muitos para um (N:1)
 - }|..|{  → Relacionamento muitos para muitos (N:N)
