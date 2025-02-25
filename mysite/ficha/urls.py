@@ -27,4 +27,5 @@ urlpatterns = [
     path('alterar_nome/', views.AlterarNomeView.as_view(), name='alterar_nome'),
     path('alterar_email/', views.AlterarEmailView.as_view(), name='alterar_email'),
     path('alterar_senha/', views.AlterarSenhaView.as_view(), name='alterar_senha'),
+    path('excluir-conta/', views.ExcluirContaView.as_view(), name='excluir_conta'),
 ]

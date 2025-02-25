@@ -75,7 +75,13 @@
                                 <a href="{% url 'alterar_email' %}" class="button is-dark">Alterar E-mail</a>
                                 <a href="{% url 'alterar_senha' %}" class="button is-dark">Alterar Senha</a>
                             </div>
-                            <a href="{% url 'index' %}" class="button is-primary">Voltar</a>
+                            <div>
+                                <a href="{% url 'index' %}" class="button is-primary">Voltar</a>
+                                <form method="post" action="{% url 'excluir_conta' %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="button is-danger" onclick="return confirm('Tem certeza que deseja excluir sua conta? Esta ação não pode ser desfeita.')">Excluir Conta</button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>

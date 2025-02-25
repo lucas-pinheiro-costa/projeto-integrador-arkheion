@@ -13,6 +13,7 @@ from django.utils.decorators import method_decorator
 import json
 from django.contrib.auth.forms import PasswordChangeForm, UserChangeForm
 from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth import logout
 
 # Create your views here.
 
@@ -410,3 +411,12 @@ class AlterarSenhaView(View):
             for error in form.errors.values():
                 messages.error(request, error)
         return render(request, 'perfil/alterar_senha.html')
+
+@method_decorator(login_required, name='dispatch')
+class ExcluirContaView(View):
+    def post(self, request, *args, **kwargs):
+        user = request.user
+        logout(request)  # Desloga o usuário antes de excluir a conta
+        user.delete()  # Exclui o usuário
+        messages.success(request, "Sua conta foi excluída com sucesso.")
+        return redirect('index')  # Redireciona para a página inicial
