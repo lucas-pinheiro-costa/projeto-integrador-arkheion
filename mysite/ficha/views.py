@@ -11,11 +11,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.utils.decorators import method_decorator
 import json
-from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, Usuario, NivelClasseFicha
-from django.contrib.auth.models import User
+from django.contrib.auth.forms import PasswordChangeForm, UserChangeForm
 from django.contrib.auth import update_session_auth_hash
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.urls import reverse_lazy
 
 # Create your views here.
 
@@ -360,37 +357,56 @@ def register(request):
     
     return render(request, "registration/register.html", {"form": form})
 
+@method_decorator(login_required, name='dispatch')
+class VisualizarPerfilView(View):
+    def get(self, request, *args, **kwargs):
+        return render(request, 'perfil/visualizar.html')
 
+@method_decorator(login_required, name='dispatch')
+class AlterarNomeView(View):
+    def get(self, request, *args, **kwargs):
+        return render(request, 'perfil/alterar_nome.html')
 
-class EditarUsuarioView(LoginRequiredMixin, View):
-    template_name = "editar_usuario.html"
+    def post(self, request, *args, **kwargs):
+        novo_nome = request.POST.get('username')
+        if novo_nome:
+            request.user.username = novo_nome
+            request.user.save()
+            messages.success(request, "Nome alterado com sucesso!")
+            return redirect('visualizar_perfil')
+        else:
+            messages.error(request, "O nome não pode estar vazio.")
+        return render(request, 'perfil/alterar_nome.html')
 
-    def get(self, request):
-        return render(request, self.template_name, {"user": request.user})
+@method_decorator(login_required, name='dispatch')
+class AlterarEmailView(View):
+    def get(self, request, *args, **kwargs):
+        return render(request, 'perfil/alterar_email.html')
 
-    def post(self, request):
-        user = request.user
-        username = request.POST.get("username")
-        email = request.POST.get("email")
-        senha_atual = request.POST.get("senha_atual")
-        nova_senha = request.POST.get("nova_senha")
+    def post(self, request, *args, **kwargs):
+        novo_email = request.POST.get('email')
+        if novo_email:
+            request.user.email = novo_email
+            request.user.save()
+            messages.success(request, "E-mail alterado com sucesso!")
+            return redirect('visualizar_perfil')
+        else:
+            messages.error(request, "O e-mail não pode estar vazio.")
+        return render(request, 'perfil/alterar_email.html')
 
-        # Atualiza nome de usuário e email
-        if username:
-            user.username = username
-        if email:
-            user.email = email
+@method_decorator(login_required, name='dispatch')
+class AlterarSenhaView(View):
+    def get(self, request, *args, **kwargs):
+        return render(request, 'perfil/alterar_senha.html')
 
-        # Atualiza senha se o usuário informou a senha correta
-        if senha_atual and nova_senha:
-            if user.check_password(senha_atual):
-                user.set_password(nova_senha)
-                update_session_auth_hash(request, user)  # Mantém o usuário logado após a troca de senha
-                messages.success(request, "Senha alterada com sucesso!")
-            else:
-                messages.error(request, "Senha atual incorreta.")
-                return render(request, self.template_name, {"user": user})
-
-        user.save()
-        messages.success(request, "Perfil atualizado com sucesso!")
-        return redirect("editar_usuario")
+    def post(self, request, *args, **kwargs):
+        form = PasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)  # Mantém o usuário logado após a alteração da senha
+            messages.success(request, "Senha alterada com sucesso!")
+            return redirect('visualizar_perfil')
+        else:
+            for error in form.errors.values():
+                messages.error(request, error)
+        return render(request, 'perfil/alterar_senha.html')
