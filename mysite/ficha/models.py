@@ -290,11 +290,3 @@ class Ficha(models.Model):
         for pericia_treinada in self.periciatreinada_set.all():
             pericias_valores[pericia_treinada.pericia.nome] = pericia_treinada.calcularValor()
         return pericias_valores
-
-class Usuario(models.Model):
-    nome = models.CharField(max_length = 200, verbose_name="Nome")
-    email = models.EmailField(verbose_name="Email")
-    senha = models.CharField(max_length = 200, verbose_name="Senha")
-
-    def __str__(self):
-        return self.nome

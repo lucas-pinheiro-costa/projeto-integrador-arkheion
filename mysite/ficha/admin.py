@@ -1,7 +1,6 @@
 from django.contrib import admin
-from .models import Usuario, Ficha, Pericia, Atributo, Ataque, Classe, Origem, Raca, Habilidade, PericiaTreinada, AtributoFicha, NivelClasseFicha
+from .models import Ficha, Pericia, Atributo, Ataque, Classe, Origem, Raca, Habilidade, PericiaTreinada, AtributoFicha, NivelClasseFicha
 
-admin.site.register(Usuario)
 admin.site.register(Ficha)
 admin.site.register(Pericia)
 admin.site.register(Atributo)
