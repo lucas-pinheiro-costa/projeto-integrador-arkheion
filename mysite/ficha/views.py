@@ -8,6 +8,7 @@ from .forms import CustomUserCreationForm
 from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, Usuario, NivelClasseFicha
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.contrib.auth.decorators import login_required
 from django.utils.decorators import method_decorator
 import json
 
@@ -16,14 +17,15 @@ import json
 class PersonagensView(View):
     def get(self, request, *args, **kwargs):
         query = request.GET.get('q', '')  # Obtém o valor do campo de busca
+        fichas = Ficha.objects.filter(dono=request.user).order_by('-id')
+
         if query:
-            fichas = Ficha.objects.filter(nome__icontains=query).order_by('-id')
-        else:
-            fichas = Ficha.objects.all().order_by('-id')  # Depois alterar para apenas os do usuário logado
+            fichas = fichas.filter(nome__icontains=query)
         
         context = {'fichas': fichas, 'query': query}
         return render(request, 'personagens.html', context)
     
+@method_decorator(login_required, name='dispatch')
 class CriarFichaView(View):
     def get(self, request, *args, **kwargs):
         context = {
@@ -49,6 +51,7 @@ class CriarFichaView(View):
             nome=nome,
             nivel=nivel,
             divindade=divindade,
+            dono=request.user
         )
         
         #Definir relações ManyToMany
@@ -107,10 +110,16 @@ class CriarFichaView(View):
         
         messages.success(request, "Ficha criada com sucesso!")
         return redirect("personagens")
-
+    
+@method_decorator(login_required, name='dispatch')
 class FichaDeleteView(View):
     def post(self, request, pk, *args, **kwargs):
         ficha = get_object_or_404(Ficha, pk=pk)
+        
+        if ficha.usuario != request.user:  # Verificar se o usuário logado é o dono da ficha
+            messages.error(request, "Você não tem permissão para excluir esta ficha.")
+            return redirect('personagens')
+        
         ficha.delete()
         messages.success(request, "Ficha excluída com sucesso.")
         return redirect('personagens')  # Redireciona de volta para a lista de fichas
