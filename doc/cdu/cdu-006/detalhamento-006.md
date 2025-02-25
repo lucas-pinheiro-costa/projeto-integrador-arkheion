@@ -32,7 +32,44 @@
 
 ## Diagrama de Classes de Projeto
 
-> Substituir pela imagem contendo as classes (modelo, visão e templates) que implementam o respectivo CDU...
+```mermaid
+classDiagram
+    class User {
+        +username: String
+        +email: String
+        +password: String
+        +check_password(): Boolean
+    }
+
+    class AuthenticationForm {
+        +username: String
+        +password: String
+        +authenticate(): User
+    }
+
+    class LoginView {
+        +get(): HttpResponse
+        +post(): HttpResponse
+    }
+
+    class CustomLoginView {
+        +get(): HttpResponse
+        +post(): HttpResponse
+    }
+
+    class LogoutView {
+        +post(): HttpResponse
+    }
+
+    class CustomLogoutView {
+        +post(): HttpResponse
+    }
+
+    User <|-- AuthenticationForm : usa
+    AuthenticationForm <|-- LoginView : usa
+    LoginView <|-- CustomLoginView : herança
+    LogoutView <|-- CustomLogoutView : herança
+```
 
 > Obs. as seções a seguir apenas serão utilizadas na segunda unidade do PDSWeb (segundo orientações do gerente do projeto).
 
