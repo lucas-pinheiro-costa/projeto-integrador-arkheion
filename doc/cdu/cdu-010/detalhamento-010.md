@@ -25,25 +25,20 @@
 ```mermaid
 sequenceDiagram
     participant Usuario
-    participant Ficha
-    participant NivelClasseFicha
     participant SubirNivelView
-    participant PericiaTreinada
-    participant AtributoFicha
-    
-    Usuario ->> Ficha: Solicita ficha de personagem
-    Ficha ->> NivelClasseFicha: Verifica nível da ficha
-    NivelClasseFicha -->> Ficha: Retorna o nível atual
-    Usuario ->> SubirNivelView: Envia solicitação para subir nível
-    SubirNivelView ->> NivelClasseFicha: Solicita aumento de nível
-    NivelClasseFicha ->> NivelClasseFicha: Aumenta o nível
-    NivelClasseFicha ->> Ficha: Atualiza o nível na ficha
-    NivelClasseFicha -->> SubirNivelView: Retorna confirmação do aumento de nível
-    SubirNivelView ->> PericiaTreinada: Verifica pericias a serem treinadas
-    PericiaTreinada -->> SubirNivelView: Retorna lista de perícias a serem atualizadas
-    SubirNivelView ->> AtributoFicha: Verifica valores dos atributos
-    AtributoFicha -->> SubirNivelView: Retorna valores de atributos
-    SubirNivelView ->> Usuario: Retorna confirmação de que o nível foi aumentado
+    participant NivelClasseFicha
+    participant Ficha
+
+    Usuario ->> SubirNivelView: EscolherSubirNivelView.get
+    SubirNivelView -->> Usuario: render('escolher_subir_nivel.html')
+    Usuario ->> SubirNivelView: SubirNivelClasseAtualView.post
+    SubirNivelView ->> NivelClasseFicha: NivelClasseFicha.objects.filter
+    NivelClasseFicha -->> SubirNivelView: Retorna nível atual
+    SubirNivelView ->> NivelClasseFicha: nivel_classe.nivel += 1
+    NivelClasseFicha ->> Ficha: ficha.nivel += 1
+    Ficha -->> NivelClasseFicha: Confirma atualização
+    NivelClasseFicha -->> SubirNivelView: Confirma aumento de nível
+    SubirNivelView -->> Usuario: redirect('ficha_combate')
 ```
 
 ## Diagrama de Classes de Projeto
