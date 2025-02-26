@@ -258,7 +258,7 @@ class Ficha(models.Model):
         for nivel_classe in niveis_classes:
             vida_total += nivel_classe.classe.vida_por_nivel * nivel_classe.nivel
 
-        return vida_total
+        return vida_total - primeira_classe.classe.vida_por_nivel
 
     def calcularMana(self):
         # Obtém todas as classes da ficha
@@ -267,9 +267,7 @@ class Ficha(models.Model):
         if not niveis_classes.exists():
             return 0  # Valor padrão caso não tenha classe
 
-        # Mana base da primeira classe
-        primeira_classe = niveis_classes.first()
-        mana_total = primeira_classe.classe.mana_base
+        mana_total = 0
 
         # Adiciona mana por nível para cada classe
         for nivel_classe in niveis_classes:
