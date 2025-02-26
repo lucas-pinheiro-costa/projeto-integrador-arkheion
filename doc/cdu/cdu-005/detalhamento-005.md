@@ -23,10 +23,111 @@
 | :-----------------: |:-----------------: | 
 | 5.2 - Aperta em cima do número para alterar os pontos de mana/vida do personagem, e informa a quantidade de pontos que deseja soomar ou subtrair. | 6.2 - Altera, de acordo com a quantidade informada, a quantidade de mana/vida atual. | 
 
-## Diagrama de Interação (Sequência ou Comunicação)
+## Diagrama de Comunicação
 
 ![Diagrama de comunicação](cdu005-comunicação.png)
 
+## Diagrama de Sequência
+
+```mermaid
+sequenceDiagram
+    participant Usuario
+    participant PersonagensView
+    participant FichaCombateView
+    participant Ficha
+    participant AtualizarFichaView
+
+    Usuario ->> PersonagensView: GET /personagens
+    PersonagensView -->> Usuario: render('personagens.html')
+
+    Usuario ->> FichaCombateView: GET /ficha_combate/{ficha_id}
+    FichaCombateView ->> Ficha: Ficha.objects.get(pk=ficha_id)
+    Ficha -->> FichaCombateView: Retorna ficha
+    FichaCombateView -->> Usuario: render('ficha_combate.html')
+
+    alt Fluxo Principal - Alteração unitária
+        Usuario ->> AtualizarFichaView: POST /atualizar_ficha/{ficha_id} (delta=1)
+        AtualizarFichaView ->> Ficha: get_object_or_404()
+        Ficha -->> AtualizarFichaView: ficha
+        AtualizarFichaView ->> Ficha: vida_atual += delta
+        Ficha -->> AtualizarFichaView: save()
+        AtualizarFichaView -->> Usuario: JsonResponse({status: "success", vida_atual: novo_valor})
+    end
+
+    alt Fluxo Alternativo I - Alteração múltipla
+        Usuario ->> AtualizarFichaView: POST /atualizar_ficha/{ficha_id} (delta=5)
+        AtualizarFichaView ->> Ficha: get_object_or_404()
+        Ficha -->> AtualizarFichaView: ficha
+        AtualizarFichaView ->> Ficha: vida_atual += delta
+        Ficha -->> AtualizarFichaView: save()
+        AtualizarFichaView -->> Usuario: JsonResponse({status: "success", vida_atual: novo_valor})
+    end
+
+    alt Fluxo Alternativo II - Alteração manual
+        Usuario ->> AtualizarFichaView: POST /atualizar_ficha/{ficha_id} (valor_absoluto=X)
+        AtualizarFichaView ->> Ficha: get_object_or_404()
+        Ficha -->> AtualizarFichaView: ficha
+        AtualizarFichaView ->> Ficha: vida_atual = X
+        Ficha -->> AtualizarFichaView: save()
+        AtualizarFichaView -->> Usuario: JsonResponse({status: "success", vida_atual: novo_valor})
+    end
+```
+
 ## Diagrama de Classes de Projeto
 
-> Substituir pela imagem contendo as classes (modelo, visão e templates) que implementam o respectivo CDU...
+```mermaid
+classDiagram
+    class PersonagensView {
+        +get(request, *args, **kwargs): HttpResponse
+    }
+
+    class FichaCombateView {
+        +get(request, ficha_id, *args, **kwargs): HttpResponse
+    }
+
+    class AtualizarFichaView {
+        +post(request, ficha_id, *args, **kwargs): JsonResponse
+    }
+
+    class Ficha {
+        <<Django Model>>
+        +id: Integer
+        +nome: CharField
+        +nivel: Integer
+        +divindade: CharField
+        +cd: CharField
+        +ca: CharField
+        +vida_atual: Integer
+        +vida_max: Integer
+        +mana_atual: Integer
+        +mana_max: Integer
+        +exp: Integer
+        +deslocamento: CharField
+        +tamanho: CharField
+        +calcularVida(): Integer
+        +calcularMana(): Integer
+        +setarNivel(args): void
+        +subirUmNivel(): void
+        +calcular_todas_pericias(): dict
+    }
+
+    class User {
+        <<Django Model>>
+        +id: Integer
+        +username: CharField
+        +email: CharField
+        +password: CharField
+        +get_full_name(): str
+        +get_short_name(): str
+        +set_password(raw_password): void
+        +check_password(raw_password): bool
+    }
+
+    User "1" *--> "*" PersonagensView
+    User "1" *--> "*" FichaCombateView
+    User "1" *--> "*" AtualizarFichaView
+    
+    PersonagensView "*" *--> "1" Ficha
+    FichaCombateView "*" *--> "1" Ficha
+    AtualizarFichaView "*" *--> "1" Ficha
+```
