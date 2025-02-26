@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 # Create your models here.
 
@@ -212,7 +213,7 @@ class Ficha(models.Model):
     ('WY', 'Wynna, Deusa da Magia'),
 ]
     
-    dono = models.ForeignKey("Usuario", on_delete=models.CASCADE,null=True,blank=True)
+    dono = models.ForeignKey(User, on_delete=models.CASCADE,null=True,blank=True)
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     nivel = models.IntegerField(default=0, verbose_name="Nível")
     divindade = models.CharField(max_length = 2, choices=DIVINDADES, verbose_name="Divindade")
@@ -289,11 +290,3 @@ class Ficha(models.Model):
         for pericia_treinada in self.periciatreinada_set.all():
             pericias_valores[pericia_treinada.pericia.nome] = pericia_treinada.calcularValor()
         return pericias_valores
-
-class Usuario(models.Model):
-    nome = models.CharField(max_length = 200, verbose_name="Nome")
-    email = models.EmailField(verbose_name="Email")
-    senha = models.CharField(max_length = 200, verbose_name="Senha")
-
-    def __str__(self):
-        return self.nome

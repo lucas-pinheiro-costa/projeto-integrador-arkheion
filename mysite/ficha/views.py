@@ -5,25 +5,30 @@ from django.contrib.auth import login
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
 from .forms import CustomUserCreationForm 
-from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, Usuario, NivelClasseFicha
+from .models import Pericia, PericiaTreinada, Classe, Ataque, Atributo, AtributoFicha, Origem, Raca, Habilidade, Ficha, NivelClasseFicha
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.contrib.auth.decorators import login_required
 from django.utils.decorators import method_decorator
 import json
+from django.contrib.auth.forms import PasswordChangeForm, UserChangeForm
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth import logout
 
 # Create your views here.
 
 class PersonagensView(View):
     def get(self, request, *args, **kwargs):
         query = request.GET.get('q', '')  # Obtém o valor do campo de busca
+        fichas = Ficha.objects.filter(dono=request.user).order_by('-id')  # Filtra as fichas pelo usuário logado
+
         if query:
-            fichas = Ficha.objects.filter(nome__icontains=query).order_by('-id')
-        else:
-            fichas = Ficha.objects.all().order_by('-id')  # Depois alterar para apenas os do usuário logado
+            fichas = fichas.filter(nome__icontains=query)  # Filtra pelo nome, se houver uma busca
         
         context = {'fichas': fichas, 'query': query}
         return render(request, 'personagens.html', context)
     
+@method_decorator(login_required, name='dispatch')
 class CriarFichaView(View):
     def get(self, request, *args, **kwargs):
         context = {
@@ -49,6 +54,7 @@ class CriarFichaView(View):
             nome=nome,
             nivel=nivel,
             divindade=divindade,
+            dono=request.user
         )
         
         #Definir relações ManyToMany
@@ -107,14 +113,21 @@ class CriarFichaView(View):
         
         messages.success(request, "Ficha criada com sucesso!")
         return redirect("personagens")
-
+    
+@method_decorator(login_required, name='dispatch')
 class FichaDeleteView(View):
     def post(self, request, pk, *args, **kwargs):
         ficha = get_object_or_404(Ficha, pk=pk)
+        
+        if ficha.usuario != request.user:  # Verificar se o usuário logado é o dono da ficha
+            messages.error(request, "Você não tem permissão para excluir esta ficha.")
+            return redirect('personagens')
+        
         ficha.delete()
         messages.success(request, "Ficha excluída com sucesso.")
         return redirect('personagens')  # Redireciona de volta para a lista de fichas
-    
+
+@method_decorator(login_required, name='dispatch')
 class FichaCombateView(View):
     def get(self, request, ficha_id, *args, **kwargs): # Usar 'ficha_id' aqui
         ficha = get_object_or_404(Ficha, pk=ficha_id) # Obter a ficha pelo 'ficha_id'
@@ -129,7 +142,8 @@ class FichaCombateView(View):
         
         context = {'ficha': ficha, 'ataques': ataques, 'query': query}
         return render(request, 'ficha/ficha_combate.html', context)
-    
+
+@method_decorator(login_required, name='dispatch')
 class FichaHabilidadesView(View):
     def get(self, request, ficha_id, *args, **kwargs): # Usar 'ficha_id' aqui
         ficha = get_object_or_404(Ficha, pk=ficha_id) # Obter a ficha pelo 'ficha_id'
@@ -145,6 +159,7 @@ class FichaHabilidadesView(View):
         context = {'ficha': ficha, 'habilidades': habilidades, 'query': query}
         return render(request, 'ficha/ficha_habilidades.html', context)
 
+@method_decorator(login_required, name='dispatch')
 class AddHabilidadeView(View):
     def get(self, request, ficha_id, *args, **kwargs):
         ficha = get_object_or_404(Ficha, pk=ficha_id) # Usar 'ficha_id' aqui
@@ -166,7 +181,8 @@ class AddHabilidadeView(View):
             ficha.habilidades.add(habilidade)  #Adiciona a habilidade à ficha
 
         return redirect('add_habilidade', ficha_id=ficha.id) 
-    
+
+@method_decorator(login_required, name='dispatch')
 class RemoveHabilidadeView(View):
     def post(self, request, ficha_id, *args, **kwargs):
         ficha = get_object_or_404(Ficha, pk=ficha_id)
@@ -179,13 +195,14 @@ class RemoveHabilidadeView(View):
 
         return redirect("ficha_habilidades", ficha_id=ficha.id)
 
-
+@method_decorator(login_required, name='dispatch')
 class EscolherSubirNivelView(View):
     def get(self, request, ficha_id):
         ficha = get_object_or_404(Ficha, id=ficha_id)
         classes = Classe.objects.all()  # Lista de classes disponíveis
         return render(request, 'editar/escolher_subir_nivel.html', {'ficha': ficha, 'classes': classes})
 
+@method_decorator(login_required, name='dispatch')
 class SubirNivelClasseAtualView(View):
     def post(self, request, ficha_id):
         ficha = get_object_or_404(Ficha, id=ficha_id)
@@ -203,6 +220,7 @@ class SubirNivelClasseAtualView(View):
         messages.success(request, "Nível da classe atual aumentado com sucesso!")
         return redirect('ficha_combate', ficha_id=ficha.id)
 
+@method_decorator(login_required, name='dispatch')
 class AdicionarNovaClasseView(View):
     def post(self, request, ficha_id):
         ficha = get_object_or_404(Ficha, id=ficha_id)
@@ -226,6 +244,7 @@ class AdicionarNovaClasseView(View):
         messages.success(request, f"Nova classe {classe.nome} adicionada com sucesso!")
         return redirect('ficha_combate', ficha_id=ficha.id)
 
+@method_decorator(login_required, name='dispatch')
 class SubirNivelClasseView(View):
     def post(self, request, ficha_id, classe_id):
         ficha = get_object_or_404(Ficha, id=ficha_id)
@@ -242,6 +261,7 @@ class SubirNivelClasseView(View):
         messages.success(request, f"Nível da classe {nivel_classe.classe.nome} aumentado para {nivel_classe.nivel}!")
         return redirect('escolher_subir_nivel', ficha_id=ficha.id)
 
+@method_decorator(login_required, name='dispatch')
 class DeletarClasseView(View):
     def post(self, request, ficha_id, classe_id):
         ficha = get_object_or_404(Ficha, id=ficha_id)
@@ -337,3 +357,66 @@ def register(request):
         form = CustomUserCreationForm()
     
     return render(request, "registration/register.html", {"form": form})
+
+@method_decorator(login_required, name='dispatch')
+class VisualizarPerfilView(View):
+    def get(self, request, *args, **kwargs):
+        return render(request, 'perfil/visualizar.html')
+
+@method_decorator(login_required, name='dispatch')
+class AlterarNomeView(View):
+    def get(self, request, *args, **kwargs):
+        return render(request, 'perfil/alterar_nome.html')
+
+    def post(self, request, *args, **kwargs):
+        novo_nome = request.POST.get('username')
+        if novo_nome:
+            request.user.username = novo_nome
+            request.user.save()
+            messages.success(request, "Nome alterado com sucesso!")
+            return redirect('visualizar_perfil')
+        else:
+            messages.error(request, "O nome não pode estar vazio.")
+        return render(request, 'perfil/alterar_nome.html')
+
+@method_decorator(login_required, name='dispatch')
+class AlterarEmailView(View):
+    def get(self, request, *args, **kwargs):
+        return render(request, 'perfil/alterar_email.html')
+
+    def post(self, request, *args, **kwargs):
+        novo_email = request.POST.get('email')
+        if novo_email:
+            request.user.email = novo_email
+            request.user.save()
+            messages.success(request, "E-mail alterado com sucesso!")
+            return redirect('visualizar_perfil')
+        else:
+            messages.error(request, "O e-mail não pode estar vazio.")
+        return render(request, 'perfil/alterar_email.html')
+
+@method_decorator(login_required, name='dispatch')
+class AlterarSenhaView(View):
+    def get(self, request, *args, **kwargs):
+        return render(request, 'perfil/alterar_senha.html')
+
+    def post(self, request, *args, **kwargs):
+        form = PasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)  # Mantém o usuário logado após a alteração da senha
+            messages.success(request, "Senha alterada com sucesso!")
+            return redirect('visualizar_perfil')
+        else:
+            for error in form.errors.values():
+                messages.error(request, error)
+        return render(request, 'perfil/alterar_senha.html')
+
+@method_decorator(login_required, name='dispatch')
+class ExcluirContaView(View):
+    def post(self, request, *args, **kwargs):
+        user = request.user
+        logout(request)  # Desloga o usuário antes de excluir a conta
+        user.delete()  # Exclui o usuário
+        messages.success(request, "Sua conta foi excluída com sucesso.")
+        return redirect('index')  # Redireciona para a página inicial

@@ -22,6 +22,10 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
     path('atualizar_bonus/<int:pericia_id>/', views.AtualizarBonusView.as_view(), name='atualizar_bonus'),
     path('atualizar_atributo_chave/<int:pericia_id>/', views.AtualizarAtributoChaveView.as_view(), name='atualizar_atributo_chave'),
-    path('atualizar_treinamento/<int:pericia_id>/', views.AtualizarTreinamentoView.as_view(), name='atualizar_treinamento')
-
+    path('atualizar_treinamento/<int:pericia_id>/', views.AtualizarTreinamentoView.as_view(), name='atualizar_treinamento'),
+    path('visualizar_perfil/', views.VisualizarPerfilView.as_view(), name='visualizar_perfil'),
+    path('alterar_nome/', views.AlterarNomeView.as_view(), name='alterar_nome'),
+    path('alterar_email/', views.AlterarEmailView.as_view(), name='alterar_email'),
+    path('alterar_senha/', views.AlterarSenhaView.as_view(), name='alterar_senha'),
+    path('excluir-conta/', views.ExcluirContaView.as_view(), name='excluir_conta'),
 ]
