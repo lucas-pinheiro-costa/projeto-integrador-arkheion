@@ -9,7 +9,7 @@
 ## Fluxo Principal
 | Ações do ator | Ações do sistema |
 | :-----------------: | :-----------------: | 
-| 1 - Entra na tela principal e selecionar logar. | 2 - Exibe a tela de Login. |  
+| 1 - Entra na tela principal e selecionar "Entre". | 2 - Exibe a tela de Login. |  
 | 3 - Preenche os dados nos campos informados. | 4 - Autentica os dados e carrega a tela de perfil do usuário. |
 
 ## Fluxo Alternativo I - Senha incorreta.
@@ -32,7 +32,36 @@
 
 ## Diagrama de Classes de Projeto
 
-> Substituir pela imagem contendo as classes (modelo, visão e templates) que implementam o respectivo CDU...
+```mermaid
+classDiagram
+    class User {
+        +username: String
+        +email: String
+        +password: String
+        +first_name: String
+        +last_name: String
+        +check_password(): Boolean
+    }
+
+    class AuthenticationForm {
+        +username: String
+        +password: String
+        +authenticate(): User
+    }
+
+    class LoginView {
+        +get(): HttpResponse
+        +post(): HttpResponse
+    }
+
+    class login.html {
+        +render_form(): HTML
+    }
+
+    User <|-- AuthenticationForm : usa
+    AuthenticationForm <|-- LoginView : usa
+    LoginView --> login.html : renderiza
+```
 
 > Obs. as seções a seguir apenas serão utilizadas na segunda unidade do PDSWeb (segundo orientações do gerente do projeto).
 

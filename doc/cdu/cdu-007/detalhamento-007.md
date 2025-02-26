@@ -9,7 +9,7 @@
 ## Fluxo Principal
 | Ações do ator | Ações do sistema |
 | :-----------------: | :-----------------: | 
-| 1 - Entra na tela principal e selecionar criar nova conta. | 2 - Exibe a tela de criação de conta. |  
+| 1 - Entra na tela principal e selecionar "Registre-se". | 2 - Exibe o formulário de criação de conta. |  
 | 3 - Preenche os dados nos campos informados. | 4 - Autentica os dados e carrega a tela de perfil do usuário. |
 
 ## Fluxo Alternativo I - Senha inválida.
@@ -26,7 +26,37 @@
 
 ## Diagrama de Classes de Projeto
 
-> Substituir pela imagem contendo as classes (modelo, visão e templates) que implementam o respectivo CDU...
+```mermaid
+classDiagram
+    class User {
+        +username: String
+        +email: String
+        +password: String
+        +create_user(): User
+        +set_password(): void
+    }
+
+    class CustomUserCreationForm {
+        +username: String
+        +email: String
+        +password1: String
+        +password2: String
+        +save(): User
+    }
+
+    class RegisterView {
+        +get(): HttpResponse
+        +post(): HttpResponse
+    }
+
+    class register.html {
+        +render_form(): HTML
+    }
+
+    User <|-- CustomUserCreationForm : usa
+    CustomUserCreationForm <|-- RegisterView : usa
+    RegisterView --> register.html : renderiza
+```
 
 > Obs. as seções a seguir apenas serão utilizadas na segunda unidade do PDSWeb (segundo orientações do gerente do projeto).
 
