@@ -20,6 +20,7 @@ urlpatterns = [
     path('deletar_classe/<int:ficha_id>/<int:classe_id>/', views.DeletarClasseView.as_view(), name='deletar_classe'),
     path('atualizar_outros/<int:ficha_id>/', views.AtualizarOutrosView.as_view(), name='atualizar_outros'),
     path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
+    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('atualizar_bonus/<int:pericia_id>/', views.AtualizarBonusView.as_view(), name='atualizar_bonus'),
     path('atualizar_atributo_chave/<int:pericia_id>/', views.AtualizarAtributoChaveView.as_view(), name='atualizar_atributo_chave'),
     path('atualizar_treinamento/<int:pericia_id>/', views.AtualizarTreinamentoView.as_view(), name='atualizar_treinamento'),
