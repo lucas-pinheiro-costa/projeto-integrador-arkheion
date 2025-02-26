@@ -28,7 +28,25 @@
 
 ## Diagrama de Interação (Sequência ou Comunicação)
 
-> Substituir pela imagem correspondente...
+```mermaid
+sequenceDiagram
+    participant Usuário
+    participant LoginView
+    participant AuthenticationForm
+    participant User
+    participant SistemaAutenticação
+
+    Usuário ->> LoginView: Acessa a página de login
+    LoginView ->> Usuário: Exibe o formulário de login (login.html)
+    Usuário ->> LoginView: Preenche e envia o formulário
+    LoginView ->> AuthenticationForm: Valida os dados
+    AuthenticationForm ->> User: Verifica as credenciais
+    User ->> AuthenticationForm: Retorna o usuário (se válido)
+    AuthenticationForm ->> LoginView: Dados válidos
+    LoginView ->> SistemaAutenticação: Autentica o usuário
+    SistemaAutenticação ->> LoginView: Sessão iniciada
+    LoginView ->> Usuário: Redireciona para a página inicial
+```
 
 ## Diagrama de Classes de Projeto
 
