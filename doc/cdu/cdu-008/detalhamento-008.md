@@ -11,14 +11,18 @@
 | :-----------------: | :-----------------: | 
 | 1 - Entra na tela de personagem. | 2 - Exibe a tela de Personagem. |  
 | 3 - Clica na opção de vizualização de ficha de personagem. | 4 - Exibe a tela de ficha já devidamente preenchida. |
-| 5 - Escolhe, dentre as opções de períciais, uma pericia para adicionar o bônus, e clica no botão de +. | 6 - Abre uma janela para digitar o número e confirmar a inserção do bônus. |
-| 7 - Adiciona o valor e confirma a inserção do bônus. | 8 - Volta para a página de vizualização de ficha com o valor da perícia atualizada. |
+| 5 - Escolhe, dentre as opções de períciais, uma pericia para adicionar o bônus, digita o valor desejado. | 6 - Atualiza o valor da perícia automaticamente. |
 
 ## Fluxo Alternativo I - Caractere Inválido.
 | Ações do ator | Ações do sistema |
 | :-----------------: |:-----------------: |   
-| 7.1 - Preenche os dados nos campos informados incorretamente, com caracteres inválidos. | 8.1 - Envia um aviso de caractere inválido, pedindo para que tente novamente. A ação se repete até que os dados sejam inseridos corretamente. |
-| 9.1 - Insere os dados corretamente. | 10.1 - Autentica os dados e volta para a página de vizualização de ficha com o valor da perícia atualizada. |
+| 5.1 - Preenche os dados nos campos informados incorretamente, com caracteres inválidos. | 6.1 - Envia um aviso de caractere inválido, pedindo para que tente novamente. A ação se repete até que os dados sejam inseridos corretamente. |
+| 7.1 - Insere os dados corretamente. | 8.1 - Atualiza o valor da perícia automaticamente. |
+
+## Fluxo Alternativo II - Botões.
+| Ações do ator | Ações do sistema |
+| :-----------------: |:-----------------: |   
+| 5.2 - Clica no botãozinho no campo indicado. | 6.2 - Atualiza o valor da perícia automaticamente de um em um. |
 
 
 ## Diagrama de Interação (Sequência)
