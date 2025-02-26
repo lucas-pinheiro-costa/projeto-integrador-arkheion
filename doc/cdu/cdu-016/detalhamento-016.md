@@ -30,7 +30,7 @@
 ```mermaid
 
 sequenceDiagram
-    participant Usuário
+    actor Usuário
     participant EditarUsuarioView
     participant FormularioEdicaoUsuario
     participant UserModel
