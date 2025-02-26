@@ -24,8 +24,6 @@
 | 3.2 - Preenche os dados nos campos informados incorretamente. | 4.2 - Envia um aviso constando um usuário não cadastrado, pedindo para que tente novamente ou que faça uma nova conta. A ação se repete até que os dados sejam inseridos corretamente ou que seja direcionado ao caso de uso de criação de conta. |
 | 5.2 - Insere os dados corretamente. | 6.2 - Autentica os dados e carrega a tela principal. |
 
-> Obs. as seções a seguir apenas serão utilizadas na segunda unidade do PDSWeb (segundo orientações do gerente do projeto).
-
 ## Diagrama de Interação (Comunicação)
 
 ```mermaid
