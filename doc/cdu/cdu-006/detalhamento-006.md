@@ -24,6 +24,12 @@
 | 3.2 - Preenche os dados nos campos informados incorretamente. | 4.2 - Envia um aviso constando um usuário não cadastrado, pedindo para que tente novamente ou que faça uma nova conta. A ação se repete até que os dados sejam inseridos corretamente ou que seja direcionado ao caso de uso de criação de conta. |
 | 5.2 - Insere os dados corretamente. | 6.2 - Autentica os dados e carrega a tela principal. |
 
+## Fluxo Alternativo III
+| Ações do ator | Ações do sistema |
+| :-----------------: | :-----------------: | 
+| 1.3 - Entra na tela principal e selecionar "Usuário" e em seguida "Entrar". | 2.3 - Exibe a tela de Login. |  
+| 3.3 - Preenche os dados nos campos informados. | 4.3 - Autentica os dados e carrega a tela de perfil do usuário. |
+
 ## Diagrama de Interação (Comunicação)
 
 ```mermaid
@@ -73,13 +79,17 @@ sequenceDiagram
 
 ```mermaid
 classDiagram
-    class User {
-        +username: String
-        +email: String
-        +password: String
-        +first_name: String
-        +last_name: String
-        +check_password(): Boolean
+
+    namespace django.contrib.auth{
+        class User {
+            <<Django Model>>
+            +username: String
+            +email: String
+            +password: String
+            +first_name: String
+            +last_name: String
+            +check_password(): Boolean
+        }
     }
 
     class AuthenticationForm {
