@@ -10,17 +10,15 @@
 | Ações do ator | Ações do sistema |
 | :-----------------: | :-----------------: | 
 | 1 - Entra na tela principal e selecionar "Registre-se". | 2 - Exibe o formulário de criação de conta. |  
-| 3 - Preenche os dados nos campos informados. | 4 - Autentica os dados e carrega a tela de perfil do usuário. |
+| 3 - Preenche os dados nos campos informados. | 4 - Autentica os dados e carrega a tela principal. |
 
 ## Fluxo Alternativo I - Senha inválida.
 | Ações do ator | Ações do sistema |
 | :-----------------: |:-----------------: |   
 | 3.1 - Preenche os dados nos campos informados incorretamente, com caracteres inválidos ou acima do limite permitido. | 4.1 - Envia um aviso de senha inválida, pedindo para que tente novamente. A ação se repete até que os dados sejam inseridos corretamente. |
-| 5.1 - Insere os dados corretamente. | 6.1 - Autentica os dados e carrega a tela de perfil do usuário. |
+| 5.1 - Insere os dados corretamente. | 6.1 - Autentica os dados e carrega a tela principal. |
 
-> Obs. as seções a seguir apenas serão utilizadas na segunda unidade do PDSWeb (segundo orientações do gerente do projeto).
-
-## Diagrama de Interação (Sequência ou Comunicação)
+## Diagrama de Interação (Comunicação)
 
 ```mermaid
 sequenceDiagram
@@ -40,6 +38,30 @@ sequenceDiagram
     RegisterView ->> SistemaAutenticação: Autentica o usuário automaticamente
     SistemaAutenticação ->> RegisterView: Sessão iniciada
     RegisterView ->> Usuário: Redireciona para a página inicial
+```
+
+## Diagrama de Interação (Comunicação)
+
+```mermaid
+sequenceDiagram
+    actor Usuário
+    participant RegisterView
+    participant CustomUserCreationForm
+    participant User
+    participant SistemaAutenticação
+
+    Usuário ->> RegisterView: Acessa a página de registro (GET /register/)
+    RegisterView ->> Usuário: Exibe o formulário de registro (register.html)
+    Usuário ->> RegisterView: Preenche e envia o formulário (POST /register/)
+    RegisterView ->> CustomUserCreationForm: form.is_valid()
+    CustomUserCreationForm ->> User: form.save()
+    User ->> CustomUserCreationForm: Retorna o usuário criado
+    CustomUserCreationForm ->> RegisterView: Dados válidos
+    RegisterView ->> SistemaAutenticação: authenticate(request, username, password)
+    SistemaAutenticação ->> RegisterView: Retorna o usuário autenticado
+    RegisterView ->> SistemaAutenticação: login(request, user)
+    SistemaAutenticação ->> RegisterView: Sessão iniciada
+    RegisterView ->> Usuário: redirect('home')
 ```
 
 ## Diagrama de Classes de Projeto
@@ -75,13 +97,3 @@ classDiagram
     CustomUserCreationForm <|-- RegisterView : usa
     RegisterView --> register.html : renderiza
 ```
-
-> Obs. as seções a seguir apenas serão utilizadas na segunda unidade do PDSWeb (segundo orientações do gerente do projeto).
-
-## Diagrama de Interação (Sequência ou Comunicação)
-
-> Substituir pela imagem correspondente...
-
-## Diagrama de Classes de Projeto
-
-> Substituir pela imagem contendo as classes (modelo, visão e templates) que implementam o respectivo CDU...
