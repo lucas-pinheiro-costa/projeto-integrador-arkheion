@@ -22,7 +22,25 @@
 
 ## Diagrama de Interação (Sequência ou Comunicação)
 
-> Substituir pela imagem correspondente...
+```mermaid
+sequenceDiagram
+    participant Usuário
+    participant RegisterView
+    participant CustomUserCreationForm
+    participant User
+    participant SistemaAutenticação
+
+    Usuário ->> RegisterView: Acessa a página de registro
+    RegisterView ->> Usuário: Exibe o formulário de registro (register.html)
+    Usuário ->> RegisterView: Preenche e envia o formulário
+    RegisterView ->> CustomUserCreationForm: Valida os dados
+    CustomUserCreationForm ->> User: Cria uma nova instância de User
+    User ->> CustomUserCreationForm: Retorna o usuário criado
+    CustomUserCreationForm ->> RegisterView: Dados válidos
+    RegisterView ->> SistemaAutenticação: Autentica o usuário automaticamente
+    SistemaAutenticação ->> RegisterView: Sessão iniciada
+    RegisterView ->> Usuário: Redireciona para a página inicial
+```
 
 ## Diagrama de Classes de Projeto
 
