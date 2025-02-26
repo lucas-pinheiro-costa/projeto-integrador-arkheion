@@ -240,7 +240,7 @@
                         // Função para modificar valores com os botões
                         function alterarValor(campo, valor) {
                             let input = document.getElementById(campo);
-                            input.value = Math.max(0, parseInt(input.value) + valor); // Garante que não fique negativo
+                            input.value = Math.max(-500, parseInt(input.value) + valor); // Garante que não fique negativo
                             atualizarFicha(); // Atualiza automaticamente
                         }
                         
