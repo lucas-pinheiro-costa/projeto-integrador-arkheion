@@ -405,9 +405,10 @@
                                                 onchange="atualizarAtributoChave({{ pericia_treinada.id }}, this.value)">
                                                 <option value="for" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'for' %}selected{% endif %}>For</option>
                                                 <option value="des" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'des' %}selected{% endif %}>Des</option>
-                                                <option value="car" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'car' %}selected{% endif %}>Car</option>
+                                                <option value="car" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'con' %}selected{% endif %}>Con</option>
                                                 <option value="int" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'int' %}selected{% endif %}>Int</option>
                                                 <option value="sab" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'sab' %}selected{% endif %}>Sab</option>
+                                                <option value="car" {% if pericia_treinada.atributo_chave.first.atributo.nome == 'car' %}selected{% endif %}>Car</option>
                                             </select>                                                
                                         </div>
                                         <div class="level-right">
