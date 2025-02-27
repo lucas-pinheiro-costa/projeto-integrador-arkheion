@@ -119,7 +119,7 @@ class FichaDeleteView(View):
     def post(self, request, pk, *args, **kwargs):
         ficha = get_object_or_404(Ficha, pk=pk)
         
-        if ficha.usuario != request.user:  # Verificar se o usuário logado é o dono da ficha
+        if ficha.dono != request.user:  # Verificar se o usuário logado é o dono da ficha
             messages.error(request, "Você não tem permissão para excluir esta ficha.")
             return redirect('personagens')
         

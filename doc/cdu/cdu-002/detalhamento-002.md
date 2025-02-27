@@ -1,4 +1,4 @@
-# CDU001. Editar Ficha de Personagem
+# CDU002. Editar Ficha de Personagem
 - **Ator principal**: Usuário
 - **Atores secundários**: ---
 - **Resumo**: O usuário edita a sua ficha de personagem.
