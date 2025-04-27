@@ -2,80 +2,99 @@
 
 ## Histórico da Revisão
 
-| Data |  Descrição | Autor(es) |
-| :-: | - | - |
-| 04/11/2024| Versão inicial do documento. |Agnes Barbosa, Nathan Cavalcante, Wellington Coutinho e Wilson Aguiar. |
-| 05/12/2024| Edição de dados do 4º tópico, Descrição do Ambiente dos Usuário . |Agnes Barbosa. |
-| 12/12/2024 | Ajustes de requisitos funcionais e não funcionais | Agnes Barbosa e Nathan Cavalcante |
+| Data | Versão | Descrição | Autor(es) |
+| :---: | :---- | :---- | :---- |
+| 04/11/2024 | 1.0 | Versão inicial do documento. | Agnes Barbosa, Nathan Cavalcante, Wellington Coutinho e Wilson Aguiar. |
+| 05/12/2024 | 1.1 | Edição de dados do 4º tópico, Descrição do Ambiente dos Usuário . | Agnes Barbosa. |
+| 12/12/2024 | 1.2 | Ajustes de requisitos funcionais e não funcionais | Agnes Barbosa e Nathan Cavalcante |
+| 23/04/2025 | 2.0 | Revisão do documento de visão e adaptação para o projeto de desenvolvimento de sistema distribuído | Agnes Barbosa, João Victor da Fonseca, Lucas Pinheiro, Nathan Cavalcante e Wilson Aguiar |
 
-## 1. Nome do Projeto
+## 1\. Nome do Projeto
 
 **Arkheion**
 
-## 2. Descrição do Problema
+## 2\. Descrição do Problema
 
 | Tópico | Descrição |
-| :-: | - |
+| :---: | :---- |
 | **O problema** | Falta de opções de fichas online para o sistema de RPG Tormenta 20 que seja fácil, prático e intuitivo para novos jogadores. |
 | **Afeta** | Jogadores de RPG de mesa. |
 | **Cujo impacto é** | Evasão de novos jogadores por não entender alguma regra ou até mesmo não saber como preencher uma ficha física, além de dificultar o processo do jogo que muitas vezes é interrompido por informações perdidas da “campanha” ou pela demora de obter informações no livro guia. |
 | **Uma boa solução seria** | Uma plataforma única de forma resumida, clara e de fácil acesso, permitindo que jogadores consigam gerenciar seus recursos da melhor forma possível. |
 
-## 3. Descrição dos Usuários
+## 3\. Glossário
+
+| Termo | Definição | Observação complementar |
+| ----- | ----- | ----- |
+| RPG | Jogo de interpretação de personagens em que os participantes criam narrativas colaborativas. | Sigla de *Role-Playing Game*. |
+| Jogador | Participante que controla um personagem e interage com o mundo do jogo. | Também chamado de “player”. |
+| Mestre de Jogo (Mestre) | Responsável por narrar a história, representar NPCs e arbitrar as regras. | Também chamado de *GM* (Game Master) ou narrador. |
+| Mesa | Grupo de jogadores e mestre que se reúnem para jogar. | Pode também se referir ao local físico ou à mesa virtual. |
+| Sessão | Um encontro de jogo com duração variável (horas ou mais). | Parte de uma aventura ou campanha. |
+| Campanha | Série contínua de aventuras interligadas que contam uma grande história. | Pode durar meses ou anos. |
+| Aventura | Um arco narrativo com início, meio e fim, podendo durar uma ou mais sessões. | Parte de uma campanha. |
+| Personagem | Entidade fictícia do jogo, podendo ser PJ ou NPC. | Representa as ações dos jogadores ou do mestre. |
+| Personagem Jogador (PJ) | Personagem controlado por um jogador. | Tem ficha própria e papel ativo na narrativa. |
+| Personagem Não Jogável (NPC) | Personagem controlado pelo mestre. | Pode ser aliado, inimigo ou figurante. |
+| Ficha de Personagem | Documento com todas as informações do personagem: atributos, perícias, equipamentos, etc. | Pode ser digital ou impressa. |
+| Dado | Ferramenta usada para determinar aleatoriedade nas ações, geralmente com formatos como d4, d6, d8, d10, d12 e d20. | A notação “dX” indica o número de lados do dado. |
+| Sistema de Jogo | Conjunto de regras e mecânicas que define como o RPG é jogado. | Exemplos: Tormenta20, D\&D, Pathfinder, etc. |
+
+## 4\. Descrição dos Usuários
 
 | Nome | Descrição | Responsabilidades |
-| :-: | - | - |
-| Jogadores de RPG de mesa. | Utilizam o produto para organizar e gerenciar as fichas dos personagens de RPG de mesa. | <p>- Preencher e atualizar fichas de personagens.</p> <p>- Consultar regras e informações do jogo.</p> <p>- Coordenar ações durante as sessões de jogo.</p> |
+| :---: | :---- | :---- |
+| Jogadores de RPG de mesa. | Utilizam o produto para organizar e gerenciar as fichas dos personagens de RPG de mesa | • Preencher e atualizar fichas de personagens. <br> • Consultar regras e informações do jogo. <br> • Coordenar ações durante as sessões de jogo.  |
 
-## 4. Descrição do Ambiente dos Usuários  
+## 5\. Descrição do Ambiente dos Usuários
 
-O número de pessoas envolvidas na execução da tarefa varia normalmente entre 3 a 7 jogadores, incluindo o mestre do jogo. Esse número pode mudar dependendo do grupo. As sessões de jogo têm duração entre 2 e 6 horas, com ciclos de tarefas que variam conforme a complexidade das ações dos personagens e a narrativa conduzida pelo mestre.  
+O número de pessoas envolvidas na execução da tarefa varia normalmente entre 3 a 7 jogadores, incluindo o mestre do jogo. Esse número pode mudar dependendo do grupo. As sessões de jogo têm duração entre 2 e 6 horas, com ciclos de tarefas que variam conforme a complexidade das ações dos personagens e a narrativa conduzida pelo mestre.
 
-Os jogadores costumam se reunir em ambientes internos, como salas de estar ou salas de jogos, e também online, utilizando plataformas de videoconferência (Meet, Discord). O espaço deve ser confortável e permitir fácil comunicação entre os participantes.  
+Os jogadores costumam se reunir em ambientes internos, como salas de estar ou salas de jogos, e também online, utilizando plataformas de videoconferência (Meet, Discord). O espaço deve ser confortável e permitir fácil comunicação entre os participantes.
 
 Atualmente, são usadas plataformas como Owlbear Rodeo, Roll20, Discord e Fantasy Grounds para jogos de RPG de forma online ou não, que oferecem ferramentas para gerenciar fichas de personagens, mapas e outros elementos essenciais. Outros aplicativos, como Fichas de Nimb e Tormenta 20, também são utilizados, mas não é necessário que a plataforma desenvolvida interaja diretamente com eles, sendo apenas adições para o estilo de jogo de casa "mesa".
 
-O principal problema enfrentado pelos usuários é a ausência de uma plataforma que simplifique a criação de fichas de personagens e organize informações de forma acessível para mestres e jogadores. Atualmente, isso está sendo resolvido com o uso de plataformas únicas e integradas que permitam a criação e gestão de fichas de personagens e mesas de jogo. Para os mestres, essas ferramentas incluem funcionalidades como visualização e edição de fichas dos jogadores.  
+O principal problema enfrentado pelos usuários é a ausência de uma plataforma que simplifique a criação de fichas de personagens e organize informações de forma acessível para mestres e jogadores. Atualmente, isso está sendo resolvido com o uso de plataformas únicas e integradas que permitam a criação e gestão de fichas de personagens e mesas de jogo. Para os mestres, essas ferramentas incluem funcionalidades como visualização e edição de fichas dos jogadores.
 
-Portanto é necessário um sistema que facilite o acesso a informações sobre seus personagens, como magias, habilidades e poderes, ajudando-os a relembrar e utilizar recursos úteis durante a aventura.  
+Portanto é necessário um sistema que facilite o acesso a informações sobre seus personagens, como magias, habilidades e poderes, ajudando-os a relembrar e utilizar recursos úteis durante a aventura.
 
-## 6. Alternativas Concorrentes
+## 6\. Alternativas concorrentes
 
-1. Fichas de Nimb
-1. Tormenta20 (Aplicativo mobile)
+1. Fichas de Nimb  
+2. Tormenta20 (Aplicativo mobile)
 
-## 7. Visão Geral do Produto
+## 7\. Visão Geral do Produto
 
-  O usuário precisará já ter um conhecimento prévio das regras presente no livro de regras de Tormenta 20, a edição mais atualizada(Jogo do Ano).
+O usuário precisará já ter um conhecimento prévio das regras presente no livro de regras de Tormenta 20, a edição mais atualizada(Jogo do Ano).
 
-  Por se tratar de um produto web, não é necessária instalação. Os usuários apenas precisam acessar a plataforma por meio de um navegador compatível.
+Por se tratar de um produto web, não é necessária a instalação. Os usuários apenas precisam acessar a plataforma por meio de um navegador compatível.
 
-  **Desempenho**: deve fornecer uma experiência ágil.
+* **Desempenho**: deve fornecer uma experiência ágil.
 
-  **Robustez**: deve ser capaz de lidar com interrupções de rede sem causar perda de dados.
+* **Robustez**: deve ser capaz de lidar com interrupções de rede sem causar perda de dados.
 
-  **Tolerância a Erros**: deve fornecer mensagens de erro claras e úteis para o usuário em casos de falhas.
+* **Tolerância a Erros**: deve fornecer mensagens de erro claras e úteis para o usuário em casos de falhas.
 
-  **Usabilidade**: A interface do usuário deve ser intuitiva e fácil de usar, com uma navegação simples entre as diferentes seções.
+* **Usabilidade**: A interface do usuário deve ser intuitiva e fácil de usar, com uma navegação simples entre as diferentes seções.
 
-## 8. Requisitos FUNCIONAIS
+## 8\. Requisitos FUNCIONAIS
 
 | Código | Nome | Descrição |
-| :-: | :-: | - |
+| :---: | :---: | :---- |
 | **F01** | Efetuar login do usuário | O usuário tem acesso ao jogo e ao sistema. |
 | **F02** | Permitir que o usuário crie um perfil para vincular a ficha. | O personagem criar um perfil para que sua ficha seja vinculado a ele |
 | **F03** | O usuário deve poder visualizar, editar, atualizar e deletar fichas de personagem. | O usuário cria um novo personagem e uma ficha que contenha os atributos do personagem e possa editá-la. |
-| **F04** | Permitir que o usuário edite suas informações pessoais|Permitir que o usuário edite suas informações pessoais a qualquer momento. |
+| **F04** | Permitir que o usuário edite suas informações pessoais | Permitir que o usuário edite suas informações pessoais a qualquer momento. |
 | **F05** | Informações relevantes | A ficha precisa conter todas as informações relevantes para o jogo em fácil acesso. |
-| **F06** | Cálculos Automáticos. |<p>A ficha deve calcular automaticamente:</p><p>- **Perícias**: Com base nos atributos e modificadores, o sistema deve recalcular as perícias conforme o jogador faz alterações.</p><p>- ***Habilidades**: Habilidades que dependem dos atributos ou modificadores também devem ser recalculadas automaticamente.*</p><p>- **CD de Magias**: O sistema deve recalcular o CD de magias automaticamente com base nas alterações de habilidades e atributos do personagem.</p><p>- **Classe de Armadura (CA)**: A CA deve ser atualizada automaticamente quando o personagem modifica equipamentos, como armaduras. <p> - **Equipamentos:** Armas, armaduras, itens mágicos, etc. e os efeitos desses equipamentos devem alterar as características da ficha (ex: CA, resistência, modificadores de perícias). Sobrecarga, o sistema deve calcular e aplicar automaticamente as penalidades e condições relacionadas à sobrecarga devido ao equipamento, como penalidades em movimentação. Armadura Pesada deve identificar se o personagem está usando uma armadura pesada e aplicar automaticamente as penalidades relacionadas, como redução de deslocamento. |
+| **F06** | Cálculos Automáticos. | A ficha deve calcular automaticamente: \- \*\*Perícias\*\*: Com base nos atributos e modificadores, o sistema deve recalcular as perícias conforme o jogador faz alterações. \- \*\*\*Habilidades\*\*: Habilidades que dependem dos atributos ou modificadores também devem ser recalculadas automaticamente.\* \- \*\*CD de Magias\*\*: O sistema deve recalcular o CD de magias automaticamente com base nas alterações de habilidades e atributos do personagem. \- \*\*Classe de Armadura (CA)\*\*: A CA deve ser atualizada automaticamente quando o personagem modifica equipamentos, como armaduras. \- \*\*Equipamentos:\*\* Armas, armaduras, itens mágicos, etc. e os efeitos desses equipamentos devem alterar as características da ficha (ex: CA, resistência, modificadores de perícias). Sobrecarga, o sistema deve calcular e aplicar automaticamente as penalidades e condições relacionadas à sobrecarga devido ao equipamento, como penalidades em movimentação. Armadura Pesada deve identificar se o personagem está usando uma armadura pesada e aplicar automaticamente as penalidades relacionadas, como redução de deslocamento.  |
+| **F06.1** |  |  |
 
-## 9. Requisitos NÃO-FUNCIONAIS
+## 9\. Requisitos NÃO-FUNCIONAIS
 
-| Código | Nome| Descrição | Categoria | Classificação |
-| :-: | :-: | - | :-: | :-: |
+| Código | Nome | Descrição | Categoria | Classificação |
+| :---: | :---: | :---- | :---: | :---: |
 | NF01 | Controle de acesso Usuário | Só usuários autenticados podem ter acesso ao sistema | Segurança | Obrigatório |
 | NF02 | Tempo de resposta | A comunicação entre o servidor e o cliente não pode ultrapassar o tempo limite para a jogada | Performance | Desejável |
 | NF03 | Interface de Ficha Responsiva | A ficha deve ser responsiva, ou seja, deve se ajustar corretamente a diferentes tamanhos de tela (desktop, tablet, celular) | Performance | Desejável |
-| NF04 | Clareza e facilidade de navegação |O design da ficha deve ser claro e fácil de navegar, com todas as informações visíveis e acessíveis de forma eficiente | Performance | Desejável |
+| NF04 | Clareza e facilidade de navegação | O design da ficha deve ser claro e fácil de navegar, com todas as informações visíveis e acessíveis de forma eficiente | Performance | Desejável |
 | NF05 | Anotação de aventura | O jogador precisa ter um espaço para anotar informações relevantes para o andamento da aventura | Usabilidade | Desejável |
-
