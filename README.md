@@ -8,24 +8,15 @@ O Arkheion tem como finalidade descomplicar o processo de criação de fichas de
 
 # Equipe e formas de contato
 
-1. [Agnes Gonçalves](https://github.com/AgnesGB) <img src="https://img.shields.io/badge/GitHub-000?style=flat&logo=github&logoColor=white" height="20"/>
-<br>
-agnesgobarbosa.17@gmail.com <img src="https://img.shields.io/badge/E--mail-D14836?style=flat&logo=gmail&logoColor=white" height="20"/>
+1. Agnes Gonçalves [<img src="https://img.shields.io/badge/GitHub-000?style=flat&logo=github&logoColor=white" height="20"/>](https://github.com/AgnesGB) [<img src="https://img.shields.io/badge/E--mail-D14836?style=flat&logo=gmail&logoColor=white" height="20"/>](agnesgobarbosa.17@gmail.com)
 
-1. [João Victor](https://github.com/JVictorFonseca) <img src="https://img.shields.io/badge/GitHub-000?style=flat&logo=github&logoColor=white" height="20"/>
-<br>
-v.fonseca@academico.ifrn.edu.br <img src="https://img.shields.io/badge/E--mail-0078D4?style=flat&logo=microsoftoutlook&logoColor=white" height="20"/>
+1. João Victor [<img src="https://img.shields.io/badge/GitHub-000?style=flat&logo=github&logoColor=white" height="20"/>](https://github.com/JVictorFonseca) [<img src="https://img.shields.io/badge/E--mail-0078D4?style=flat&logo=microsoftoutlook&logoColor=white" height="20"/>](v.fonseca@academico.ifrn.edu.br)
 
-1. [Lucas Pinheiro](https://github.com/lucas-pinheiro-costa) <img src="https://img.shields.io/badge/GitHub-000?style=flat&logo=github&logoColor=white" height="20"/>
-<br>
-costa.pinheiro@escolar.ifrn.edu.br <img src="https://img.shields.io/badge/E--mail-D14836?style=flat&logo=gmail&logoColor=white" height="20"/>
+1. Lucas Pinheiro [<img src="https://img.shields.io/badge/GitHub-000?style=flat&logo=github&logoColor=white" height="20"/>](https://github.com/lucas-pinheiro-costa) [<img src="https://img.shields.io/badge/E--mail-D14836?style=flat&logo=gmail&logoColor=white" height="20"/>](costa.pinheiro@escolar.ifrn.edu.br)
 
-1. [Nathan Cavalcante](https://github.com/N4teC) <img src="https://img.shields.io/badge/GitHub-000?style=flat&logo=github&logoColor=white" height="20"/>
-<br>
-nathan.c.1377@gmail.com <img src="https://img.shields.io/badge/E--mail-D14836?style=flat&logo=gmail&logoColor=white" height="20"/>
+1. Nathan Cavalcante [<img src="https://img.shields.io/badge/GitHub-000?style=flat&logo=github&logoColor=white" height="20"/>](https://github.com/N4teC) [<img src="https://img.shields.io/badge/E--mail-D14836?style=flat&logo=gmail&logoColor=white" height="20"/>](nathan.c.1377@gmail.com)
 
-1. Gerente: [Gracon Huttennberg E. L. de Lima](https://github.com/graconlima)
-<img src="https://img.shields.io/badge/GitHub-000?style=flat&logo=github&logoColor=white" height="20"/>
+1. Gerente: Gracon Huttennberg E. L. de Lima [<img src="https://img.shields.io/badge/GitHub-000?style=flat&logo=github&logoColor=white" height="20"/>](https://github.com/graconlima)
 
 <br>
 
