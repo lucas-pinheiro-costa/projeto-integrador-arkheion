@@ -9,9 +9,13 @@
 | 12/12/2024 | 1.2 | Ajustes de requisitos funcionais e não funcionais | Agnes Barbosa e Nathan Cavalcante |
 | 23/04/2025 | 2.0 | Revisão do documento de visão e adaptação para o projeto de desenvolvimento de sistema distribuído | Agnes Barbosa, João Victor da Fonseca, Lucas Pinheiro, Nathan Cavalcante e Wilson Aguiar |
 
-## 1\. Nome do Projeto
+---
 
-**Arkheion**
+<br>
+
+## 1\. Nome do Projeto: <b>Arkheion</b>
+
+<br>
 
 ## 2\. Descrição do Problema
 
@@ -21,6 +25,8 @@
 | **Afeta** | Jogadores de RPG de mesa. |
 | **Cujo impacto é** | Evasão de novos jogadores por não entender alguma regra ou até mesmo não saber como preencher uma ficha física, além de dificultar o processo do jogo que muitas vezes é interrompido por informações perdidas da “campanha” ou pela demora de obter informações no livro guia. |
 | **Uma boa solução seria** | Uma plataforma única de forma resumida, clara e de fácil acesso, permitindo que jogadores consigam gerenciar seus recursos da melhor forma possível. |
+
+<br>
 
 ## 3\. Glossário
 
@@ -40,11 +46,15 @@
 | Dado | Ferramenta usada para determinar aleatoriedade nas ações, geralmente com formatos como d4, d6, d8, d10, d12 e d20. | A notação “dX” indica o número de lados do dado. |
 | Sistema de Jogo | Conjunto de regras e mecânicas que define como o RPG é jogado. | Exemplos: Tormenta20, D\&D, Pathfinder, etc. |
 
+<br>
+
 ## 4\. Descrição dos Usuários
 
 | Nome | Descrição | Responsabilidades |
 | :---: | :---- | :---- |
 | Jogadores de RPG de mesa. | Utilizam o produto para organizar e gerenciar as fichas dos personagens de RPG de mesa | • Preencher e atualizar fichas de personagens. <br> • Consultar regras e informações do jogo. <br> • Coordenar ações durante as sessões de jogo.  |
+
+<br>
 
 ## 5\. Descrição do Ambiente dos Usuários
 
@@ -58,10 +68,14 @@ O principal problema enfrentado pelos usuários é a ausência de uma plataforma
 
 Portanto é necessário um sistema que facilite o acesso a informações sobre seus personagens, como magias, habilidades e poderes, ajudando-os a relembrar e utilizar recursos úteis durante a aventura.
 
+<br>
+
 ## 6\. Alternativas concorrentes
 
 1. Fichas de Nimb  
 2. Tormenta20 (Aplicativo mobile)
+
+<br>
 
 ## 7\. Visão Geral do Produto
 
@@ -77,6 +91,8 @@ Por se tratar de um produto web, não é necessária a instalação. Os usuário
 
 * **Usabilidade**: A interface do usuário deve ser intuitiva e fácil de usar, com uma navegação simples entre as diferentes seções.
 
+<br>
+
 ## 8\. Requisitos FUNCIONAIS
 
 | Código | Nome | Descrição |
@@ -88,6 +104,8 @@ Por se tratar de um produto web, não é necessária a instalação. Os usuário
 | **F05** | Informações relevantes | A ficha precisa conter todas as informações relevantes para o jogo em fácil acesso. |
 | **F06** | Cálculos Automáticos. | A ficha deve calcular automaticamente: \- \*\*Perícias\*\*: Com base nos atributos e modificadores, o sistema deve recalcular as perícias conforme o jogador faz alterações. \- \*\*\*Habilidades\*\*: Habilidades que dependem dos atributos ou modificadores também devem ser recalculadas automaticamente.\* \- \*\*CD de Magias\*\*: O sistema deve recalcular o CD de magias automaticamente com base nas alterações de habilidades e atributos do personagem. \- \*\*Classe de Armadura (CA)\*\*: A CA deve ser atualizada automaticamente quando o personagem modifica equipamentos, como armaduras. \- \*\*Equipamentos:\*\* Armas, armaduras, itens mágicos, etc. e os efeitos desses equipamentos devem alterar as características da ficha (ex: CA, resistência, modificadores de perícias). Sobrecarga, o sistema deve calcular e aplicar automaticamente as penalidades e condições relacionadas à sobrecarga devido ao equipamento, como penalidades em movimentação. Armadura Pesada deve identificar se o personagem está usando uma armadura pesada e aplicar automaticamente as penalidades relacionadas, como redução de deslocamento.  |
 | **F06.1** |  |  |
+
+<br>
 
 ## 9\. Requisitos NÃO-FUNCIONAIS
 
