@@ -1,6 +1,6 @@
-# Documento de Visão
+# Documento de visão
 
-## Histórico da Revisão
+## Histórico da revisão
 
 | Data | Versão | Descrição | Autor(es) |
 | :---: | :---- | :---- | :---- |
@@ -13,11 +13,11 @@
 
 <br>
 
-## 1\. Nome do Projeto: <b>Arkheion</b>
+## 1\. Nome do projeto: <b>Arkheion</b>
 
 <br>
 
-## 2\. Descrição do Problema
+## 2\. Descrição do problema
 
 | Tópico | Descrição |
 | :---: | :---- |
@@ -48,7 +48,7 @@
 
 <br>
 
-## 4\. Descrição dos Usuários
+## 4\. Descrição dos usuários
 
 | Nome | Descrição | Responsabilidades |
 | :---: | :---- | :---- |
@@ -56,7 +56,7 @@
 
 <br>
 
-## 5\. Descrição do Ambiente dos Usuários
+## 5\. Descrição do ambiente dos usuários
 
 O número de pessoas envolvidas na execução da tarefa varia normalmente entre 3 a 7 jogadores, incluindo o mestre do jogo. Esse número pode mudar dependendo do grupo. As sessões de jogo têm duração entre 2 e 6 horas, com ciclos de tarefas que variam conforme a complexidade das ações dos personagens e a narrativa conduzida pelo mestre.
 
@@ -77,7 +77,7 @@ Portanto é necessário um sistema que facilite o acesso a informações sobre s
 
 <br>
 
-## 7\. Visão Geral do Produto
+## 7\. Visão geral do produto
 
 O usuário precisará já ter um conhecimento prévio das regras presente no livro de regras de Tormenta 20, a edição mais atualizada(Jogo do Ano).
 
@@ -102,8 +102,12 @@ Por se tratar de um produto web, não é necessária a instalação. Os usuário
 | **F03** | O usuário deve poder visualizar, editar, atualizar e deletar fichas de personagem. | O usuário cria um novo personagem e uma ficha que contenha os atributos do personagem e possa editá-la. |
 | **F04** | Permitir que o usuário edite suas informações pessoais | Permitir que o usuário edite suas informações pessoais a qualquer momento. |
 | **F05** | Informações relevantes | A ficha precisa conter todas as informações relevantes para o jogo em fácil acesso. |
-| **F06** | Cálculos Automáticos. | A ficha deve calcular automaticamente: \- \*\*Perícias\*\*: Com base nos atributos e modificadores, o sistema deve recalcular as perícias conforme o jogador faz alterações. \- \*\*\*Habilidades\*\*: Habilidades que dependem dos atributos ou modificadores também devem ser recalculadas automaticamente.\* \- \*\*CD de Magias\*\*: O sistema deve recalcular o CD de magias automaticamente com base nas alterações de habilidades e atributos do personagem. \- \*\*Classe de Armadura (CA)\*\*: A CA deve ser atualizada automaticamente quando o personagem modifica equipamentos, como armaduras. \- \*\*Equipamentos:\*\* Armas, armaduras, itens mágicos, etc. e os efeitos desses equipamentos devem alterar as características da ficha (ex: CA, resistência, modificadores de perícias). Sobrecarga, o sistema deve calcular e aplicar automaticamente as penalidades e condições relacionadas à sobrecarga devido ao equipamento, como penalidades em movimentação. Armadura Pesada deve identificar se o personagem está usando uma armadura pesada e aplicar automaticamente as penalidades relacionadas, como redução de deslocamento.  |
-| **F06.1** |  |  |
+| **F06** | Cálculos Automáticos | A ficha deve calcular automaticamente alguns atributos da ficha do personagem |
+| **F06.1** | Perícias | Com base nos atributos e modificadores, o sistema deve recalcular as perícias conforme o jogador faz alterações. |
+| **F06.2** | Habilidades | Habilidades que dependem dos atributos ou modificadores também devem ser recalculadas automaticamente. | 
+| **F06.3** | CD de Magias | O sistema deve recalcular o CD de magias automaticamente com base nas alterações de habilidades e atributos do personagem. |
+| **F06.4** | Classe de Armadura (CA) | A CA deve ser atualizada automaticamente quando o personagem modifica equipamentos, como armaduras. |
+| **F06.5** | Equipamentos | Armas, armaduras, itens mágicos, etc. e os efeitos desses equipamentos devem alterar as características da ficha (ex: CA, resistência, modificadores de perícias). Sobrecarga, o sistema deve calcular e aplicar automaticamente as penalidades e condições relacionadas à sobrecarga devido ao equipamento, como penalidades em movimentação. Armadura Pesada deve identificar se o personagem está usando uma armadura pesada e aplicar automaticamente as penalidades relacionadas, como redução de deslocamento. |
 
 <br>
 
