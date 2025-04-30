@@ -1,18 +1,32 @@
 # Modelo de Domínio
 
-![Diagrama de classes de domínio](dominio_especifico.png)
+![Diagrama de classes de domínio](<20250430_Arkheion_Diagrama de Domínio.jpg>)
+
+<br>
 
 ## Glossário
 
-|  Termo  |  Explicação  |
-| ------- | ------------ |
-| Ficha de Personagem | Formulário com todas as informações de um personagem. |
-| Atributo | Valor numérico que representa as características de um personagem. São eles: Força, Destreza, Constituição, Inteligência, Sabedoria e Carisma. |
-| Perícia | Valor numérico que representa o quão habilidoso um personagem é em algum campo mundano, como "luta" ou "acrobacia". |
-| Classe | Uma "profissão" ou "função" do personagem no jogo, definindo como será sua jogabilidade. |
-| Origem | Define a ocupação e os conhecimentos prévios de um personagem. |
-| Raça | Define a raça do personagem, como humano, elfo, etc. |
-| Habilidade | Um poder especial do personagem. |
-| Deveres e restrições | Conjunto de dogmas religiosos que o personagem segue. |
-| Arma (Divindade) | A arma preferida de uma divindade. |
-| Ativo/Passivo | Algo é considerado "ativo" quando o jogador tem controle direto sobre ele e pode escolher quando usá-lo ou ativá-lo durante o jogo. Algo é considerado "passivo" quando é inerente do personagem ou que está sempre em efeito, que não depende de uma ação direta do jogador para ser ativado. |
+| Termo | Definição | Observação complementar |
+| ----- | --------- | ------------------------ |
+| Atributo | Valor numérico que representa características essenciais de um personagem, como Força, Destreza, Constituição, Inteligência, Sabedoria e Carisma. | Esses atributos influenciam diversas ações e resultados no jogo. |
+| Aventura | Um arco narrativo com início, meio e fim, podendo durar uma ou mais sessões. | Parte integrante de uma campanha. |
+| Arma (Divindade) | A arma preferida de uma divindade, frequentemente associada a simbolismos ou usos sagrados. | Pode influenciar habilidades ou deveres religiosos. |
+| Ativo/Passivo | Algo é considerado "ativo" quando depende de uma escolha ou ação do jogador para ser utilizado; é "passivo" quando está sempre em efeito, sem exigir ação direta. | Aplica-se especialmente a habilidades e efeitos contínuos. |
+| Campanha | Série contínua de aventuras interligadas que compõem uma grande narrativa. | Pode durar meses ou anos. |
+| Classe | A “profissão” ou “função” do personagem no jogo, definindo habilidades, estilo de jogo e progressão. | Ex.: guerreiro, mago, ladino. |
+| Deveres e Restrições | Conjunto de dogmas, códigos ou limitações (geralmente religiosas) que um personagem segue. | Podem influenciar o comportamento e as escolhas do personagem. |
+| Dado | Ferramenta usada para determinar aleatoriedade nas ações. | Usualmente expressos em notações como d4, d6, d8, d10, d12 e d20. |
+| Ficha de Personagem | Documento com todas as informações relevantes sobre um personagem, como atributos, perícias, equipamentos, histórico e habilidades. | Pode ser física (papel) ou digital. |
+| Habilidade | Poder especial ou capacidade única que um personagem possui, podendo ser ativa ou passiva. | Determinada pela classe, origem ou raça. |
+| Jogador | Participante que controla um personagem e interage com o mundo do jogo. | Também chamado de *player*. |
+| Mestre de Jogo (Mestre) | Pessoa responsável por narrar a história, interpretar personagens não jogáveis (NPCs) e aplicar as regras do sistema. | Também chamado de *GM* (Game Master) ou narrador. |
+| Mesa | Grupo de jogadores e mestre que se reúne para jogar uma sessão de RPG. | Pode se referir ao local físico ou à plataforma virtual usada. |
+| Origem | Descreve a ocupação, os conhecimentos prévios e a formação cultural de um personagem. | Pode conceder habilidades e perícias específicas. |
+| Perícia | Valor numérico que representa o grau de habilidade de um personagem em determinada área de conhecimento ou ação. | Ex.: acrobacia, furtividade, diplomacia. |
+| Personagem | Entidade fictícia representada no jogo, podendo ser controlada por um jogador (PJ) ou pelo mestre (NPC). | Representa as ações e decisões dentro da narrativa. |
+| Personagem Jogador (PJ) | Personagem controlado por um jogador. | Tem ficha própria e participa ativamente da narrativa. |
+| Personagem Não Jogável (NPC) | Personagem controlado pelo mestre, podendo interagir com os jogadores de diversas formas. | Pode ser aliado, inimigo ou figurante. |
+| Raça | Determina a ascendência biológica do personagem, como humano, elfo, anão, etc. | Afeta atributos, habilidades e vantagens iniciais. |
+| RPG | Jogo de interpretação de personagens em que os participantes constroem narrativas colaborativas. | Sigla de *Role-Playing Game*. |
+| Sessão | Encontro de jogo com duração variável (geralmente horas). | É uma parte da aventura ou campanha. |
+| Sistema de Jogo | Conjunto de regras e mecânicas que define como o RPG é jogado. | Exemplos: Tormenta20, D&D, Pathfinder. |
