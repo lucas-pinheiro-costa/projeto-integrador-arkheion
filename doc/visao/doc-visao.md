@@ -97,17 +97,23 @@ Por se tratar de um produto web, não é necessária a instalação. Os usuário
 
 | Código | Nome | Descrição |
 | :---: | :---: | :---- |
-| **F01** | Efetuar login do usuário | O usuário tem acesso ao jogo e ao sistema. |
-| **F02** | Permitir que o usuário crie um perfil para vincular a ficha. | O personagem criar um perfil para que sua ficha seja vinculado a ele |
-| **F03** | O usuário deve poder visualizar, editar, atualizar e deletar fichas de personagem. | O usuário cria um novo personagem e uma ficha que contenha os atributos do personagem e possa editá-la. |
-| **F04** | Permitir que o usuário edite suas informações pessoais | Permitir que o usuário edite suas informações pessoais a qualquer momento. |
+| **F01** | Autenticação | O usuário autentica-se no sistema. |
+| **F02** | Gerenciamento de conta | O sistema deve permitir que novos usuários se cadastrem na plataforma, visualizem e editem suas informações, e excluam suas contas. |
+| **F03** | Gerenciamento de ficha | O usuário será capaz de cria uma nova ficha do personagem contendo seus atributos. Também poderá editar, visualizar e excluir a ficha. |
+| **F04** | Gerenciamento de mesa | O sistema deve permitir que o usuário crie uma nova mesa de jogo, definindo nome, participantes e configurações iniciais. Também poderá alterar as configurações e participantes existentes, ou ainda remover uma mesa e todos os dados associados. |
 | **F05** | Informações relevantes | A ficha precisa conter todas as informações relevantes para o jogo em fácil acesso. |
-| **F06** | Cálculos Automáticos | A ficha deve calcular automaticamente alguns atributos da ficha do personagem |
+| **F06** | Cálculos Automáticos | O sistema deve calcular automaticamente alguns atributos da ficha do personagem conforme ele os modifica temporária ou permanentemente |
 | **F06.1** | Perícias | Com base nos atributos e modificadores, o sistema deve recalcular as perícias conforme o jogador faz alterações. |
-| **F06.2** | Habilidades | Habilidades que dependem dos atributos ou modificadores também devem ser recalculadas automaticamente. | 
+| **F06.2** | Habilidades | Habilidades que dependem dos atributos ou modificadores também devem ser recalculadas automaticamente. |
 | **F06.3** | CD de Magias | O sistema deve recalcular o CD de magias automaticamente com base nas alterações de habilidades e atributos do personagem. |
 | **F06.4** | Classe de Armadura (CA) | A CA deve ser atualizada automaticamente quando o personagem modifica equipamentos, como armaduras. |
 | **F06.5** | Equipamentos | Armas, armaduras, itens mágicos, etc. e os efeitos desses equipamentos devem alterar as características da ficha (ex: CA, resistência, modificadores de perícias). Sobrecarga, o sistema deve calcular e aplicar automaticamente as penalidades e condições relacionadas à sobrecarga devido ao equipamento, como penalidades em movimentação. Armadura Pesada deve identificar se o personagem está usando uma armadura pesada e aplicar automaticamente as penalidades relacionadas, como redução de deslocamento. |
+| **F06.6** | Perícia treinada | Permitir ao usuário indicar que certa perícia recebeu treinamento, ajustando bônus adequado. |
+| **F07** | Controle de Mana e Vida | O usuário poderá atualizar valores de pontos de mana e vida conforme uso ou restauração |
+| **F08** | Mudança de nível | O usuário poderá incrementar o nível do seu(s) personagem(ns), atribuir pontos de atributo e desbloquear novas habilidades |
+<!-- O RNF abaixo talvez se configure como RF:
+
+| NF05 | Anotação de aventura | O jogador precisa ter um espaço para anotar informações relevantes para o andamento da aventura | Usabilidade | Desejável | -->
 
 <br>
 
@@ -115,8 +121,10 @@ Por se tratar de um produto web, não é necessária a instalação. Os usuário
 
 | Código | Nome | Descrição | Categoria | Classificação |
 | :---: | :---: | :---- | :---: | :---: |
-| NF01 | Controle de acesso Usuário | Só usuários autenticados podem ter acesso ao sistema | Segurança | Obrigatório |
-| NF02 | Tempo de resposta | A comunicação entre o servidor e o cliente não pode ultrapassar o tempo limite para a jogada | Performance | Desejável |
-| NF03 | Interface de Ficha Responsiva | A ficha deve ser responsiva, ou seja, deve se ajustar corretamente a diferentes tamanhos de tela (desktop, tablet, celular) | Performance | Desejável |
-| NF04 | Clareza e facilidade de navegação | O design da ficha deve ser claro e fácil de navegar, com todas as informações visíveis e acessíveis de forma eficiente | Performance | Desejável |
-| NF05 | Anotação de aventura | O jogador precisa ter um espaço para anotar informações relevantes para o andamento da aventura | Usabilidade | Desejável |
+| **NF01** | Controle de acesso | Só usuários autenticados podem ter acesso ao sistema | Segurança | Obrigatório |
+| **NF02** | Tempo de resposta | A comunicação entre o servidor e o cliente não deve ultrapassar o tempo limite para a jogada, entorno de 300ms | Performance | Obrigatório |
+| **NF03** | Interface responsiva | Layout deve adaptar-se corretamente a desktops, tablets e celulares | Usabilidade | Desejável |
+| **NF04** | Clareza e navegabilidade | Organização visual clara em todas as telas do sistema, com fluxos de navegação intuitivos e feedback para o usuário | Usabilidade | Desejável |
+| **NF05** | Tolerância a falhas | Em caso de perda de conexão, o sistema deve tentar reconectar e não perder dados em edição | Confiabilidade | Obrigatório |
+| **NF06** | Disponibilidade | Sistema disponível no mínimo 99% do tempo, com janelas de manutenção agendadas | Operacional | Obrigatório |
+| **NF07** | Escalabilidade | Arquitetura capaz de suportar aumento de carga conforme mais mesas e jogadores forem adicionados | Performance | Desejável |
