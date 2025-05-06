@@ -128,3 +128,25 @@ Por se tratar de um produto web, não é necessária a instalação. Os usuário
 | **NF05** | Tolerância a falhas | Em caso de perda de conexão, o sistema deve tentar reconectar e não perder dados em edição | Confiabilidade | Obrigatório |
 | **NF06** | Disponibilidade | Sistema disponível no mínimo 99% do tempo, com janelas de manutenção agendadas | Operacional | Obrigatório |
 | **NF07** | Escalabilidade | Arquitetura capaz de suportar aumento de carga conforme mais mesas e jogadores forem adicionados | Performance | Desejável |
+
+<br>
+
+## 10\. Lista de Riscos
+
+| **Código** | **Descrição do risco** | **Plano de mitigação** |
+| :---: | :---: | :---: |
+| R01 | Lentidão quando muitos usuários acessam ao mesmo tempo | Realizar testes de desempenho (stress/load), usar balanceadores de carga e serviços escaláveis em nuvem |
+| R02 | Falha total se um servidor parar de funcionar | Implementar arquitetura com redundância (failover) e replicação de serviços essenciais |
+| R03 | Perda de dados durante a comunicação entre partes do sistema | Utilizar protocolos confiáveis, confirmação de recebimento (ack) e backups frequentes |
+| R04 | Erros por falta de alinhamento entre equipes que desenvolvem partes diferentes | Criar documentação técnica padronizada, reuniões frequentes de alinhamento e definição de contratos de API |
+| R05 | Mensagens chegando em ordem errada ou com atraso | Usar filas com controle de ordenação (como Kafka), timestamps e lógicas de tolerância à latência |
+| R06 | Falhas no funcionamento por causa de internet instável | Garantir funcionamento offline quando possível, uso de cache e reconexão automática |
+| R07 | Dificuldade para descobrir a origem de um problema | Implantar monitoramento com logs centralizados, rastreamento distribuído e alertas automatizados |
+| R08 | Confusão por usar tecnologias muito diferentes | Definir um conjunto de tecnologias suportadas e treinar a equipe com foco em integração consistente |
+| R09 | Testar recursos do sistema pode ser dificultoso | Planejar testes de integração desde o início, usar ambientes de homologação realistas e testes automatizados |
+| R10 | Atraso na entrega de funcionalidades-chave | Priorizar funcionalidades com base em valor e risco, usar métodos ágeis e entregas incrementais |
+| R11 | Atrasos no cronograma | Estimar prazos com margem de segurança, revisar cronogramas periodicamente e manter comunicação clara |
+| R12 | Falta de pessoal qualificado | Incentivar capacitação técnica contínua |
+| R13 | Sobrecarga de trabalho das pessoas envolvidas | Distribuir responsabilidades de forma equilibrada, estabelecer limites de carga e reforçar a equipe |
+| R14 | Má definição do escopo do projeto | Elaborar termo de escopo claro com participação dos stakeholders e realizar revisões regulares |
+| R15 | A solução do sistema ser muito complexa para os usuários | Realizar testes de usabilidade, criar tutoriais e simplificar a interface sempre que possível |
