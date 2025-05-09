@@ -187,6 +187,6 @@ flowchart TD
     G --> H{Ficha encontrada?}
     H -- Não --> Y[Exibir mensagem de erro]
     H -- Sim --> J[Exibir ficha preenchida]
-    K --> L[Fim]
+    J --> L[Fim]
 
 ```
