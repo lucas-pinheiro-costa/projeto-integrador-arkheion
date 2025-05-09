@@ -1,22 +1,26 @@
-"""
-URL configuration for arkheion project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from backend.views import (
+    PericiaViewSet, AtributoViewSet, PericiaTreinadaViewSet, AtributoFichaViewSet,
+    AtaqueViewSet, ClasseViewSet, NivelClasseFichaViewSet, OrigemViewSet,
+    RacaViewSet, HabilidadeViewSet, FichaViewSet
+)
+
+router = DefaultRouter()
+router.register(r'pericias', PericiaViewSet)
+router.register(r'atributos', AtributoViewSet)
+router.register(r'pericias-treinadas', PericiaTreinadaViewSet)
+router.register(r'atributos-ficha', AtributoFichaViewSet)
+router.register(r'ataques', AtaqueViewSet)
+router.register(r'classes', ClasseViewSet)
+router.register(r'niveis-classe-ficha', NivelClasseFichaViewSet)
+router.register(r'origens', OrigemViewSet)
+router.register(r'racas', RacaViewSet)
+router.register(r'habilidades', HabilidadeViewSet)
+router.register(r'fichas', FichaViewSet)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('arkheion_api/', include(router.urls)),
 ]
