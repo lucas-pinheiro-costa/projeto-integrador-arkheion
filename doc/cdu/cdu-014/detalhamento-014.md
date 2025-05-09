@@ -186,9 +186,7 @@ flowchart TD
     F --> G[Buscar ficha no banco de dados]
     G --> H{Ficha encontrada?}
     H -- Não --> Y[Exibir mensagem de erro]
-    H -- Sim --> I[Buscar ataques associados]
-    I --> J[Montar contexto de exibição]
-    J --> K[Exibir ficha preenchida]
+    H -- Sim --> J[Exibir ficha preenchida]
     K --> L[Fim]
 
 ```
