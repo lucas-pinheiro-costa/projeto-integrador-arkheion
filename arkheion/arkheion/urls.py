@@ -23,7 +23,7 @@ schema_view = get_schema_view(
 )
 
 router = DefaultRouter()
-router.register(r'ficha', FichaViewSet, basename='ficha')
+router.register(r'personagem', FichaViewSet, basename='personagem')
 router.register(r'usuario', UserViewSet, basename='usuario')
 # router.register(r'mesa', MesaViewSet, basename='mesa')
 
