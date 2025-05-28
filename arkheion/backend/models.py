@@ -122,6 +122,7 @@ class Ataque (models.Model):
     tipo_dano = models.CharField(max_length = 3, choices=TIPO_DO_DANO, verbose_name="Tipo de Dano")
     pericia = models.ForeignKey('Pericia', on_delete=models.SET_NULL, null=True, blank=True)
     resistencia = models.CharField(max_length = 200, verbose_name="Resistencia",default="---")
+    homebrew = models.BooleanField(default=False, verbose_name="Homebrew?")
 
     def __str__(self):
         return self.nome
@@ -136,6 +137,7 @@ class Classe(models.Model):
     mana_por_nivel = models.IntegerField(default=0, verbose_name="Mana por nivel")
     pericias_treinadas = models.TextField(verbose_name="Perícias Treinadas",null=True,blank=True)
     pericias_para_escolher = models.TextField(verbose_name="Perícias para escolher",null=True,blank=True)
+    homebrew = models.BooleanField(default=False, verbose_name="Homebrew?")
 
     def __str__(self):
         return self.nome
@@ -151,14 +153,14 @@ class NivelClasseFicha(models.Model):
 class Origem(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     descricao = models.TextField("Descrição de Origem", null=True,blank=True)
-    poderes_concedidos_origem = models.CharField(max_length = 200, verbose_name="Poderes Concedidos", null=True, blank=True)
+    homebrew = models.BooleanField(default=False, verbose_name="Homebrew?")
     def __str__(self):
         return self.nome
 
 class Raca(models.Model):
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     descricao = models.TextField("Descrição de Raça", null=True, blank=True)
-    poderes_concedidos_raca = models.CharField(max_length = 200, verbose_name="Poderes Concedidos", null=True, blank=True)
+    homebrew = models.BooleanField(default=False, verbose_name="Homebrew?")
 
     def __str__(self):
         return self.nome
@@ -182,36 +184,46 @@ class Habilidade(models.Model):
     raca_pers = models.ForeignKey(Raca, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Raça de origem")
     origem_pers = models.ForeignKey(Origem, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Origem de origem")
     classe_pers = models.ForeignKey(Classe, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Classe de origem")
+    homebrew = models.BooleanField(default=False, verbose_name="Homebrew?")
+
+    def __str__(self):
+        return self.nome
+
+class Divindade(models.Model):
+        ###DIVINDADES =
+        # 'Aharadak, Deus da Tormenta'
+        # 'Allihanna, Deusa da Natureza'
+        # 'Arsenal, Deus da Guerra'
+        # 'Azgher, Deus do Sol'
+        # 'Hyninn, Deus da Trapaça'
+        # 'Kallyadranoch, Deus dos Dragões'
+        # 'Khalmyr, Deus da Justiça'
+        # 'Lena, Deusa da Vida'
+        # 'Lin-Wu, Deus da Honra'
+        # 'Marah, Deusa da Paz'
+        # 'Megalokk, Deus dos Monstros'
+        # 'Nimb, Deus do Caos'
+        # 'Oceano, Deus do Oceano'
+        # 'Sszzaas, Deus da Traição'
+        # 'Tanna-Toh, Deusa do Conhecimento'
+        # 'Tenebra, Deusa da Noite'
+        # 'Thwor, Deus dos Goblinóides'
+        # 'Thyatis, Deus da Ressurreição'
+        # 'Valkaria, Deusa da Ambição'
+        # 'Wynna, Deusa da Magia'
+    nome = models.CharField(max_length=200, verbose_name="Nome da Divindade")
+    descricao = models.TextField("Descrição da Divindade", null=True, blank=True)
+    poderes_concedidos_divindade = models.ManyToManyField(Habilidade, verbose_name="Poderes Concedidos", related_name="poderes_concedidos_divindade", blank=True)
+    simbolo = models.ImageField(upload_to='divindades/simbolos/', null=True, blank=True, verbose_name="Símbolo da Divindade")
+    obrigacoes = models.TextField("Obrigações da Divindade", null=True, blank=True)
+    restrições = models.TextField("Restrições da Divindade", null=True, blank=True)
+    homebrew = models.BooleanField(default=False, verbose_name="Homebrew?")
 
     def __str__(self):
         return self.nome
 
 
-class Ficha(models.Model):
-    DIVINDADES = [
-    ('NO', 'Nenhuma'),
-    ('AH', 'Aharadak, Deus da Tormenta'),
-    ('AL', 'Allihanna, Deusa da Natureza'),
-    ('AR', 'Arsenal, Deus da Guerra'),
-    ('AZ', 'Azgher, Deus do Sol'),
-    ('HY', 'Hyninn, Deus da Trapaça'),
-    ('KA', 'Kallyadranoch, Deus dos Dragões'),
-    ('KH', 'Khalmyr, Deus da Justiça'),
-    ('LE', 'Lena, Deusa da Vida'),
-    ('LI', 'Lin-Wu, Deus da Honra'),
-    ('MA', 'Marah, Deusa da Paz'),
-    ('ME', 'Megalokk, Deus dos Monstros'),
-    ('NI', 'Nimb, Deus do Caos'),
-    ('OC', 'Oceano, Deus do Oceano'),
-    ('SS', 'Sszzaas, Deus da Traição'),
-    ('TA', 'Tanna-Toh, Deusa do Conhecimento'),
-    ('TE', 'Tenebra, Deusa da Noite'),
-    ('TH', 'Thwor, Deus dos Goblinóides'),
-    ('TY', 'Thyatis, Deus da Ressurreição'),
-    ('VA', 'Valkaria, Deusa da Ambição'),
-    ('WY', 'Wynna, Deusa da Magia'),
-]
-    
+class Ficha(models.Model):  
     dono = models.ForeignKey(User, on_delete=models.CASCADE,null=True,blank=True)
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     nivel = models.IntegerField(default=0, verbose_name="Nível")
@@ -287,3 +299,77 @@ class Ficha(models.Model):
         for pericia_treinada in self.periciatreinada_set.all():
             pericias_valores[pericia_treinada.pericia.nome] = pericia_treinada.calcularValor()
         return pericias_valores
+
+class MonstroPericia(models.Model):
+    monstro = models.ForeignKey("Monstro", on_delete=models.CASCADE, null=True, blank=True)
+    pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True, blank=True)
+    atributo_chave = models.ManyToManyField('AtributoFicha', verbose_name="Atributo Chave", related_name="atributoChave") #uma pericia possui muitos atributos, um atributo está em diversas pericias.
+
+    def __str__(self):
+        return self.pericia.nome
+
+
+class Monstro(models.Model):
+    
+    dono = models.ForeignKey(User, on_delete=models.CASCADE,null=True,blank=True)
+    nome = models.CharField(max_length = 200, verbose_name="Nome")
+    nivel = models.IntegerField(default=0, verbose_name="Nível")
+    nd = models.IntegerField(default=0, verbose_name="Nível de Dificuldade")
+    cd = models.CharField(max_length = 200, default="10", verbose_name="Classe de Dificuldade de Magias", null=True, blank=True)
+    ca = models.CharField(max_length = 200, default="10", verbose_name="Classe de Armadura", null=True, blank=True)
+    vida = models.IntegerField(default=0, verbose_name="Vida Atual")
+    mana =  models.IntegerField(default=0, verbose_name="Mana Atual")
+    deslocamento = models.CharField(max_length=50, default="9 metros/ 6 quadrados", verbose_name="Deslocamento")
+    tamanho = models.CharField(max_length=50, default="Médio", verbose_name="Tamanho")
+
+    #relacionamentos
+    atributos = models.ManyToManyField(Atributo, through="AtributoFicha") #um montro possui muitos atributos, um atributo está em diversos montros.
+    habilidades = models.ManyToManyField(Habilidade) #um montro possui muitas habilidades, uma habilidade está em diversos montros.
+    ataques = models.ManyToManyField(Ataque) #um montro possui muitos ataques, um ataque está em diversos montros.
+    pericias = models.ManyToManyField(Pericia, through="MonstroPericia",related_name="monstroPericia") #um montro possui muitas pericias, uma pericia está em diversos montros.
+
+    def __str__(self):
+        return self.nome
+
+    def calcular_todas_pericias(self):
+        pericias_valores = {}
+        for pericia_treinada in self.periciatreinada_set.all():
+            pericias_valores[pericia_treinada.pericia.nome] = pericia_treinada.calcularValor()
+        return pericias_valores
+
+
+#models relacionados a mesa de jogo
+class Mesa(models.Model):
+    dono = models.ForeignKey(User, on_delete=models.CASCADE,null=True,blank=True)
+    participante = models.ManyToManyField(User, through="MesaParticipante", related_name="mesa_participante")
+    nome = models.CharField(max_length=200, verbose_name="Nome da Mesa")
+    descricao = models.TextField(verbose_name="Descrição da Mesa", null=True, blank=True)
+    data_criacao = models.DateTimeField(auto_now_add=True, verbose_name="Data de Criação")
+
+    def __str__(self):
+        return self.nome
+
+class MesaParticipante(models.Model):
+    tipo_participante = [
+        ('J', 'Jogador'),
+        ('M', 'Mestre'),
+        ('O', 'Observador')
+    ]
+    mesa = models.ForeignKey(Mesa, on_delete=models.CASCADE, related_name="mesa_jogador")
+    jogador = models.ForeignKey(User, on_delete=models.CASCADE, related_name="mesa_jogador")
+    tipo = models.CharField(max_length=1, choices=tipo_participante, default='Jogador', verbose_name="Tipo de Participante")
+    data_entrada = models.DateTimeField(auto_now_add=True, verbose_name="Data de Entrada")
+    data_saida = models.DateTimeField(null=True, blank=True, verbose_name="Data de Saída")
+    iniciativa = models.IntegerField(default=0, verbose_name="Iniciativa")
+    ficha = models.ForeignKey(Ficha, on_delete=models.SET_NULL, null=True, blank=True, related_name="mesa_ficha")
+
+    def __str__(self):
+        return f"{self.jogador.username} na mesa {self.mesa.nome}"
+
+class MesaCombate(models.Model):
+    mesa = models.ForeignKey(Mesa, on_delete=models.CASCADE, related_name="mesa_combate")
+    turno_atual = models.IntegerField(default=0, verbose_name="Turno Atual")
+    monstros = models.ManyToManyField(Monstro, related_name="monstros_da_mesa", blank=True)
+
+    def __str__(self):
+        return f"Combate na mesa {self.mesa.nome} - Turno {self.turno_atual}"
