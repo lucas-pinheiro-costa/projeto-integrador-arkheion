@@ -226,8 +226,8 @@ class Divindade(models.Model):
 class Ficha(models.Model):  
     dono = models.ForeignKey(User, on_delete=models.CASCADE,null=True,blank=True)
     nome = models.CharField(max_length = 200, verbose_name="Nome")
+    imagem = models.ImageField(upload_to='fichas/imagens/', null=True, blank=True, verbose_name="Imagem da Ficha")
     nivel = models.IntegerField(default=0, verbose_name="Nível")
-    divindade = models.CharField(max_length = 2, choices=DIVINDADES, verbose_name="Divindade")
     cd = models.CharField(max_length = 200, default="10", verbose_name="Classe de Dificuldade de Magias")
     ca = models.CharField(max_length = 200, default="10", verbose_name="Classe de Armadura")
     vida_atual = models.IntegerField(default=0, verbose_name="Vida Atual")
@@ -244,6 +244,8 @@ class Ficha(models.Model):
     classes = models.ManyToManyField(Classe, through="NivelClasseFicha", related_name="classeFicha") #uma ficha possui muitas classes, uma classe está em diversas fichas.
     ataques = models.ManyToManyField(Ataque) #uma ficha possui muitos ataques, um ataque está em diversas fichas.
     pericias = models.ManyToManyField(Pericia, through="PericiaTreinada",related_name="periciaTreinada") #uma ficha possui muitas pericias, uma pericia está em diversas fichas.
+    divindade = models.ForeignKey(Divindade, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Divindade", related_name="divindade_ficha")
+    
 
     def __str__(self):
         return self.nome
