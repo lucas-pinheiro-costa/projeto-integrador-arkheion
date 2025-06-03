@@ -21,12 +21,12 @@ class PericiaSerializer(serializers.ModelSerializer):
 class RacaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Raca
-        fields = ['id', 'nome', 'descricao', 'poderes_concedidos_raca', 'homebrew']
+        fields = ['id', 'nome', 'descricao', 'homebrew']
 
 class OrigemSerializer(serializers.ModelSerializer):
     class Meta:
         model = Origem
-        fields = ['id', 'nome', 'descricao', 'poderes_concedidos_origem', 'homebrew']
+        fields = ['id', 'nome', 'descricao', 'homebrew']
 
 class ClasseSerializer(serializers.ModelSerializer):
     class Meta:
@@ -104,49 +104,152 @@ class NivelClasseFichaSerializer(serializers.ModelSerializer):
         model = NivelClasseFicha
         fields = ['id', 'classe', 'nivel']
 
+class AtributoFichaWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AtributoFicha
+        fields = ['id', 'atributo', 'valor', 'ficha']
+        extra_kwargs = {
+            'ficha': {'write_only': True}
+        }
+
+class PericiaTreinadaWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PericiaTreinada
+        fields = ['id', 'ficha', 'pericia', 'treinado', 'bonus_adicional']
+        extra_kwargs = {
+            'ficha': {'write_only': True}
+        }
+
+class NivelClasseFichaWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = NivelClasseFicha
+        fields = ['id', 'ficha', 'classe', 'nivel']
+        extra_kwargs = {
+            'ficha': {'write_only': True}
+        }
 
 # --- Serializer principal da Ficha ---
 
 class FichaSerializer(serializers.ModelSerializer):
-    # Relacionamentos Many-to-Many via 'through'
+    # Campos de leitura (para exibição)
     atributos_ficha = AtributoFichaSerializer(source='atributoficha_set', many=True, read_only=True)
     pericias_treinadas = PericiaTreinadaSerializer(source='periciatreinada_set', many=True, read_only=True)
     niveis_classes = NivelClasseFichaSerializer(source='nivelclasseficha_set', many=True, read_only=True)
-    
-    # Relacionamentos Many-to-Many diretos
     racas = RacaSerializer(many=True, read_only=True)
     origens = OrigemSerializer(many=True, read_only=True)
     habilidades = HabilidadeSerializer(many=True, read_only=True)
     ataques = AtaqueSerializer(many=True, read_only=True)
-    
-    # ForeignKey (Divindade)
     divindade = DivindadeSerializer(read_only=True)
-    divindade_display = serializers.CharField(source='get_divindade_display', read_only=True) # Manter para compatibilidade/legibilidade
-
-    # Campos calculados (chamando métodos do modelo Ficha)
-    vida_maxima_calculada = serializers.SerializerMethodField()
-    mana_maxima_calculada = serializers.SerializerMethodField()
+    
+    # Campos para escrita (aceitando IDs ou objetos completos)
+    atributos = AtributoFichaWriteSerializer(many=True, write_only=True, required=False)
+    classes = NivelClasseFichaWriteSerializer(many=True, write_only=True, required=False)
+    racas_ids = serializers.PrimaryKeyRelatedField(
+        queryset=Raca.objects.all(),
+        many=True,
+        write_only=True,
+        source='racas',
+        required=False
+    )
+    origens_ids = serializers.PrimaryKeyRelatedField(
+        queryset=Origem.objects.all(),
+        many=True,
+        write_only=True,
+        source='origens',
+        required=False
+    )
+    divindade_id = serializers.PrimaryKeyRelatedField(
+        queryset=Divindade.objects.all(),
+        write_only=True,
+        source='divindade',
+        required=False
+    )
 
     class Meta:
         model = Ficha
-        fields = [
-            'id', 'dono', 'nome', 'nivel', 'cd', 'ca',
-            'vida_atual', 'mana_atual', 'exp', 'deslocamento', 'tamanho',
-            'divindade', 'divindade_display',
-            'vida_maxima_calculada', 'mana_maxima_calculada',
-            'atributos_ficha', 'pericias_treinadas', 'niveis_classes',
-            'racas', 'origens', 'habilidades', 'ataques',
-        ]
-        read_only_fields = ['dono', 'nivel', 'divindade', 'divindade_display',
-                            'vida_maxima_calculada', 'mana_maxima_calculada', 'exp']
+        fields = '__all__'
+        read_only_fields = ['dono', 'vida_maxima_calculada', 'mana_maxima_calculada', 'vida_atual', 'mana_atual', 'nivel', 'exp']
 
-    def get_vida_maxima_calculada(self, obj):
-        # Garante que o método calcularVida lida com o caso de ficha sem classes/atributos para evitar erros
-        return obj.calcularVida()
+    def create(self, validated_data):
+        # Extrai os dados dos relacionamentos
+        atributos_data = validated_data.pop('atributoficha_set', [])
+        pericias_data = validated_data.pop('periciatreinada_set', [])
+        classes_data = validated_data.pop('nivelclasseficha_set', [])
+        racas_data = validated_data.pop('racas', [])
+        origens_data = validated_data.pop('origens', [])
+        divindade_data = validated_data.pop('divindade', None)
+        
+        # Cria a ficha base
+        ficha = Ficha.objects.create(**validated_data)
+        
+        # Cria os atributos (through model)
+        for atributo in atributos_data:
+            AtributoFicha.objects.create(ficha=ficha, **atributo)
+        
+        # Cria as perícias treinadas
+        for pericia in pericias_data:
+            PericiaTreinada.objects.create(ficha=ficha, **pericia)
+        
+        # Cria os níveis de classe
+        for classe in classes_data:
+            NivelClasseFicha.objects.create(ficha=ficha, **classe)
+        
+        # Adiciona os relacionamentos ManyToMany
+        ficha.racas.set(racas_data)
+        ficha.origens.set(origens_data)
+        
+        # Adiciona a divindade (ForeignKey)
+        if divindade_data:
+            ficha.divindade = divindade_data
+            ficha.save()
+        
+        return ficha
 
-    def get_mana_maxima_calculada(self, obj):
-        # Garante que o método calcularMana lida com o caso de ficha sem classes para evitar erros
-        return obj.calcularMana()
+    def update(self, instance, validated_data):
+        # Similar ao create, mas para atualização
+        # Implemente conforme sua necessidade
+        return super().update(instance, validated_data)
+    
+    def add_habilidades_automaticas(self, ficha, racas, origens, classes):
+        # Habilidades de classe (nível 1)
+        for nivel_classe in classes:
+            habilidades = Habilidade.objects.filter(
+                classe_pers=nivel_classe['classe'], 
+                origem='cl', 
+                nivel_habilidade=1
+            )
+            ficha.habilidades.add(*habilidades)
+        
+        # Habilidades de origem
+        for origem in origens:
+            habilidades = Habilidade.objects.filter(
+                origem_pers=origem, 
+                origem='or'
+            )
+            ficha.habilidades.add(*habilidades)
+        
+        # Habilidades de raça
+        for raca in racas:
+            habilidades = Habilidade.objects.filter(
+                raca_pers=raca, 
+                origem='rc'
+            )
+            ficha.habilidades.add(*habilidades)
+
+#    def validate(self, data):
+#        # Verifica se pelo menos uma raça foi selecionada
+#        if 'racas' not in data or len(data['racas']) == 0:
+#            raise serializers.ValidationError("Pelo menos uma raça deve ser selecionada")
+        
+        # Verifica se pelo menos uma origem foi selecionada
+#        if 'origens' not in data or len(data['origens']) == 0:
+#            raise serializers.ValidationError("Pelo menos uma origem deve ser selecionada")
+        
+        # Verifica se pelo menos uma classe foi selecionada
+#        if 'classes' not in data or len(data['classes']) == 0:
+#            raise serializers.ValidationError("Pelo menos uma classe deve ser selecionada")
+        
+#        return data
 
 # --- Serializer para o modelo User ---
 
