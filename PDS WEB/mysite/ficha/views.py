@@ -16,7 +16,7 @@ from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth import logout
 
 # Create your views here.
-
+ 
 class PersonagensView(View):
     def get(self, request, *args, **kwargs):
         query = request.GET.get('q', '')  # Obtém o valor do campo de busca
