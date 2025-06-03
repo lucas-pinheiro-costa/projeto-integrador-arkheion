@@ -53,11 +53,11 @@ class FichaViewSet(viewsets.ModelViewSet):
         # Filtra as fichas pelo usuário logado
         # Se estiver usando autenticação (e tiver descomentado permission_classes),
         # self.request.user estará disponível e será o usuário logado.
-        if self.request.user.is_authenticated:
+        #if self.request.user.is_authenticated:
             # Retorna a queryset otimizada, filtrada pelo dono
-            return self.queryset.filter(dono=self.request.user)
+        return self.queryset #.filter(dono=self.request.user)
         # Se o usuário não estiver autenticado, retorna uma queryset vazia para segurança
-        return Ficha.objects.none()
+        #return Ficha.objects.none()
 
     @action(detail=True, methods=['post'], url_path='update-resources')
     def update_resources(self, request, pk=None):
