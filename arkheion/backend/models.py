@@ -184,6 +184,7 @@ class Habilidade(models.Model):
     raca_pers = models.ForeignKey(Raca, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Raça de origem")
     origem_pers = models.ForeignKey(Origem, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Origem de origem")
     classe_pers = models.ForeignKey(Classe, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Classe de origem")
+    divindade_pers = models.ForeignKey("Divindade", on_delete=models.CASCADE, null=True, blank=True, verbose_name="Divindade de origem")
     homebrew = models.BooleanField(default=False, verbose_name="Homebrew?")
 
     def __str__(self):
@@ -213,8 +214,7 @@ class Divindade(models.Model):
         # 'Wynna, Deusa da Magia'
     nome = models.CharField(max_length=200, verbose_name="Nome da Divindade")
     descricao = models.TextField("Descrição da Divindade", null=True, blank=True)
-    poderes_concedidos_divindade = models.ManyToManyField(Habilidade, verbose_name="Poderes Concedidos", related_name="poderes_concedidos_divindade", blank=True)
-    simbolo = models.ImageField(upload_to='divindades/simbolos/', null=True, blank=True, verbose_name="Símbolo da Divindade")
+    simbolo = models.CharField("Símbolo da Divindade", max_length=200, null=True, blank=True)
     obrigacoes = models.TextField("Obrigações da Divindade", null=True, blank=True)
     restrições = models.TextField("Restrições da Divindade", null=True, blank=True)
     homebrew = models.BooleanField(default=False, verbose_name="Homebrew?")
@@ -226,7 +226,6 @@ class Divindade(models.Model):
 class Ficha(models.Model):  
     dono = models.ForeignKey(User, on_delete=models.CASCADE,null=True,blank=True)
     nome = models.CharField(max_length = 200, verbose_name="Nome")
-    imagem = models.ImageField(upload_to='fichas/imagens/', null=True, blank=True, verbose_name="Imagem da Ficha")
     nivel = models.IntegerField(default=0, verbose_name="Nível")
     cd = models.CharField(max_length = 200, default="10", verbose_name="Classe de Dificuldade de Magias")
     ca = models.CharField(max_length = 200, default="10", verbose_name="Classe de Armadura")
@@ -305,11 +304,18 @@ class Ficha(models.Model):
 class MonstroPericia(models.Model):
     monstro = models.ForeignKey("Monstro", on_delete=models.CASCADE, null=True, blank=True)
     pericia = models.ForeignKey("Pericia", on_delete=models.SET_NULL, null=True, blank=True)
-    atributo_chave = models.ManyToManyField('AtributoFicha', verbose_name="Atributo Chave", related_name="atributoChave") #uma pericia possui muitos atributos, um atributo está em diversas pericias.
+    atributo_chave = models.ManyToManyField('AtributoMonstro', verbose_name="Atributo Chave", related_name="atributoChaveMonstro") #uma pericia possui muitos atributos, um atributo está em diversas pericias.
 
     def __str__(self):
         return self.pericia.nome
 
+class AtributoMonstro(models.Model):
+    atributo = models.ForeignKey("Atributo", on_delete=models.SET_NULL, null=True,blank=True)
+    monstro = models.ForeignKey("Monstro", on_delete=models.CASCADE, null=True,blank=True)
+    valor = models.IntegerField(verbose_name="Valor")
+
+    def __str__(self):
+        return self.atributo.nome
 
 class Monstro(models.Model):
     
@@ -325,10 +331,10 @@ class Monstro(models.Model):
     tamanho = models.CharField(max_length=50, default="Médio", verbose_name="Tamanho")
 
     #relacionamentos
-    atributos = models.ManyToManyField(Atributo, through="AtributoFicha") #um montro possui muitos atributos, um atributo está em diversos montros.
-    habilidades = models.ManyToManyField(Habilidade) #um montro possui muitas habilidades, uma habilidade está em diversos montros.
-    ataques = models.ManyToManyField(Ataque) #um montro possui muitos ataques, um ataque está em diversos montros.
-    pericias = models.ManyToManyField(Pericia, through="MonstroPericia",related_name="monstroPericia") #um montro possui muitas pericias, uma pericia está em diversos montros.
+    atributos = models.ManyToManyField(Atributo, through="AtributoMonstro") #um monstro possui muitos atributos, um atributo está em diversos monstros.
+    habilidades = models.ManyToManyField(Habilidade) #um monstro possui muitas habilidades, uma habilidade está em diversos monstros.
+    ataques = models.ManyToManyField(Ataque) #um monstro possui muitos ataques, um ataque está em diversos monstros.
+    pericias = models.ManyToManyField(Pericia, through="MonstroPericia",related_name="monstroPericia") #um monstro possui muitas pericias, uma pericia está em diversos monstros.
 
     def __str__(self):
         return self.nome

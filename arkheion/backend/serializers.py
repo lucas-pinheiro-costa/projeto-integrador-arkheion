@@ -130,7 +130,7 @@ class FichaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Ficha
         fields = [
-            'id', 'dono', 'nome', 'imagem', 'nivel', 'cd', 'ca',
+            'id', 'dono', 'nome', 'nivel', 'cd', 'ca',
             'vida_atual', 'mana_atual', 'exp', 'deslocamento', 'tamanho',
             'divindade', 'divindade_display',
             'vida_maxima_calculada', 'mana_maxima_calculada',
