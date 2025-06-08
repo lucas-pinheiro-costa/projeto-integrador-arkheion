@@ -18,7 +18,7 @@ export class FichaDetalheComponent implements OnInit {
   ngOnInit(): void {
     console.log('FichaDetalheComponent foi iniciado. A chamar a API...');
 
-    this.apiService.getFichaById(1).subscribe({
+    this.apiService.getFichaById(6).subscribe({
       next: (dadosFicha) => {
         this.ficha = dadosFicha;
         console.log('Ficha carregada com sucesso!', this.ficha);
