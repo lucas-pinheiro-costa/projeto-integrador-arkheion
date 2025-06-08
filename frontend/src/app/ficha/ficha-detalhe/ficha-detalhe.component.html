@@ -1,34 +1,250 @@
-<!-- O *ngIf="ficha" é crucial! Ele garante que este bloco HTML só será renderizado
-     DEPOIS que os dados da API chegarem, evitando erros de "propriedade de undefined". -->
-<div *ngIf="ficha; else loading">
-  <h1>Ficha de Personagem: {{ ficha.nome }}</h1>
+<!-- A diretiva *ngIf="ficha" garante que nada é exibido até que os dados cheguem da API -->
+<section class="section" *ngIf="ficha; else loading">
+  <div class="container mt-5">
+    <div class="columns">
 
-  <div class="details">
-    <p><strong>Nível:</strong> {{ ficha.nivel }}</p>
-    <p><strong>Raça:</strong> {{ ficha.racas[0].nome || 'Não definida' }}</p>
-    <p><strong>Origem:</strong> {{ ficha.origens[0].nome || 'Não definida' }}</p>
-    <p><strong>Divindade:</strong> {{ ficha.divindade?.nome || 'Nenhuma' }}</p>
+      <!-- Coluna Esquerda: Informações Gerais -->
+      <div class="column is-one-third">
+        <div class="box">
+          <!-- Cabeçalho do Personagem -->
+          <div class="level">
+            <div class="level-left">
+              <strong class="title is-5">{{ ficha.nome }} - Nível {{ ficha.nivel }}</strong>
+            </div>
+            <!--<div class="level-right">
+              <a class="button is-primary is-small" disabled>Subir de Nível</a>
+            </div>-->
+          </div>
+          <ul>
+            <!-- CORREÇÃO: Usando *ngIf para ser mais explícito e remover o aviso -->
+            <li><strong>Raça: </strong>
+              <span *ngIf="ficha.racas.length > 0">{{ ficha.racas[0].nome }}</span>
+              <span *ngIf="ficha.racas.length === 0">Não definida</span>
+            </li>
+            <!-- CORREÇÃO: Usando *ngIf para ser mais explícito e remover o aviso -->
+            <li><strong>Origem: </strong>
+              <span *ngIf="ficha.origens.length > 0">{{ ficha.origens[0].nome }}</span>
+              <span *ngIf="ficha.origens.length === 0">Não definida</span>
+            </li>
+            <li><strong>Classe(s):</strong>
+              <!-- Usando o novo getter 'classesDoPersonagem' do nosso componente -->
+              <span *ngIf="classesDoPersonagem.length > 0">
+                <span *ngFor="let nc of classesDoPersonagem; let last = last">
+                  {{ nc.classe?.nome }} (Nível: {{ nc.nivel }}){{!last ? ', ' : ''}}
+                </span>
+              </span>
+              <span *ngIf="classesDoPersonagem.length === 0">Nenhuma</span>
+            </li>
+            <li><strong>Divindade:</strong> {{ ficha.divindade?.nome || 'Nenhuma' }}</li>
+          </ul>
+          <hr>
+
+          <!-- Atributos -->
+          <div class="level">
+            <div class="level-left">
+              <strong class="title is-6">Atributos:</strong>
+            </div>
+          </div>
+
+          <div *ngIf="ficha && ($any(ficha))['atributos_ficha']?.length > 0; else noAtributos">
+            <div class="columns mt-1 is-multiline">
+              <div class="column is-one-third has-text-centered" *ngFor="let attr of ($any(ficha))['atributos_ficha']">
+                <div class="box">
+                  <!-- Acessando os dados aninhados de forma segura -->
+                  <span><strong>{{ attr.atributo?.nome?.toUpperCase() }}</strong></span>
+                  <input class="input has-text-centered" type="number" [value]="attr.valor" readonly>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloco a ser exibido se não houver atributos -->
+          <ng-template #noAtributos>
+            <p class="is-size-7 has-text-grey">Nenhum atributo encontrado para esta ficha.</p>
+          </ng-template>
+          <hr>
+
+          <!-- Vida e Mana -->
+          <strong class="title is-6">Vida e Mana:</strong>
+          <div class="column has-text-centered">
+            <strong>Vida</strong>
+            <div class="custom-bar-red">
+              <button (click)="alterarValor('vida_atual', -5)">&laquo;</button>
+              <button (click)="alterarValor('vida_atual', -1)">&lsaquo;</button>
+              
+              <!-- ATUALIZAÇÃO: Adicionado (ngModelChange) para acionar o salvamento -->
+              <input class="input is-transparent" type="number" 
+                    [(ngModel)]="($any(ficha)).vida_atual"
+                    (ngModelChange)="onRecursoChange()">
+                    
+              <p class="mx-2">/</p>
+              <input class="input is-transparent" type="number" [value]="vidaMaximaCalculada" readonly>
+              <button (click)="alterarValor('vida_atual', 1)">&rsaquo;</button>
+              <button (click)="alterarValor('vida_atual', 5)">&raquo;</button>
+            </div>
+          </div>
+          <div class="column has-text-centered">
+            <strong>Mana</strong>
+            <div class="custom-bar-blue">
+              <button (click)="alterarValor('mana_atual', -5)">&laquo;</button>
+              <button (click)="alterarValor('mana_atual', -1)">&lsaquo;</button>
+              
+              <!-- ATUALIZAÇÃO: Adicionado (ngModelChange) para acionar o salvamento -->
+              <input class="input is-transparent" type="number" 
+                    [(ngModel)]="($any(ficha)).mana_atual"
+                    (ngModelChange)="onRecursoChange()">
+                    
+              <p class="mx-2">/</p>
+              <input class="input is-transparent" type="number" [value]="manaMaximoCalculado" readonly>
+              <button (click)="alterarValor('mana_atual', 1)">&rsaquo;</button>
+              <button (click)="alterarValor('mana_atual', 5)">&raquo;</button>
+            </div>
+          </div>
+
+          <hr>
+          <!-- Outros Status -->
+          <strong class="title is-6">Outros:</strong>
+          <div class="columns">
+            <div class="column is-half"><strong>Deslocamento</strong><input class="input is-small" type="text" [value]="ficha.deslocamento" readonly></div>
+            <div class="column is-half"><strong>Tamanho</strong><input class="input is-small" type="text" [value]="ficha.tamanho" readonly></div>
+          </div>
+          <div class="columns">
+            <div class="column is-half has-text-centered"><div class="box"><strong>CA</strong><input class="input is-large has-text-centered" type="text" [value]="ficha.ca" readonly></div></div>
+            <div class="column is-half has-text-centered"><div class="box"><strong>CD</strong><input class="input is-large has-text-centered" type="text" [value]="ficha.cd" readonly></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coluna Central: Perícias -->
+      <div class="column is-one-quarter">
+        
+        <!-- Secção de Resistências -->
+        <div class="box">
+          <strong class="title is-5">Resistências</strong>
+          <div *ngIf="resistencias.length > 0; else noResistencias">
+            <ul>
+              <li *ngFor="let pericia of resistencias" class="mt-2">
+                <article class="box py-2">
+                  <div class="level">
+                    <div class="level-left"><span class="is-size-7"><strong>{{ pericia.pericia?.nome }}</strong></span></div>
+                    <div class="level-item">
+                      <input class="input is-small has-text-centered" type="number" [value]="$any(pericia).valor_calculado" style="width: 50px;" readonly>
+                      <!-- ATUALIZAÇÃO: Input do bónus agora é funcional -->
+                      <input class="input is-small has-text-centered ml-1" type="number" 
+                            style="width: 50px;"
+                            [(ngModel)]="$any(pericia).bonus_adicional"
+                            (ngModelChange)="atualizarBonusAdicional($any(pericia))">
+                    </div>
+                    <div class="level-right">
+                      <label class="checkbox">
+                        <input type="checkbox" 
+                              [(ngModel)]="$any(pericia).treinado" 
+                              (ngModelChange)="atualizarTreinamento($any(pericia))">
+                      </label>
+                    </div>
+                  </div>
+                </article>
+              </li>
+            </ul>
+          </div>
+          <ng-template #noResistencias>
+            <p class="is-size-7 has-text-grey mt-2">Nenhuma resistência encontrada.</p>
+          </ng-template>
+        </div>
+
+        <!-- Secção de Outras Perícias -->
+        <div class="box mt-4">
+          <strong class="title is-5">Perícias</strong>
+          <div *ngIf="outrasPericias.length > 0; else noOutrasPericias">
+            <ul>
+              <li *ngFor="let pericia of outrasPericias" class="mt-2">
+                <article class="box py-2">
+                  <div class="level">
+                    <div class="level-left"><span class="is-size-7"><strong>{{ pericia.pericia?.nome }}</strong></span></div>
+                    <div class="level-item">
+                      <input class="input is-small has-text-centered" type="number" [value]="$any(pericia).valor_calculado" style="width: 50px;" readonly>
+                      <!-- ATUALIZAÇÃO: Input do bónus agora é funcional -->
+                      <input class="input is-small has-text-centered ml-1" type="number" 
+                            style="width: 50px;"
+                            [(ngModel)]="$any(pericia).bonus_adicional"
+                            (ngModelChange)="atualizarBonusAdicional($any(pericia))">
+                    </div>
+                    <div class="level-right">
+                      <label class="checkbox">
+                        <input type="checkbox" 
+                              [(ngModel)]="$any(pericia).treinado" 
+                              (ngModelChange)="atualizarTreinamento($any(pericia))">
+                      </label>
+                    </div>
+                  </div>
+                </article>
+              </li>
+            </ul>
+          </div>
+          <ng-template #noOutrasPericias>
+            <p class="is-size-7 has-text-grey mt-2">Nenhuma outra perícia encontrada.</p>
+          </ng-template>
+        </div>
+
+      </div>
+
+
+      <!-- Coluna Direita: Abas (Combate, Habilidades, etc.) -->
+      <div class="column">
+        <div class="box">
+          <!-- Barra de Navegação das Abas -->
+          <nav class="navbar mb-4">
+            <a class="button" [class.is-link]="activeTab === 'combate'" (click)="selecionarAba('combate')">Combate</a>
+            <a class="button ml-2" [class.is-link]="activeTab === 'habilidades'" (click)="selecionarAba('habilidades')">Habilidades</a>
+          </nav>
+          <hr>
+
+          <!-- Conteúdo da Aba de Combate -->
+          <div *ngIf="activeTab === 'combate'">
+            <h3 class="title is-5">Ataques</h3>
+            <div *ngIf="ficha.ataques.length > 0; else noAtaques">
+              <ul>
+                <li *ngFor="let ataque of ficha.ataques">
+                  <div class="box mt-4">
+                    <h4 class="title is-5">{{ ataque.nome }}</h4>
+                    <ul class="is-size-6" style="list-style-type: none; margin-left: 0;">
+                      <li><strong>Perícia:</strong> {{ ataque.pericia?.nome }}</li>
+                      <li><strong>Dano:</strong> {{ ataque.dano }} ({{ ataque.tipo_dano }})</li>
+                    </ul>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <ng-template #noAtaques><p>Nenhum ataque encontrado.</p></ng-template>
+          </div>
+
+          <!-- Conteúdo da Aba de Habilidades -->
+          <div *ngIf="activeTab === 'habilidades'">
+            <h3 class="title is-5">Habilidades</h3>
+            <div *ngIf="ficha.habilidades.length > 0; else noHabilidades">
+              <ul>
+                <li *ngFor="let habilidade of ficha.habilidades">
+                  <div class="box mt-4">
+                    <h4 class="title is-5">{{ habilidade.nome }}</h4>
+                    <p class="is-size-6"><strong>Descrição:</strong> {{ habilidade.descricao }}</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <ng-template #noHabilidades><p>Nenhuma habilidade encontrada.</p></ng-template>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
   </div>
+</section>
 
-  <hr>
-
-  <h3>Atributos</h3>
-  <ul>
-    <!-- Usando *ngFor para listar os atributos -->
-    <li *ngFor="let atributo of ficha.atributosFicha">
-      {{ atributo.atributo?.nome }}: {{ atributo.valor }}
-    </li>
-  </ul>
-
-  <hr>
-
-  <h3>Informações Calculadas (Getters)</h3>
-  <p><strong>Vida Máxima:</strong> {{ ficha.vidaMaxima }}</p>
-  <p><strong>Mana Máximo:</strong> {{ ficha.manaMaximo }}</p>
-
-</div>
-
-<!-- Este template #loading será exibido enquanto o *ngIf estiver aguardando os dados. -->
+<!-- Template a ser exibido enquanto os dados carregam -->
 <ng-template #loading>
-  <p>Carregando dados da ficha...</p>
+  <div class="container has-text-centered mt-6">
+    <p class="title is-4">Carregando dados da ficha...</p>
+    <progress class="progress is-large is-primary" max="100"></progress>
+  </div>
 </ng-template>

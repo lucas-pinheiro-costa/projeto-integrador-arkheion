@@ -1,0 +1,56 @@
+/* Estilos para as barras de Vida e Mana */
+.custom-bar-red,
+.custom-bar-green,
+.custom-bar-blue {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    padding: 5px;
+    margin-top: 5px;
+}
+
+.custom-bar-red {
+    background-color: #ffe0e0; /* Vermelho suave */
+}
+
+.custom-bar-green {
+    background-color: #e0ffe0; /* Verde suave */
+}
+
+.custom-bar-blue {
+    background-color: #e0f0ff; /* Azul suave */
+}
+
+.custom-bar-red button,
+.custom-bar-green button,
+.custom-bar-blue button {
+    background: transparent;
+    border: none;
+    font-size: 1.2em;
+    color: black;
+    margin: 0 5px;
+    cursor: pointer;
+}
+
+.custom-bar-red button:hover,
+.custom-bar-green button:hover,
+.custom-bar-blue button:hover {
+    color: #363636;
+}
+
+/* Estilos para os inputs transparentes dentro das barras */
+.input.is-transparent {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: black;
+    font-weight: bold;
+    text-align: center;
+}
+
+.input.is-transparent:focus {
+    border-bottom: 2px solid #00d1b2; /* Cor primária do Bulma */
+    outline: none;
+    box-shadow: none;
+}
