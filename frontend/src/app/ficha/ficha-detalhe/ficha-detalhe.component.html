@@ -1,0 +1,34 @@
+<!-- O *ngIf="ficha" é crucial! Ele garante que este bloco HTML só será renderizado
+     DEPOIS que os dados da API chegarem, evitando erros de "propriedade de undefined". -->
+<div *ngIf="ficha; else loading">
+  <h1>Ficha de Personagem: {{ ficha.nome }}</h1>
+
+  <div class="details">
+    <p><strong>Nível:</strong> {{ ficha.nivel }}</p>
+    <p><strong>Raça:</strong> {{ ficha.racas[0].nome || 'Não definida' }}</p>
+    <p><strong>Origem:</strong> {{ ficha.origens[0].nome || 'Não definida' }}</p>
+    <p><strong>Divindade:</strong> {{ ficha.divindade?.nome || 'Nenhuma' }}</p>
+  </div>
+
+  <hr>
+
+  <h3>Atributos</h3>
+  <ul>
+    <!-- Usando *ngFor para listar os atributos -->
+    <li *ngFor="let atributo of ficha.atributosFicha">
+      {{ atributo.atributo?.nome }}: {{ atributo.valor }}
+    </li>
+  </ul>
+
+  <hr>
+
+  <h3>Informações Calculadas (Getters)</h3>
+  <p><strong>Vida Máxima:</strong> {{ ficha.vidaMaxima }}</p>
+  <p><strong>Mana Máximo:</strong> {{ ficha.manaMaximo }}</p>
+
+</div>
+
+<!-- Este template #loading será exibido enquanto o *ngIf estiver aguardando os dados. -->
+<ng-template #loading>
+  <p>Carregando dados da ficha...</p>
+</ng-template>
