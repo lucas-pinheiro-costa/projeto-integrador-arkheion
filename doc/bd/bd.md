@@ -4,11 +4,22 @@
 
 ```mermaid
 erDiagram
+
+    %% ==== USUÁRIO E FICHA ====
+    Usuario {
+        int id
+        string username
+        string email
+    }
+    Usuario ||--o{ Ficha : possui
+    Usuario ||--o{ Monstro : possui
+    Usuario ||--o{ Mesa : mestra
+    Usuario ||--o{ MesaParticipante : joga
+
     Ficha {
         int id
-        int nivel
         string nome
-        string divindade
+        int nivel
         string cd
         string ca
         int vida_atual
@@ -17,42 +28,43 @@ erDiagram
         string deslocamento
         string tamanho
     }
+    Ficha ||--o{ AtributoFicha : tem
+    Ficha ||--o{ PericiaTreinada : tem
+    Ficha ||--o{ NivelClasseFicha : avança
+    Ficha }|..|{ Habilidade : usa
+    Ficha }|..|{ Raca : pertence
+    Ficha }|..|{ Origem : pertence
+    Ficha }|..|{ Ataque : realiza
+    Ficha }o--|| Divindade : segue
 
-    Usuario {
-        int id
-        string nome
-    }
-    Usuario ||--o{ Ficha : "Possui"
-
+    %% ==== ATRIBUTOS & PERÍCIAS ====
     Atributo {
         int id
         string nome
         int ordem
     }
+    Atributo ||--|{ AtributoFicha : aparece_em
 
     AtributoFicha {
         int id
         int valor
     }
-    Atributo ||--|{ AtributoFicha : "Compõe"
-    Ficha ||--|{ AtributoFicha : "Possui"
 
     Pericia {
         int id
         string nome
-        bool requer_treino
+        boolean requer_treino
     }
+    Pericia ||--|{ PericiaTreinada : usada_por
 
     PericiaTreinada {
         int id
-        bool treinado
+        boolean treinado
         int bonus_adicional
     }
-    Pericia ||--|{ PericiaTreinada : "Compõe"
-    Ficha ||--|{ PericiaTreinada : "Possui"
+    PericiaTreinada }|..|{ AtributoFicha : usa_mod
 
-    AtributoFicha ||--|{ PericiaTreinada : "atributo_chave"
-
+    %% ==== ATAQUES ====
     Ataque {
         int id
         string nome
@@ -60,10 +72,12 @@ erDiagram
         string dano
         string tipo_dano
         string resistencia
+        boolean homebrew
     }
-    Pericia ||--o{ Ataque : "Compõe"
-    Ataque }|--|{ Ficha: "Possui"
+    Pericia ||--o{ Ataque : baseia
+    Ataque }|..|{ Ficha : pertence
 
+    %% ==== CLASSES E NÍVEIS ====
     Classe {
         int id
         string nome
@@ -75,44 +89,105 @@ erDiagram
         int mana_por_nivel
         string pericias_treinadas
         string pericias_para_escolher
+        boolean homebrew
     }
+    Classe ||--o{ NivelClasseFicha : participa
 
     NivelClasseFicha {
         int id
         int nivel
     }
-    Classe ||--o{ NivelClasseFicha : "Compõe"
-    Ficha ||--o{ NivelClasseFicha : "Possui"
-    
 
+    %% ==== ORIGEM, RAÇA E HABILIDADES ====
     Origem {
         int id
         string nome
         string descricao
-        string poderes_concedidos_origem
+        boolean homebrew
     }
-    Ficha ||--|{ Origem : "Possui"
 
     Raca {
         int id
         string nome
         string descricao
-        string poderes_concedidos_raca
+        boolean homebrew
     }
-    Ficha ||--|{ Raca : "Possui"
 
     Habilidade {
         int id
         string nome
         string descricao
         string origem
-        bool ativo
+        boolean ativo
         int nivel_habilidade
+        boolean homebrew
     }
-    Raca ||--o{ Habilidade : "Concede"
-    Origem ||--o{ Habilidade : "Concede"
-    Classe ||--o{ Habilidade : "Concede"
-    Ficha ||--|{ Habilidade : "Possui"
+    Raca ||--o{ Habilidade : concede
+    Origem ||--o{ Habilidade : concede
+    Classe ||--o{ Habilidade : concede
+
+    %% ==== DIVINDADE ====
+    Divindade {
+        int id
+        string nome
+        string descricao
+        string simbolo
+        string obrigacoes
+        string restricoes
+        boolean homebrew
+    }
+
+    %% ==== MONSTROS ====
+    Monstro {
+        int id
+        string nome
+        int nivel
+        int nd
+        string cd
+        string ca
+        int vida
+        int mana
+        string deslocamento
+        string tamanho
+    }
+    Monstro ||--o{ AtributoMonstro : tem
+    Monstro ||--o{ MonstroPericia : tem
+    Monstro }|..|{ Ataque : realiza
+    Monstro }|..|{ Habilidade : usa
+
+    MonstroPericia {
+        int id
+    }
+    MonstroPericia }|..|{ AtributoMonstro : usa_mod
+
+    AtributoMonstro {
+        int id
+        int valor
+    }
+
+    %% ==== MESA, PARTICIPANTES E COMBATE ====
+    Mesa {
+        int id
+        string nome
+        string descricao
+        datetime data_criacao
+    }
+    Mesa ||--o{ MesaParticipante : inclui
+    Mesa ||--o{ MesaCombate : combate
+
+    MesaParticipante {
+        int id
+        string tipo
+        datetime data_entrada
+        datetime data_saida
+        int iniciativa
+    }
+
+    MesaCombate {
+        int id
+        int turno_atual
+    }
+    MesaCombate }|..|{ Monstro : enfrenta
 ```
 
 - ||--o{ → Relacionamento um para muitos (1:N)
@@ -125,19 +200,19 @@ erDiagram
 
 ```mermaid
 erDiagram
-    USUARIO {
+
+    %% ==== USUARIO E FICHA ====
+    Usuario {
         int id PK
-        string nome
+        string username
         string email
-        string senha
     }
 
-    FICHA {
+    Ficha {
         int id PK
-        int dono_id FK
+        int usuario_id FK
         string nome
         int nivel
-        string divindade
         string cd
         string ca
         int vida_atual
@@ -145,23 +220,55 @@ erDiagram
         int exp
         string deslocamento
         string tamanho
+        int divindade_id FK
+        int raca_id FK
+        int origem_id FK
     }
 
-    RACA {
+    %% ==== ATRIBUTOS E PERÍCIAS ====
+    Atributo {
         int id PK
         string nome
-        string descricao
-        string poderes_concedidos_raca
+        int ordem
     }
 
-    ORIGEM {
+    AtributoFicha {
+        int id PK
+        int ficha_id FK
+        int atributo_id FK
+        int valor
+    }
+
+    Pericia {
         int id PK
         string nome
-        string descricao
-        string poderes_concedidos_origem
+        boolean requer_treino
+        int atributo_id FK
     }
 
-    CLASSE {
+    PericiaTreinada {
+        int id PK
+        int ficha_id FK
+        int pericia_id FK
+        boolean treinado
+        int bonus_adicional
+    }
+
+    %% ==== ATAQUES ====
+    Ataque {
+        int id PK
+        int ficha_id FK
+        string nome
+        string descricao
+        string dano
+        string tipo_dano
+        string resistencia
+        boolean homebrew
+        int pericia_id FK
+    }
+
+    %% ==== CLASSES E NÍVEIS ====
+    Classe {
         int id PK
         string nome
         string descricao
@@ -172,80 +279,185 @@ erDiagram
         int mana_por_nivel
         string pericias_treinadas
         string pericias_para_escolher
+        boolean homebrew
     }
 
-    HABILIDADE {
-        int id PK
-        string nome
-        string descricao
-        string origem
-        boolean ativo
-        int nivel_habilidade
-        int raca_pers_id FK
-        int origem_pers_id FK
-        int classe_pers_id FK
-    }
-
-    ATAQUE {
-        int id PK
-        string nome
-        string descricao
-        string dano
-        string tipo_dano
-        string resistencia
-        int pericia_id FK
-    }
-
-    PERICIA {
-        int id PK
-        string nome
-        boolean requer_treino
-    }
-
-    ATRIBUTO {
-        int id PK
-        string nome
-        int ordem
-    }
-
-    ATRIBUTO_FICHA {
-        int id PK
-        int ficha_id FK
-        int atributo_id FK
-        int valor
-    }
-
-    PERICIA_TREINADA {
-        int id PK
-        int ficha_id FK
-        int pericia_id FK
-        boolean treinado
-        int bonus_adicional
-    }
-
-    NIVEL_CLASSE_FICHA {
+    NivelClasseFicha {
         int id PK
         int ficha_id FK
         int classe_id FK
         int nivel
     }
 
-    USUARIO ||--o{ FICHA : ""
-    FICHA ||--o{ ATRIBUTO_FICHA : ""
-    FICHA ||--o{ PERICIA_TREINADA : ""
-    FICHA ||--o{ NIVEL_CLASSE_FICHA : ""
-    FICHA ||--o{ RACA : ""
-    FICHA ||--o{ ORIGEM : ""
-    FICHA ||--o{ HABILIDADE : ""
-    FICHA ||--o{ ATAQUE : ""
-    PERICIA_TREINADA }|--|| PERICIA : ""
-    PERICIA_TREINADA }o--o{ ATRIBUTO_FICHA : ""
-    ATRIBUTO_FICHA }|--|| ATRIBUTO : ""
-    NIVEL_CLASSE_FICHA }|--|| CLASSE : ""
-    HABILIDADE }|--|| RACA : ""
-    HABILIDADE }|--|| ORIGEM : ""
-    HABILIDADE }|--|| CLASSE : ""
-    ATAQUE }|--|| PERICIA : ""
+    %% ==== ORIGEM, RAÇA, DIVINDADE E HABILIDADES ====
+    Origem {
+        int id PK
+        string nome
+        string descricao
+        boolean homebrew
+    }
+
+    Raca {
+        int id PK
+        string nome
+        string descricao
+        boolean homebrew
+    }
+
+    Divindade {
+        int id PK
+        string nome
+        string descricao
+        string simbolo
+        string obrigacoes
+        string restricoes
+        boolean homebrew
+    }
+
+    Habilidade {
+        int id PK
+        string nome
+        string descricao
+        string origem
+        boolean ativo
+        int nivel_habilidade
+        boolean homebrew
+    }
+
+    FichaHabilidade {
+        int id PK
+        int ficha_id FK
+        int habilidade_id FK
+    }
+
+    %% ==== MONSTROS ====
+    Monstro {
+        int id PK
+        int usuario_id FK
+        string nome
+        int nivel
+        int nd
+        string cd
+        string ca
+        int vida
+        int mana
+        string deslocamento
+        string tamanho
+    }
+
+    AtributoMonstro {
+        int id PK
+        int monstro_id FK
+        int atributo_id FK
+        int valor
+    }
+
+    MonstroPericia {
+        int id PK
+        int monstro_id FK
+        int pericia_id FK
+        int atributo_id FK
+        int bonus
+    }
+
+    MonstroAtaque {
+        int id PK
+        int monstro_id FK
+        int ataque_id FK
+    }
+
+    MonstroHabilidade {
+        int id PK
+        int monstro_id FK
+        int habilidade_id FK
+    }
+
+    %% ==== MESA, PARTICIPANTES E COMBATES ====
+    Mesa {
+        int id PK
+        int usuario_id FK
+        string nome
+        string descricao
+        datetime data_criacao
+    }
+
+    MesaParticipante {
+        int id PK
+        int usuario_id FK
+        int mesa_id FK
+        int ficha_id FK
+        string tipo
+        datetime data_entrada
+        datetime data_saida
+        int iniciativa
+    }
+
+    MesaCombate {
+        int id PK
+        int mesa_id FK
+        int turno_atual
+    }
+
+    CombateMonstro {
+        int id PK
+        int mesa_combate_id FK
+        int monstro_id FK
+        int iniciativa
+    }
+
+    
+
+
+    %% === USUÁRIO E MESA ===
+    Usuario ||--o{ Ficha : possui
+    Usuario ||--o{ Monstro : cria
+    Usuario ||--o{ Mesa : cria
+    Usuario ||--o{ MesaParticipante : participa
+
+    Mesa ||--o{ MesaParticipante : possui
+    Mesa ||--o{ MesaCombate : gera
+
+    MesaCombate ||--o{ CombateMonstro : possui
+
+    %% === FICHA DE PERSONAGEM ===
+    Ficha }o--|| Raca : pertence
+    Ficha }o--|| Origem : tem
+    Ficha }o--|| Divindade : segue
+
+    Ficha ||--o{ AtributoFicha : define
+    Ficha ||--o{ PericiaTreinada : treina
+    Ficha ||--o{ NivelClasseFicha : recebe
+    Ficha ||--o{ Ataque : realiza
+    Ficha ||--o{ FichaHabilidade : possui
+    Ficha ||--o{ MesaParticipante : usada
+
+    %% === ATRIBUTOS, PERÍCIAS E CLASSES ===
+    Atributo ||--o{ AtributoFicha : define
+    Atributo ||--o{ AtributoMonstro : define
+    Atributo ||--o{ Pericia : influencia
+
+    Pericia ||--o{ PericiaTreinada : configurada
+    Pericia ||--o{ Ataque : usada_em
+    Pericia ||--o{ MonstroPericia : usada_em
+
+    Classe ||--o{ NivelClasseFicha : relacionada
+    Classe ||--o{ Habilidade : concede
+    
+    %% === ORIGEM, RAÇA, DIVINDADE E HABILIDADES ===
+    Origem ||--o{ Habilidade : concede
+    Raca ||--o{ Habilidade : concede
+
+    Habilidade ||--o{ FichaHabilidade : associada
+    Habilidade ||--o{ MonstroHabilidade : associada
+
+    %% === MONSTROS ===
+    Monstro ||--o{ AtributoMonstro : define
+    Monstro ||--o{ MonstroPericia : treina
+    Monstro ||--o{ MonstroAtaque : usa
+    Monstro ||--o{ MonstroHabilidade : possui
+    Monstro ||--o{ CombateMonstro : entra
+
+    Ataque ||--o{ MonstroAtaque : usado_por
 ```
 
 - ||--o{ → Relacionamento um para muitos (1:N)
