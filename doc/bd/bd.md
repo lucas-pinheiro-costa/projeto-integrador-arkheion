@@ -196,8 +196,6 @@ erDiagram
 
 ## Modelo Relacional
 
-![Diagrama Entidade-Relacionamento](ER.png)
-
 ```mermaid
 erDiagram
 
