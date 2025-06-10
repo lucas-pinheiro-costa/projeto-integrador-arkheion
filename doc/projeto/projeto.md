@@ -3,97 +3,200 @@
 ```mermaid
 classDiagram
     class Pericia {
-        +nome: CharField
-        +requer_treino: BooleanField
+        +CharField nome
+        +BooleanField requer_treino
+        +__str__()
     }
 
     class Atributo {
-        +nome: CharField
-        +ordem: IntegerField
+        +CharField nome
+        +IntegerField ordem
+        +__str__()
     }
 
     class PericiaTreinada {
-        +treinado: BooleanField
-        +bonus_adicional: IntegerField
+        +ForeignKey ficha
+        +ForeignKey pericia
+        +ManyToManyField atributo_chave
+        +BooleanField treinado
+        +IntegerField bonus_adicional
         +verificarTreino()
         +calcularValor()
-        +adicionarBonus(int)
+        +adicionarBonus()
+        +__str__()
     }
 
     class AtributoFicha {
-        +valor: IntegerField
+        +ForeignKey atributo
+        +ForeignKey ficha
+        +IntegerField valor
+        +__str__()
     }
 
     class Ataque {
-        +nome: CharField
-        +descricao: TextField
-        +dano: CharField
-        +tipo_dano: CharField
-        +resistencia: CharField
+        +CharField nome
+        +TextField descricao
+        +CharField dano
+        +CharField tipo_dano
+        +ForeignKey pericia
+        +CharField resistencia
+        +BooleanField homebrew
+        +__str__()
     }
 
     class Classe {
-        +nome: CharField
-        +descricao: TextField
-        +proficiencia: TextField
-        +vida_base: IntegerField
-        +vida_por_nivel: IntegerField
-        +mana_base: IntegerField
-        +mana_por_nivel: IntegerField
-        +pericias_treinadas: TextField
-        +pericias_para_escolher: TextField
+        +CharField nome
+        +TextField descricao
+        +TextField proficiencia
+        +IntegerField vida_base
+        +IntegerField vida_por_nivel
+        +IntegerField mana_base
+        +IntegerField mana_por_nivel
+        +TextField pericias_treinadas
+        +TextField pericias_para_escolher
+        +BooleanField homebrew
+        +__str__()
     }
 
     class NivelClasseFicha {
-        +nivel: IntegerField
+        +ForeignKey classe
+        +ForeignKey ficha
+        +IntegerField nivel
+        +__str__()
     }
 
     class Origem {
-        +nome: CharField
-        +descricao: TextField
-        +poderes_concedidos_origem: CharField
+        +CharField nome
+        +TextField descricao
+        +BooleanField homebrew
+        +__str__()
     }
 
     class Raca {
-        +nome: CharField
-        +descricao: TextField
-        +poderes_concedidos_raca: CharField
+        +CharField nome
+        +TextField descricao
+        +BooleanField homebrew
+        +__str__()
     }
 
     class Habilidade {
-        +nome: CharField
-        +descricao: TextField
-        +origem: CharField
-        +ativo: BooleanField
-        +nivel_habilidade: IntegerField
+        +CharField nome
+        +TextField descricao
+        +CharField origem
+        +BooleanField ativo
+        +IntegerField nivel_habilidade
+        +ForeignKey raca_pers
+        +ForeignKey origem_pers
+        +ForeignKey classe_pers
+        +ForeignKey divindade_pers
+        +BooleanField homebrew
+        +__str__()
+    }
+
+    class Divindade {
+        +CharField nome
+        +TextField descricao
+        +CharField simbolo
+        +TextField obrigacoes
+        +TextField restrições
+        +BooleanField homebrew
+        +__str__()
     }
 
     class Ficha {
-        +dono: ForeignKey
-        +nome: CharField
-        +nivel: IntegerField
-        +divindade: CharField
-        +cd: CharField
-        +ca: CharField
-        +vida_atual: IntegerField
-        +mana_atual: IntegerField
-        +exp: IntegerField
-        +deslocamento: CharField
-        +tamanho: CharField
+        +ForeignKey dono
+        +CharField nome
+        +IntegerField nivel
+        +CharField cd
+        +CharField ca
+        +IntegerField vida_atual
+        +IntegerField mana_atual
+        +IntegerField exp
+        +CharField deslocamento
+        +CharField tamanho
+        +ForeignKey divindade
+        +ManyToManyField atributos
+        +ManyToManyField habilidades
+        +ManyToManyField racas
+        +ManyToManyField origens
+        +ManyToManyField classes
+        +ManyToManyField ataques
+        +ManyToManyField pericias
         +calcularVida()
         +calcularMana()
-        +setarNivel(args)
+        +setarNivel()
         +subirUmNivel()
         +calcular_todas_pericias()
+        +__str__()
     }
 
-    namespace django.contrib.auth{
-        class User {
-            <<Django Model>>
-        }
+    class MonstroPericia {
+        +ForeignKey monstro
+        +ForeignKey pericia
+        +ManyToManyField atributo_chave
+        +__str__()
+    }
+
+    class AtributoMonstro {
+        +ForeignKey atributo
+        +ForeignKey monstro
+        +IntegerField valor
+        +__str__()
+    }
+
+    class Monstro {
+        +ForeignKey dono
+        +CharField nome
+        +IntegerField nivel
+        +IntegerField nd
+        +CharField cd
+        +CharField ca
+        +IntegerField vida
+        +IntegerField mana
+        +CharField deslocamento
+        +CharField tamanho
+        +ManyToManyField atributos
+        +ManyToManyField habilidades
+        +ManyToManyField ataques
+        +ManyToManyField pericias
+        +calcular_todas_pericias()
+        +__str__()
+    }
+
+    class Mesa {
+        +ForeignKey dono
+        +ManyToManyField participante
+        +CharField nome
+        +TextField descricao
+        +DateTimeField data_criacao
+        +__str__()
+    }
+
+    class MesaParticipante {
+        +ForeignKey mesa
+        +ForeignKey jogador
+        +CharField tipo
+        +DateTimeField data_entrada
+        +DateTimeField data_saida
+        +IntegerField iniciativa
+        +ForeignKey ficha
+        +__str__()
+    }
+
+    class MesaCombate {
+        +ForeignKey mesa
+        +IntegerField turno_atual
+        +ManyToManyField monstros
+        +__str__()
+    }
+
+    class User {
+        <<Django Model>>
     }
 
     User "1" *--> "*" Ficha
+    User "1" *--> "*" Monstro
+    User "1" *--> "*" Mesa
     PericiaTreinada "1" -- "0..*" AtributoFicha
     Atributo "1" -- "0..*" AtributoFicha
     Pericia "1" -- "0..*" PericiaTreinada 
@@ -107,7 +210,20 @@ classDiagram
     Ficha "1" -- "0..*" NivelClasseFicha 
     Raca "1" -- "0..*" Habilidade 
     Origem "1" -- "0..*" Habilidade 
-    Classe "1" -- "0..*" Habilidade 
+    Classe "1" -- "0..*" Habilidade
+    Divindade "1" -- "0..*" Habilidade
+    Divindade "1" -- "0..*" Ficha
+    MonstroPericia "1" -- "0..*" AtributoMonstro
+    Atributo "1" -- "0..*" AtributoMonstro
+    Monstro "1" -- "0..*" MonstroPericia
+    Monstro "1" -- "0..*" AtributoMonstro
+    Monstro "1" -- "0..*" Habilidade
+    Monstro "1" -- "0..*" Ataque
+    Mesa "1" -- "0..*" MesaParticipante
+    User "1" -- "0..*" MesaParticipante
+    Ficha "1" -- "0..*" MesaParticipante
+    Mesa "1" -- "0..1" MesaCombate
+    Monstro "0..*" -- "0..1" MesaCombate
 ```
 
 ## Glossário
