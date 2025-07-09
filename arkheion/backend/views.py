@@ -1,8 +1,14 @@
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib.auth.models import User
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.utils.decorators import method_decorator
+from django.views import View
+from django.db import transaction
+from django.db.models import Q
 
 from .models import (
     Ficha, Pericia, Atributo, PericiaTreinada, AtributoFicha,
@@ -12,6 +18,8 @@ from .models import (
 from .serializers import (
     UserSerializer, FichaSerializer,
     PericiaTreinadaSerializer, AtributoFichaSerializer,
+    RacaSerializer, OrigemSerializer, ClasseSerializer, AtributoSerializer,
+    PericiaSerializer, DivindadeSerializer, HabilidadeSerializer, AtaqueSerializer
     # Aqui importaria outros serializers se criar ViewSets para eles no futuro
     # MonstroSerializer, MesaSerializer, MesaCombateSerializer
 )
@@ -222,46 +230,576 @@ class FichaViewSet(viewsets.ModelViewSet):
         
         return Response(self.get_serializer(ficha).data, status=status.HTTP_200_OK)
 
+    @action(detail=False, methods=['post'], url_path='criar-ficha')
+    def criar_ficha(self, request):
+        """
+        Action para criar uma nova ficha completa com todos os dados necessários.
+        Espera os seguintes dados no request:
+        - nome: Nome da ficha
+        - nivel: Nível inicial (default: 1)
+        - divindade: ID da divindade
+        - raca: ID da raça
+        - origem: ID da origem
+        - classe: ID da classe
+        - atributos: Dict com os valores dos atributos (ex: {"for": 10, "des": 12, ...})
+        """
+        with transaction.atomic():
+            # Extrair dados do request
+            nome = request.data.get('nome')
+            nivel = request.data.get('nivel', 1)
+            divindade_id = request.data.get('divindade')
+            raca_id = request.data.get('raca')
+            origem_id = request.data.get('origem')
+            classe_id = request.data.get('classe')
+            atributos_data = request.data.get('atributos', {})
+            
+            # Validações básicas
+            if not nome:
+                return Response({"detail": "O campo 'nome' é obrigatório."}, status=status.HTTP_400_BAD_REQUEST)
+            
+            if not raca_id:
+                return Response({"detail": "O campo 'raca' é obrigatório."}, status=status.HTTP_400_BAD_REQUEST)
+            
+            if not origem_id:
+                return Response({"detail": "O campo 'origem' é obrigatório."}, status=status.HTTP_400_BAD_REQUEST)
+            
+            if not classe_id:
+                return Response({"detail": "O campo 'classe' é obrigatório."}, status=status.HTTP_400_BAD_REQUEST)
+            
+            # Buscar objetos relacionados
+            try:
+                raca = Raca.objects.get(id=raca_id)
+                origem = Origem.objects.get(id=origem_id)
+                classe = Classe.objects.get(id=classe_id)
+                divindade = None
+                if divindade_id:
+                    divindade = Divindade.objects.get(id=divindade_id)
+            except (Raca.DoesNotExist, Origem.DoesNotExist, Classe.DoesNotExist, Divindade.DoesNotExist) as e:
+                return Response({"detail": f"Objeto não encontrado: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST)
+            
+            # Criar a ficha
+            ficha = Ficha.objects.create(
+                nome=nome,
+                nivel=nivel,
+                divindade=divindade,
+                dono=request.user
+            )
+            
+            # Definir relações ManyToMany
+            ficha.racas.set([raca])
+            ficha.origens.set([origem])
+            
+            # Criar NivelClasseFicha
+            NivelClasseFicha.objects.create(ficha=ficha, classe=classe, nivel=1)
+            
+            # Associar atributos à ficha
+            for atributo in Atributo.objects.all():
+                # Usar o nome do atributo como chave ou usar um valor padrão
+                valor = atributos_data.get(atributo.nome, 0)  # Padrão: 0
+                AtributoFicha.objects.create(ficha=ficha, atributo=atributo, valor=int(valor))
+            
+            # Mapeamento das perícias para seus atributos-chave
+            atributos_por_pericia = {
+                'acr': 'des', 'ade': 'car', 'atl': 'for', 'atu': 'car', 'cav': 'des',
+                'con': 'int', 'cur': 'sab', 'dip': 'car', 'eng': 'car', 'for': 'con',
+                'fur': 'des', 'gue': 'int', 'ini': 'des', 'int': 'car', 'inu': 'sab',
+                'inv': 'int', 'jog': 'car', 'lad': 'des', 'lut': 'for', 'mis': 'int',
+                'nob': 'int', 'ofi': 'int', 'per': 'sab', 'pil': 'des', 'pon': 'des',
+                'ref': 'des', 'rel': 'sab', 'sob': 'sab', 'von': 'sab'
+            }
+            
+            # Criar perícias treinadas
+            for pericia in Pericia.objects.all():
+                if pericia.nome in atributos_por_pericia:
+                    atributo_nome = atributos_por_pericia[pericia.nome]
+                    try:
+                        atributo_ch = AtributoFicha.objects.get(ficha=ficha, atributo__nome=atributo_nome)
+                        pericia_treinada = PericiaTreinada.objects.create(
+                            ficha=ficha, 
+                            pericia=pericia, 
+                            treinado=False
+                        )
+                        pericia_treinada.atributo_chave.set([atributo_ch])
+                    except AtributoFicha.DoesNotExist:
+                        # Se não encontrar o atributo, pular esta perícia
+                        continue
+            
+            # Adicionar automaticamente o ataque "Ataque desarmado"
+            try:
+                pericia_luta = Pericia.objects.get(nome='lut')
+                ataque_desarmado, _ = Ataque.objects.get_or_create(
+                    nome="Ataque desarmado", 
+                    defaults={
+                        "dano": "1d4",
+                        "pericia": pericia_luta,
+                        "tipo_dano": "imp"
+                    }
+                )
+                ficha.ataques.set([ataque_desarmado])
+            except Pericia.DoesNotExist:
+                pass  # Se não encontrar a perícia de luta, pular
+            
+            # Associar habilidades automáticas
+            # Habilidades de nível 1 da classe
+            habilidades_classe = Habilidade.objects.filter(classe_pers=classe, origem='cl')
+            for habilidade in habilidades_classe:
+                ficha.habilidades.add(habilidade)
+            
+            # Habilidades de origem
+            habilidades_origem = Habilidade.objects.filter(origem_pers=origem, origem='or')
+            for habilidade in habilidades_origem:
+                ficha.habilidades.add(habilidade)
+            
+            # Habilidades de raça
+            habilidades_raca = Habilidade.objects.filter(raca_pers=raca, origem='rc')
+            for habilidade in habilidades_raca:
+                ficha.habilidades.add(habilidade)
+            
+            # Calcular vida e mana máximas
+            ficha.vida_max = ficha.calcularVida()
+            ficha.mana_max = ficha.calcularMana()
+            ficha.vida_atual = ficha.vida_max
+            ficha.mana_atual = ficha.mana_max
+            ficha.save()
+            
+            # Retornar a ficha criada
+            return Response(self.get_serializer(ficha).data, status=status.HTTP_201_CREATED)
 
-# --- ViewSets para Monstros e Mesas (serão adicionados em arquivos separados no futuro) ---
+    @action(detail=False, methods=['get'], url_path='dados-criacao')
+    def dados_criacao(self, request):
+        """
+        Action para obter todos os dados necessários para criar uma ficha.
+        Retorna raças, origens, classes, atributos, perícias e divindades.
+        """
+        context = {
+            "racas": RacaSerializer(Raca.objects.all(), many=True).data,
+            "origens": OrigemSerializer(Origem.objects.all(), many=True).data,
+            "classes": ClasseSerializer(Classe.objects.all(), many=True).data,
+            "atributos": AtributoSerializer(Atributo.objects.all().order_by('ordem'), many=True).data,
+            "pericias": PericiaSerializer(Pericia.objects.all(), many=True).data,
+            "divindades": DivindadeSerializer(Divindade.objects.all(), many=True).data,
+        }
+        return Response(context)
 
-# class MonstroViewSet(viewsets.ModelViewSet):
-#     queryset = Monstro.objects.all().select_related('dono').prefetch_related(
-#         'habilidades', 'ataques',
-#         'atributoficha_set__atributo',
-#         'monstropericia_set__pericia',
-#         'monstropericia_set__atributo_chave__atributo',
-#     )
-#     serializer_class = MonstroSerializer
-#     # permission_classes = [permissions.IsAuthenticated]
+    @action(detail=True, methods=['post'], url_path='add-habilidade')
+    def add_habilidade(self, request, pk=None):
+        """
+        Action para adicionar uma habilidade à ficha.
+        Espera: {"habilidade_id": 123}
+        """
+        ficha = self.get_object()
+        habilidade_id = request.data.get('habilidade_id')
+        
+        if not habilidade_id:
+            return Response(
+                {"detail": "O campo 'habilidade_id' é obrigatório."}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            habilidade = get_object_or_404(Habilidade, pk=habilidade_id)
+            
+            # Verificar se a habilidade já está na ficha
+            if ficha.habilidades.filter(id=habilidade_id).exists():
+                return Response(
+                    {"detail": f"A habilidade '{habilidade.nome}' já está na ficha."}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Adicionar a habilidade à ficha
+            ficha.habilidades.add(habilidade)
+            
+            return Response({
+                "message": f"Habilidade '{habilidade.nome}' adicionada com sucesso!",
+                "habilidade": HabilidadeSerializer(habilidade).data
+            }, status=status.HTTP_200_OK)
+            
+        except Exception as e:
+            return Response(
+                {"detail": f"Erro ao adicionar habilidade: {str(e)}"}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
-#     def get_queryset(self):
-#         if self.request.user.is_authenticated:
-#             return self.queryset.filter(dono=self.request.user)
-#         return Monstro.objects.none()
+    @action(detail=True, methods=['post'], url_path='remove-habilidade')
+    def remove_habilidade(self, request, pk=None):
+        """
+        Action para remover uma habilidade da ficha.
+        Espera: {"habilidade_id": 123}
+        """
+        ficha = self.get_object()
+        habilidade_id = request.data.get('habilidade_id')
+        
+        if not habilidade_id:
+            return Response(
+                {"detail": "O campo 'habilidade_id' é obrigatório."}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            habilidade = get_object_or_404(Habilidade, pk=habilidade_id)
+            
+            # Verificar se a habilidade está na ficha
+            if not ficha.habilidades.filter(id=habilidade_id).exists():
+                return Response(
+                    {"detail": f"A habilidade '{habilidade.nome}' não está na ficha."}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Remover a habilidade da ficha
+            ficha.habilidades.remove(habilidade)
+            
+            return Response({
+                "message": f"Habilidade '{habilidade.nome}' removida com sucesso!",
+                "habilidade": HabilidadeSerializer(habilidade).data
+            }, status=status.HTTP_200_OK)
+            
+        except Exception as e:
+            return Response(
+                {"detail": f"Erro ao remover habilidade: {str(e)}"}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
-# class MesaViewSet(viewsets.ModelViewSet):
-#     queryset = Mesa.objects.all().select_related('dono').prefetch_related(
-#         'participante',
-#         'mesa_jogador__jogador', # Detalhes do jogador através do through model MesaParticipante
-#         'mesa_jogador__ficha', # Detalhes da ficha através do through model MesaParticipante
-#     )
-#     serializer_class = MesaSerializer
-#     # permission_classes = [permissions.IsAuthenticated]
+    @action(detail=True, methods=['post'], url_path='add-ataque')
+    def add_ataque(self, request, pk=None):
+        """
+        Action para adicionar um ataque à ficha.
+        Espera: {"ataque_id": 123}
+        """
+        ficha = self.get_object()
+        ataque_id = request.data.get('ataque_id')
+        
+        if not ataque_id:
+            return Response(
+                {"detail": "O campo 'ataque_id' é obrigatório."}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            ataque = get_object_or_404(Ataque, pk=ataque_id)
+            
+            # Verificar se o ataque já está na ficha
+            if ficha.ataques.filter(id=ataque_id).exists():
+                return Response(
+                    {"detail": f"O ataque '{ataque.nome}' já está na ficha."}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Adicionar o ataque à ficha
+            ficha.ataques.add(ataque)
+            
+            return Response({
+                "message": f"Ataque '{ataque.nome}' adicionado com sucesso!",
+                "ataque": AtaqueSerializer(ataque).data
+            }, status=status.HTTP_200_OK)
+            
+        except Exception as e:
+            return Response(
+                {"detail": f"Erro ao adicionar ataque: {str(e)}"}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
-#     def get_queryset(self):
-#         if self.request.user.is_authenticated:
-#             # Retorna mesas onde o usuário é dono ou participante
-#             return self.queryset.filter(Q(dono=self.request.user) | Q(participante=self.request.user)).distinct()
-#         return Mesa.objects.none()
+    @action(detail=True, methods=['post'], url_path='remove-ataque')
+    def remove_ataque(self, request, pk=None):
+        """
+        Action para remover um ataque da ficha.
+        Espera: {"ataque_id": 123}
+        """
+        ficha = self.get_object()
+        ataque_id = request.data.get('ataque_id')
+        
+        if not ataque_id:
+            return Response(
+                {"detail": "O campo 'ataque_id' é obrigatório."}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            ataque = get_object_or_404(Ataque, pk=ataque_id)
+            
+            # Verificar se o ataque está na ficha
+            if not ficha.ataques.filter(id=ataque_id).exists():
+                return Response(
+                    {"detail": f"O ataque '{ataque.nome}' não está na ficha."}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Remover o ataque da ficha
+            ficha.ataques.remove(ataque)
+            
+            return Response({
+                "message": f"Ataque '{ataque.nome}' removido com sucesso!",
+                "ataque": AtaqueSerializer(ataque).data
+            }, status=status.HTTP_200_OK)
+            
+        except Exception as e:
+            return Response(
+                {"detail": f"Erro ao remover ataque: {str(e)}"}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
-# class MesaCombateViewSet(viewsets.ModelViewSet):
-#     queryset = MesaCombate.objects.all().select_related('mesa').prefetch_related('monstros')
-#     serializer_class = MesaCombateSerializer
-#     # permission_classes = [permissions.IsAuthenticated]
+    # --- Actions para subir de nível ---
+    @action(detail=True, methods=['post'], url_path='subir-nivel-classe-atual')
+    def subir_nivel_classe_atual(self, request, pk=None):
+        """
+        Action para subir o nível da classe atual da ficha.
+        Aumenta o nível do personagem e da primeira classe.
+        """
+        ficha = self.get_object()
+        
+        try:
+            # Aumenta o nível do personagem
+            ficha.nivel += 1
+            ficha.save()
+            
+            # Aumenta o nível da classe atual (primeira classe encontrada)
+            nivel_classe = NivelClasseFicha.objects.filter(ficha=ficha).first()
+            if nivel_classe:
+                nivel_classe.nivel += 1
+                nivel_classe.save()
+                
+                return Response({
+                    "message": f"Nível da classe {nivel_classe.classe.nome} aumentado para {nivel_classe.nivel}!",
+                    "ficha": self.get_serializer(ficha).data
+                }, status=status.HTTP_200_OK)
+            else:
+                return Response(
+                    {"detail": "Nenhuma classe encontrada para esta ficha."}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+                
+        except Exception as e:
+            return Response(
+                {"detail": f"Erro ao subir nível: {str(e)}"}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
-#     def get_queryset(self):
-#         if self.request.user.is_authenticated:
-#             # Permite acesso ao combate se o usuário for dono da mesa ou participante
-#             return self.queryset.filter(mesa__dono=self.request.user) # | Q(mesa__participante=self.request.user)
-#         return MesaCombate.objects.none()
+    @action(detail=True, methods=['post'], url_path='adicionar-nova-classe')
+    def adicionar_nova_classe(self, request, pk=None):
+        """
+        Action para adicionar uma nova classe à ficha (multiclasse).
+        Espera: {"classe_id": 123, "nivel": 1}
+        """
+        ficha = self.get_object()
+        classe_id = request.data.get('classe_id')
+        nivel = request.data.get('nivel', 1)
+        
+        if not classe_id:
+            return Response(
+                {"detail": "O campo 'classe_id' é obrigatório."}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            classe = get_object_or_404(Classe, id=classe_id)
+            nivel = int(nivel)
+            
+            # Verificar se a classe já está na ficha
+            if NivelClasseFicha.objects.filter(ficha=ficha, classe=classe).exists():
+                return Response(
+                    {"detail": f"A classe '{classe.nome}' já está na ficha."}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Adiciona a nova classe à ficha
+            NivelClasseFicha.objects.create(
+                ficha=ficha,
+                classe=classe,
+                nivel=nivel
+            )
+            
+            # Aumenta o nível do personagem
+            ficha.nivel += nivel
+            ficha.save()
+            
+            return Response({
+                "message": f"Nova classe '{classe.nome}' adicionada com sucesso!",
+                "ficha": self.get_serializer(ficha).data
+            }, status=status.HTTP_200_OK)
+            
+        except Exception as e:
+            return Response(
+                {"detail": f"Erro ao adicionar classe: {str(e)}"}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    @action(detail=True, methods=['post'], url_path='subir-nivel-classe-especifica')
+    def subir_nivel_classe_especifica(self, request, pk=None):
+        """
+        Action para subir o nível de uma classe específica.
+        Espera: {"classe_id": 123}
+        """
+        ficha = self.get_object()
+        classe_id = request.data.get('classe_id')
+        
+        if not classe_id:
+            return Response(
+                {"detail": "O campo 'classe_id' é obrigatório."}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            nivel_classe = get_object_or_404(NivelClasseFicha, ficha=ficha, classe_id=classe_id)
+            
+            # Aumenta o nível da classe
+            nivel_classe.nivel += 1
+            nivel_classe.save()
+            
+            # Aumenta o nível do personagem
+            ficha.nivel += 1
+            ficha.save()
+            
+            return Response({
+                "message": f"Nível da classe '{nivel_classe.classe.nome}' aumentado para {nivel_classe.nivel}!",
+                "ficha": self.get_serializer(ficha).data
+            }, status=status.HTTP_200_OK)
+            
+        except Exception as e:
+            return Response(
+                {"detail": f"Erro ao subir nível da classe: {str(e)}"}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    @action(detail=True, methods=['post'], url_path='deletar-classe')
+    def deletar_classe(self, request, pk=None):
+        """
+        Action para remover uma classe da ficha.
+        Espera: {"classe_id": 123}
+        """
+        ficha = self.get_object()
+        classe_id = request.data.get('classe_id')
+        
+        if not classe_id:
+            return Response(
+                {"detail": "O campo 'classe_id' é obrigatório."}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            nivel_classe = get_object_or_404(NivelClasseFicha, ficha=ficha, classe_id=classe_id)
+            
+            # Salva informações antes de deletar
+            classe_nome = nivel_classe.classe.nome
+            niveis_perdidos = nivel_classe.nivel
+            
+            # Remove a classe e diminui o nível do personagem
+            nivel_classe.delete()
+            ficha.nivel = max(1, ficha.nivel - niveis_perdidos)  # Evita nível 0
+            ficha.save()
+            
+            return Response({
+                "message": f"Classe '{classe_nome}' removida! Níveis perdidos: {niveis_perdidos}.",
+                "ficha": self.get_serializer(ficha).data
+            }, status=status.HTTP_200_OK)
+            
+        except Exception as e:
+            return Response(
+                {"detail": f"Erro ao deletar classe: {str(e)}"}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    @action(detail=True, methods=['get'], url_path='habilidades-disponiveis')
+    def habilidades_disponiveis(self, request, pk=None):
+        """
+        Action para listar habilidades disponíveis com busca.
+        Query params: ?q=nome_da_habilidade
+        
+        Sem busca: mostra apenas habilidades relevantes (origem, classe, raça, gerais, destino da divindade, tormenta se lefou)
+        Com busca: mostra qualquer habilidade que contenha o termo pesquisado
+        """
+        ficha = self.get_object()
+        query = request.query_params.get('q', '')
+        
+        # Buscar habilidades que não estão na ficha
+        habilidades_na_ficha = ficha.habilidades.values_list('id', flat=True)
+        habilidades = Habilidade.objects.exclude(id__in=habilidades_na_ficha)
+        
+        if query:
+            # Se há busca, mostra qualquer habilidade que contenha o termo
+            habilidades = habilidades.filter(nome__icontains=query)
+        else:
+            # Sem busca, filtra por características da ficha
+            
+            # IDs das raças, origens e classes da ficha
+            racas_ficha = ficha.racas.values_list('id', flat=True)
+            origens_ficha = ficha.origens.values_list('id', flat=True)
+            classes_ficha = NivelClasseFicha.objects.filter(ficha=ficha).values_list('classe_id', flat=True)
+            divindade_ficha = ficha.divindade
+            
+            # Condições base
+            condicoes = Q()
+            
+            # 1. Habilidades de origem
+            if origens_ficha:
+                condicoes |= Q(origem_pers__in=origens_ficha, origem='or')
+            
+            # 2. Habilidades de classe
+            if classes_ficha:
+                condicoes |= Q(classe_pers__in=classes_ficha, origem='cl')
+            
+            # 3. Habilidades de raça
+            if racas_ficha:
+                condicoes |= Q(raca_pers__in=racas_ficha, origem='rc')
+            
+            # 4. Habilidades gerais (origem='ge')
+            condicoes |= Q(origem='ge')
+            
+            # 5. Habilidades de destino da divindade (origem='de')
+            if divindade_ficha:
+                condicoes |= Q(divindade_concedida=divindade_ficha, origem='de')
+            
+            # 6. Habilidades de tormenta se a raça for lefou
+            raca_lefou_existe = ficha.racas.filter(nome__iexact='lefou').exists()
+            if raca_lefou_existe:
+                condicoes |= Q(origem='to')  # Assumindo que 'to' é tormenta
+            
+            habilidades = habilidades.filter(condicoes)
+        
+        habilidades = habilidades.order_by('nome')
+        
+        return Response({
+            "habilidades": HabilidadeSerializer(habilidades, many=True).data,
+            "total": habilidades.count(),
+            "query": query,
+            "filtros_aplicados": "busca_geral" if query else "filtros_personalizados"
+        })
+
+    @action(detail=True, methods=['get'], url_path='ataques-disponiveis')
+    def ataques_disponiveis(self, request, pk=None):
+        """
+        Action para listar ataques disponíveis com busca.
+        Query params: ?q=nome_do_ataque
+        """
+        ficha = self.get_object()
+        query = request.query_params.get('q', '')
+        
+        # Buscar ataques que não estão na ficha
+        ataques_na_ficha = ficha.ataques.values_list('id', flat=True)
+        ataques = Ataque.objects.exclude(id__in=ataques_na_ficha)
+        
+        if query:
+            ataques = ataques.filter(nome__icontains=query)
+        
+        ataques = ataques.order_by('nome')
+        
+        return Response({
+            "ataques": AtaqueSerializer(ataques, many=True).data,
+            "total": ataques.count(),
+            "query": query
+        })
+
+    @action(detail=True, methods=['get'], url_path='classes-disponiveis')
+    def classes_disponiveis(self, request, pk=None):
+        """
+        Action para listar classes disponíveis para multiclasse.
+        Retorna classes que a ficha ainda não possui.
+        """
+        ficha = self.get_object()
+        
+        # Buscar classes que não estão na ficha
+        classes_na_ficha = NivelClasseFicha.objects.filter(ficha=ficha).values_list('classe_id', flat=True)
+        classes = Classe.objects.exclude(id__in=classes_na_ficha).order_by('nome')
+        
+        return Response({
+            "classes": ClasseSerializer(classes, many=True).data,
+            "total": classes.count()
+        })
