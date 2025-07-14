@@ -15,5 +15,5 @@
       "extensions": ["Angular.ng-template", "esbenp.prettier-vscode", "dbaeumer.vscode-eslint"]
     }
   },
-  "postCreateCommand": "npm install -g @angular/cli@19 && && npm install"
+  "postCreateCommand": "npm install -g @angular/cli@19 && cd /workspaces/Arkheion/angular/frontend && npm install && cd /workspaces/Arkheion/arkheion && pip3 install -r requirements.txt"
 }
