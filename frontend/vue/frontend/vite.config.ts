@@ -10,14 +10,18 @@ export default defineConfig({
     vue(),
     vueDevTools(),
   ],
+  server: {
+    proxy: {
+      '/arkheion_api': {
+        target: 'https://localhost:8000/arkheion_api',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/arkheion_api/, ''),
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
     },
   },
-  server: {
-    host: '0.0.0.0',
-    port: 5173,
-    strictPort: true
-  }
 })

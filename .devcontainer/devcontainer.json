@@ -5,11 +5,16 @@
   "features": {
     "ghcr.io/devcontainers/features/python:1": {
         "version": "3.12"
-    }
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+        "version": "22"
+    },
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
   },
 
-  "forwardPorts": [4200, 5173],
-  "runArgs": ["-p", "4200:4200", "-p", "5173:5173"],
+  "forwardPorts": [4200, 5173, 8000],
+  "runArgs": ["-p", "4200:4200", "-p", "5173:5173", "-p", "8000:8000"],
   "customizations": {
     "vscode": {
       "extensions": [
@@ -17,9 +22,31 @@
         "esbenp.prettier-vscode", 
         "dbaeumer.vscode-eslint",
         "Vue.volar",
-        "Vue.vscode-typescript-vue-plugin"
-      ]
+        "Vue.vscode-typescript-vue-plugin",
+        "ms-python.python",
+        "ms-python.flake8",
+        "ms-python.black-formatter",
+        "batisteo.vscode-django"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python3",
+        "python.linting.enabled": true,
+        "python.linting.pylintEnabled": false,
+        "python.linting.flake8Enabled": true,
+        "python.formatting.provider": "black",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+          "source.organizeImports": "explicit"
+        }
+      }
     }
   },
-  "postCreateCommand": "npm install -g @angular/cli@19 && cd /workspaces/Arkheion/frontend/angular/frontend && npm install && cd /workspaces/Arkheion/frontend/vue/frontend && npm install && cd /workspaces/Arkheion/arkheion && pip3 install -r requirements.txt"
+
+  "remoteEnv": {
+    "DJANGO_SETTINGS_MODULE": "arkheion.settings",
+    "PYTHONPATH": "/workspaces/Arkheion/arkheion"
+  },
+  "postCreateCommand": "npm install -g @angular/cli@19 && cd /workspaces/Arkheion/frontend/angular/frontend && npm install && cd /workspaces/Arkheion/frontend/vue/frontend && npm install && cd /workspaces/Arkheion/arkheion && pip3 install -r requirements.txt && python3 manage.py migrate",
+
+  "workspaceFolder": "/workspaces/Arkheion"
 }
