@@ -8,12 +8,18 @@
     }
   },
 
-  "forwardPorts": [4200],
-  "runArgs": ["-p", "4200:4200"],
+  "forwardPorts": [4200, 5173],
+  "runArgs": ["-p", "4200:4200", "-p", "5173:5173"],
   "customizations": {
     "vscode": {
-      "extensions": ["Angular.ng-template", "esbenp.prettier-vscode", "dbaeumer.vscode-eslint"]
+      "extensions": [
+        "Angular.ng-template", 
+        "esbenp.prettier-vscode", 
+        "dbaeumer.vscode-eslint",
+        "Vue.volar",
+        "Vue.vscode-typescript-vue-plugin"
+      ]
     }
   },
-  "postCreateCommand": "npm install -g @angular/cli@19 && cd /workspaces/Arkheion/angular/frontend && npm install && cd /workspaces/Arkheion/arkheion && pip3 install -r requirements.txt"
+  "postCreateCommand": "npm install -g @angular/cli@19 && cd /workspaces/Arkheion/frontend/angular/frontend && npm install && cd /workspaces/Arkheion/frontend/vue/frontend && npm install && cd /workspaces/Arkheion/arkheion && pip3 install -r requirements.txt"
 }
