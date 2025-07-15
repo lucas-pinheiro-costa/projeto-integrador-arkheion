@@ -25,6 +25,11 @@
               <div class="level-left">
                 <strong class="title is-5">{{ fichaStore.ficha.nome }} - Nível {{ fichaStore.ficha.nivel }}</strong>
               </div>
+              <div class="level-right">
+                <button class="button is-primary is-small">
+                  Subir de Nível
+                </button>
+              </div>
             </div>
             
             <!-- Informações Básicas -->
@@ -159,6 +164,19 @@
                   :value="fichaStore.ficha.tamanho" 
                   readonly
                 />
+              </div>
+            </div>
+            
+            <!-- Proficiências -->
+            <div class="columns">
+              <div class="column is-full">
+                <strong>Proficiências</strong>
+                <textarea 
+                  class="textarea is-small" 
+                  type="text" 
+                  placeholder="Proficiências do personagem..." 
+                  readonly
+                >{{ fichaStore.classesDoPersonagem.map((c: any) => c.classe?.proficiencia || '').join(', ') }}</textarea>
               </div>
             </div>
             
@@ -309,11 +327,47 @@
               >
                 Habilidades
               </a>
+              <a 
+                class="button ml-2" 
+                disabled
+              >
+                Magias
+              </a>
+              <a 
+                class="button ml-2" 
+                disabled
+              >
+                Equipamentos
+              </a>
+              <a 
+                class="button ml-2" 
+                disabled
+              >
+                Descrição
+              </a>
             </nav>
             <hr>
 
             <!-- Conteúdo da Aba de Combate -->
             <div v-if="fichaStore.activeTab === 'combate'">
+              <!-- Barra de pesquisa -->
+              <div class="field has-addons mt-3">
+                <div class="control is-expanded">
+                  <input class="input" type="text" placeholder="Digite aqui o nome do ataque..." v-model="filtroAtaque">
+                </div>
+                <div class="control">
+                  <button class="button is-light">
+                    <span>Buscar ataque</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="is-flex is-justify-content-flex-end">
+                <div class="buttons">
+                  <button class="button is-dark is-small" style="margin-top: 20px;">Novo ataque</button>
+                </div>
+              </div>
+
               <h3 class="title is-5">Ataques</h3>
               <div v-if="fichaStore.ficha.ataques.length > 0">
                 <ul>
@@ -324,6 +378,18 @@
                         <li><strong>Perícia:</strong> {{ ataque.pericia?.nome }}</li>
                         <li><strong>Dano:</strong> {{ ataque.dano }} ({{ ataque.tipo_dano }})</li>
                       </ul>
+                      <div class="level" style="margin-top: 20px;">
+                        <div class="level-left">
+                          <button class="button is-small is-danger is-dark">
+                            <span>Excluir ataque</span>
+                          </button>
+                        </div>
+                        <div class="level-right">
+                          <button class="button is-small is-light">
+                            <span>Mostrar descrição</span>
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </li>
                 </ul>
@@ -335,6 +401,24 @@
 
             <!-- Conteúdo da Aba de Habilidades -->
             <div v-if="fichaStore.activeTab === 'habilidades'">
+              <!-- Barra de pesquisa -->
+              <div class="field has-addons mt-3">
+                <div class="control is-expanded">
+                  <input class="input" type="text" placeholder="Digite aqui o nome da habilidade..." v-model="filtroHabilidade">
+                </div>
+                <div class="control">
+                  <button class="button is-light">
+                    <span>Buscar habilidade</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="is-flex is-justify-content-flex-end">
+                <div class="buttons">
+                  <button class="button is-dark is-small" style="margin-top: 20px;">Adicionar habilidade</button>
+                </div>
+              </div>
+
               <h3 class="title is-5">Habilidades</h3>
               <div v-if="fichaStore.ficha.habilidades.length > 0">
                 <ul>
@@ -344,6 +428,13 @@
                       <p class="is-size-6">
                         <strong>Descrição:</strong> {{ habilidade.descricao }}
                       </p>
+                      <div class="level" style="margin-top: 20px;">
+                        <div class="level-left">
+                          <button class="button is-small is-danger is-dark">
+                            <span>Remover habilidade</span>
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </li>
                 </ul>
@@ -360,13 +451,17 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useFichaStore } from '@/stores/ficha.store'
 import { debounce } from '@/utils/debounce'
 
 const route = useRoute()
 const fichaStore = useFichaStore()
+
+// Variáveis para filtro de ataques e habilidades
+const filtroAtaque = ref('')
+const filtroHabilidade = ref('')
 
 // Debounced functions para evitar muitas requisições
 const debouncedSalvarRecursos = debounce(() => {
@@ -403,7 +498,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Estilos para os controles de vida e mana - baseados no Angular */
+/* Estilos para os controles de vida e mana - baseados no PDS WEB */
 .custom-bar-red, .custom-bar-blue {
   display: flex;
   align-items: center;
@@ -415,12 +510,12 @@ onMounted(() => {
 }
 
 .custom-bar-red {
-  background-color: #ffe6e6;
+  background-color: pink;
   border: 2px solid #ff4444;
 }
 
 .custom-bar-blue {
-  background-color: #e6f0ff;
+  background-color: lightblue;
   border: 2px solid #4488ff;
 }
 
@@ -512,6 +607,16 @@ ul {
 
 li {
   margin-bottom: 0.5rem;
+}
+
+/* Botões */
+.buttons {
+  margin-bottom: 0.5rem;
+}
+
+.button.is-dark.is-small {
+  background-color: #363636;
+  color: white;
 }
 
 /* Responsive adjustments */

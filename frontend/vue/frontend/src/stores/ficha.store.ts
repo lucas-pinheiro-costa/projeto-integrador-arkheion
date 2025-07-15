@@ -129,31 +129,40 @@ export const useFichaStore = defineStore('ficha', () => {
         }
     }
 
-    // Função para calcular o valor da perícia localmente
     function calcularValorPericia(pericia: any) {
         if (!ficha.value) return
-        
+        if (pericia.pericia?.requer_treino && !pericia.treinado) {
+            pericia.valor_calculado = 0
+            return 0
+        }
+        const nivel = ficha.value.nivel || 0
         const atributos = (ficha.value as any)['atributos_ficha'] || []
-        const atributoRelacionado = atributos.find((af: any) => 
-            af.atributo?.nome === pericia.pericia?.atributo_relacionado
-        )
-        
-        let valor = 0
-        // Adiciona o valor do atributo relacionado
-        if (atributoRelacionado) {
-            valor += atributoRelacionado.valor
+        let valorAtributo = 0
+        if (pericia.pericia?.atributo_relacionado) {
+            const atributoRelacionado = atributos.find((af: any) => 
+                af.atributo?.nome === pericia.pericia.atributo_relacionado
+            )
+            if (atributoRelacionado) {
+                valorAtributo = atributoRelacionado.valor
+            }
         }
-        
-        // Adiciona o bônus por treinamento
+        const metadeNivel = Math.floor(nivel / 2)
+        let bonusTreino = 0
         if (pericia.treinado) {
-            valor += 2
+            if (nivel >= 0 && nivel <= 5) {
+                bonusTreino = 2
+            } else if (nivel >= 6 && nivel <= 14) {
+                bonusTreino = 4
+            } else if (nivel >= 15) {
+                bonusTreino = 6
+            }
         }
-        
-        // Adiciona o bônus adicional 
-        valor += pericia.bonus_adicional || 0
-        
-        // Atualiza o valor calculado
+
+        const bonusAdicional = pericia.bonus_adicional || 0
+        const valor = metadeNivel + valorAtributo + bonusTreino + bonusAdicional
         pericia.valor_calculado = valor
+
+        console.log(`Cálculo perícia ${pericia.pericia?.nome}: ${valor} = ${metadeNivel} (nível/2) + ${valorAtributo} (atributo) + ${bonusTreino} (treino) + ${bonusAdicional} (bônus)`)
         
         return valor
     }
