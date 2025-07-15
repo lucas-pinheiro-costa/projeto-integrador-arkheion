@@ -27,19 +27,19 @@ export const fichaService = {
     return new Ficha(response.data);
   },
 
-  async atualizarPericiaTreino(fichaId: number, periciaId: number, treinado: boolean): Promise<void> {
-    await apiClient.post(`/personagem/${fichaId}/update-pericia-treino/`, {
+  async atualizarPericiaTreino(fichaId: number, periciaId: number, treinado: boolean) {
+    return await apiClient.post(`/personagem/${fichaId}/update-pericia-treino/`, {
       pericia_id: periciaId,
       treinado: treinado
     });
   },
 
-  async atualizarRecursos(fichaId: number, recursos: { vida_atual?: number, mana_atual?: number }): Promise<void> {
-    await apiClient.post(`/personagem/${fichaId}/update-resources/`, recursos);
+  async atualizarRecursos(fichaId: number, recursos: { vida_atual?: number, mana_atual?: number }) {
+    return await apiClient.post(`/personagem/${fichaId}/update-resources/`, recursos);
   },
 
-  async atualizarPericiaBonus(fichaId: number, periciaBaseId: number, bonus: number): Promise<void> {
-    await apiClient.post(`/personagem/${fichaId}/update-pericia-bonus/`, {
+  async atualizarPericiaBonus(fichaId: number, periciaBaseId: number, bonus: number) {
+    return await apiClient.post(`/personagem/${fichaId}/update-pericia-bonus/`, {
       pericia_id: periciaBaseId,
       bonus_adicional: bonus
     });

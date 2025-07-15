@@ -4,8 +4,6 @@ from rest_framework import permissions
 from rest_framework.routers import DefaultRouter
 from backend.views import (
     FichaViewSet, UserViewSet,
-    AtributoViewSet, PericiaViewSet, RacaViewSet, OrigemViewSet,
-    ClasseViewSet, DivindadeViewSet, HabilidadeViewSet, AtaqueViewSet
     # MesaViewSet
 )
 from drf_yasg.views import get_schema_view
@@ -27,14 +25,6 @@ schema_view = get_schema_view(
 router = DefaultRouter()
 router.register(r'personagem', FichaViewSet, basename='personagem')
 router.register(r'usuario', UserViewSet, basename='usuario')
-router.register(r'atributo', AtributoViewSet, basename='atributo')
-router.register(r'pericia', PericiaViewSet, basename='pericia')
-router.register(r'raca', RacaViewSet, basename='raca')
-router.register(r'origem', OrigemViewSet, basename='origem')
-router.register(r'classe', ClasseViewSet, basename='classe')
-router.register(r'divindade', DivindadeViewSet, basename='divindade')
-router.register(r'habilidade', HabilidadeViewSet, basename='habilidade')
-router.register(r'ataque', AtaqueViewSet, basename='ataque')
 # router.register(r'mesa', MesaViewSet, basename='mesa')
 
 

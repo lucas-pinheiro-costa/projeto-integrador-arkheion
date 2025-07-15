@@ -13,9 +13,9 @@ export default defineConfig({
   server: {
     proxy: {
       '/arkheion_api': {
-        target: 'https://localhost:8000/arkheion_api',
+        target: 'http://localhost:8000',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/arkheion_api/, ''),
+        secure: false,
       },
     },
   },

@@ -77,13 +77,21 @@ export const useFichaStore = defineStore('ficha', () => {
         loading.value = true
         error.value = null
         try {
-        ficha.value = await fichaService.buscarPorId(id)
-        console.log('Ficha carregada com sucesso!', ficha.value)
-        } catch (err) {
-        error.value = 'Erro ao carregar a ficha'
-        console.error(error.value, err)
+            console.log(`Carregando ficha com ID: ${id}`)
+            ficha.value = await fichaService.buscarPorId(id)
+            console.log('Ficha carregada com sucesso!', ficha.value)
+        } catch (err: any) {
+            const errorMessage = err.response?.data?.message || err.message || 'Erro desconhecido'
+            error.value = `Erro ao carregar a ficha: ${errorMessage}`
+            console.error('Erro detalhado:', {
+                status: err.response?.status,
+                statusText: err.response?.statusText,
+                data: err.response?.data,
+                message: err.message,
+                url: err.config?.url
+            })
         } finally {
-        loading.value = false
+            loading.value = false
         }
     }
 
@@ -94,6 +102,8 @@ export const useFichaStore = defineStore('ficha', () => {
     function alterarValor(campo: 'vida_atual' | 'mana_atual', valor: number) {
         if (ficha.value) {
             ;(ficha.value as any)[campo] += valor
+            // Salva os recursos automaticamente após alterar o valor
+            salvarRecursos()
         }
     }
 
@@ -102,8 +112,16 @@ export const useFichaStore = defineStore('ficha', () => {
         
         const estadoAnterior = pericia.treinado
         try {
-            await fichaService.atualizarPericiaTreino(ficha.value.id, pericia.id, pericia.treinado)
+            const response = await fichaService.atualizarPericiaTreino(ficha.value.id, pericia.id, pericia.treinado)
             console.log('Treinamento atualizado com sucesso!')
+            
+            // Atualiza o valor calculado na própria perícia imediatamente
+            if (response.data && response.data.valor_calculado !== undefined) {
+                pericia.valor_calculado = response.data.valor_calculado
+            } else {
+                // Se não tiver valor calculado na resposta, vamos recalcular localmente
+                calcularValorPericia(pericia)
+            }
         } catch (err) {
             console.error('Erro ao salvar treinamento:', err)
             // Reverte o estado em caso de erro
@@ -111,16 +129,53 @@ export const useFichaStore = defineStore('ficha', () => {
         }
     }
 
+    // Função para calcular o valor da perícia localmente
+    function calcularValorPericia(pericia: any) {
+        if (!ficha.value) return
+        
+        const atributos = (ficha.value as any)['atributos_ficha'] || []
+        const atributoRelacionado = atributos.find((af: any) => 
+            af.atributo?.nome === pericia.pericia?.atributo_relacionado
+        )
+        
+        let valor = 0
+        // Adiciona o valor do atributo relacionado
+        if (atributoRelacionado) {
+            valor += atributoRelacionado.valor
+        }
+        
+        // Adiciona o bônus por treinamento
+        if (pericia.treinado) {
+            valor += 2
+        }
+        
+        // Adiciona o bônus adicional 
+        valor += pericia.bonus_adicional || 0
+        
+        // Atualiza o valor calculado
+        pericia.valor_calculado = valor
+        
+        return valor
+    }
+
     async function atualizarBonusAdicional(pericia: any) {
         if (!ficha.value) return
         
         try {
-            await fichaService.atualizarPericiaBonus(
+            const response = await fichaService.atualizarPericiaBonus(
                 ficha.value.id, 
                 pericia.pericia.id, 
                 pericia.bonus_adicional
             )
             console.log('Bônus atualizado com sucesso!')
+            
+            // Atualiza o valor calculado na própria perícia imediatamente
+            if (response.data && response.data.valor_calculado !== undefined) {
+                pericia.valor_calculado = response.data.valor_calculado
+            } else {
+                // Se não tiver valor calculado na resposta, vamos recalcular localmente
+                calcularValorPericia(pericia)
+            }
         } catch (err) {
             console.error('Erro ao salvar bônus:', err)
         }
@@ -161,7 +216,8 @@ export const useFichaStore = defineStore('ficha', () => {
         alterarValor, 
         atualizarTreinamento, 
         atualizarBonusAdicional, 
-        salvarRecursos 
+        salvarRecursos,
+        calcularValorPericia
     }
 })
 
