@@ -1,7 +1,7 @@
-import { ref, computed } from 'vue'
-import { defineStore } from 'pinia'
 import type { Ficha } from '@/models'
 import { fichaService } from '@/services/api.service'
+import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
 
 export const useFichaStore = defineStore('ficha', () => {
     const ficha = ref<Ficha | null>(null)
@@ -80,6 +80,15 @@ export const useFichaStore = defineStore('ficha', () => {
             console.log(`Carregando ficha com ID: ${id}`)
             ficha.value = await fichaService.buscarPorId(id)
             console.log('Ficha carregada com sucesso!', ficha.value)
+            
+            // Após carregar a ficha, calcular os valores de todas as perícias
+            if (ficha.value) {
+                const pericias = (ficha.value as any)['pericias_treinadas'] || []
+                pericias.forEach((pericia: any) => {
+                    calcularValorPericia(pericia)
+                })
+                console.log('Valores das perícias recalculados após carregamento')
+            }
         } catch (err: any) {
             const errorMessage = err.response?.data?.message || err.message || 'Erro desconhecido'
             error.value = `Erro ao carregar a ficha: ${errorMessage}`
@@ -112,65 +121,100 @@ export const useFichaStore = defineStore('ficha', () => {
         
         const estadoAnterior = pericia.treinado
         try {
+            // Recalcula o valor imediatamente no frontend para feedback instantâneo
+            calcularValorPericia(pericia)
+            
+            // Envia a atualização para o backend
             const response = await fichaService.atualizarPericiaTreino(ficha.value.id, pericia.id, pericia.treinado)
             console.log('Treinamento atualizado com sucesso!')
             
-            // Atualiza o valor calculado na própria perícia imediatamente
+            // Se o backend retornar um valor calculado diferente, usamos ele
             if (response.data && response.data.valor_calculado !== undefined) {
                 pericia.valor_calculado = response.data.valor_calculado
-            } else {
-                // Se não tiver valor calculado na resposta, vamos recalcular localmente
-                calcularValorPericia(pericia)
             }
         } catch (err) {
             console.error('Erro ao salvar treinamento:', err)
             // Reverte o estado em caso de erro
             pericia.treinado = estadoAnterior
+            // Recalcula novamente com o estado revertido
+            calcularValorPericia(pericia)
         }
     }
 
     function calcularValorPericia(pericia: any) {
         if (!ficha.value) return
-        if (pericia.pericia?.requer_treino && !pericia.treinado) {
+        
+        try {
+            // Se a perícia requer treinamento e o personagem não está treinado, o valor é zero
+            if (pericia.pericia?.requer_treino && !pericia.treinado) {
+                pericia.valor_calculado = 0
+                console.log(`Perícia ${pericia.pericia?.nome} requer treino e não está treinada. Valor = 0`)
+                return 0
+            }
+            
+            // Busca o nível do personagem
+            const nivel = ficha.value.nivel || 0
+            
+            // Busca os atributos do personagem
+            const atributos = (ficha.value as any)['atributos_ficha'] || []
+            
+            // Calcula o modificador de atributo
+            let valorAtributo = 0
+            if (pericia.pericia?.atributo_relacionado) {
+                const atributoRelacionado = atributos.find((af: any) => 
+                    af.atributo?.nome === pericia.pericia.atributo_relacionado
+                )
+                if (atributoRelacionado) {
+                    // Cálculo do modificador de atributo (valor - 10) / 2 arredondado para baixo
+                    valorAtributo = Math.floor((atributoRelacionado.valor - 10) / 2)
+                }
+            }
+            
+            // Bônus de metade do nível, arredondado para baixo
+            const metadeNivel = Math.floor(nivel / 2)
+            
+            // Bônus de treinamento baseado no nível do personagem
+            let bonusTreino = 0
+            if (pericia.treinado) {
+                if (nivel >= 0 && nivel <= 5) {
+                    bonusTreino = 2
+                } else if (nivel >= 6 && nivel <= 14) {
+                    bonusTreino = 4
+                } else if (nivel >= 15) {
+                    bonusTreino = 6
+                }
+            }
+    
+            // Bônus adicional personalizado
+            const bonusAdicional = parseInt(pericia.bonus_adicional) || 0
+            
+            // Cálculo final do valor da perícia
+            const valor = metadeNivel + valorAtributo + bonusTreino + bonusAdicional
+            
+            // Forçar a atualização da propriedade para garantir reatividade
+            pericia.valor_calculado = valor
+    
+            console.log(`Cálculo perícia ${pericia.pericia?.nome}: ${valor} = ${metadeNivel} (nível/2) + ${valorAtributo} (atributo) + ${bonusTreino} (treino) + ${bonusAdicional} (bônus)`)
+            
+            return valor
+        } catch (err) {
+            console.error('Erro ao calcular valor da perícia:', err)
+            // Em caso de erro, retorna um valor padrão
             pericia.valor_calculado = 0
             return 0
         }
-        const nivel = ficha.value.nivel || 0
-        const atributos = (ficha.value as any)['atributos_ficha'] || []
-        let valorAtributo = 0
-        if (pericia.pericia?.atributo_relacionado) {
-            const atributoRelacionado = atributos.find((af: any) => 
-                af.atributo?.nome === pericia.pericia.atributo_relacionado
-            )
-            if (atributoRelacionado) {
-                valorAtributo = atributoRelacionado.valor
-            }
-        }
-        const metadeNivel = Math.floor(nivel / 2)
-        let bonusTreino = 0
-        if (pericia.treinado) {
-            if (nivel >= 0 && nivel <= 5) {
-                bonusTreino = 2
-            } else if (nivel >= 6 && nivel <= 14) {
-                bonusTreino = 4
-            } else if (nivel >= 15) {
-                bonusTreino = 6
-            }
-        }
-
-        const bonusAdicional = pericia.bonus_adicional || 0
-        const valor = metadeNivel + valorAtributo + bonusTreino + bonusAdicional
-        pericia.valor_calculado = valor
-
-        console.log(`Cálculo perícia ${pericia.pericia?.nome}: ${valor} = ${metadeNivel} (nível/2) + ${valorAtributo} (atributo) + ${bonusTreino} (treino) + ${bonusAdicional} (bônus)`)
-        
-        return valor
     }
 
     async function atualizarBonusAdicional(pericia: any) {
         if (!ficha.value) return
         
+        const bonusAnterior = pericia.bonus_adicional
+        
         try {
+            // Recalcula o valor imediatamente no frontend para feedback instantâneo
+            calcularValorPericia(pericia)
+            
+            // Envia a atualização para o backend
             const response = await fichaService.atualizarPericiaBonus(
                 ficha.value.id, 
                 pericia.pericia.id, 
@@ -178,15 +222,16 @@ export const useFichaStore = defineStore('ficha', () => {
             )
             console.log('Bônus atualizado com sucesso!')
             
-            // Atualiza o valor calculado na própria perícia imediatamente
+            // Se o backend retornar um valor calculado diferente, usamos ele
             if (response.data && response.data.valor_calculado !== undefined) {
                 pericia.valor_calculado = response.data.valor_calculado
-            } else {
-                // Se não tiver valor calculado na resposta, vamos recalcular localmente
-                calcularValorPericia(pericia)
             }
         } catch (err) {
             console.error('Erro ao salvar bônus:', err)
+            // Reverte o bônus em caso de erro
+            pericia.bonus_adicional = bonusAnterior
+            // Recalcula novamente com o bônus revertido
+            calcularValorPericia(pericia)
         }
     }
 
@@ -205,6 +250,31 @@ export const useFichaStore = defineStore('ficha', () => {
             console.error("Erro ao salvar recursos:", err)
         }
     }
+
+    // Função para recalcular todas as perícias de uma vez
+    function recalcularTodasPericias() {
+        if (!ficha.value) return
+        
+        try {
+            console.log('Iniciando recálculo de todas as perícias...')
+            const pericias = (ficha.value as any)['pericias_treinadas'] || []
+            
+            if (pericias.length === 0) {
+                console.log('Nenhuma perícia encontrada para recalcular')
+                return
+            }
+            
+            pericias.forEach((pericia: any) => {
+                calcularValorPericia(pericia)
+            })
+            
+            console.log(`Recalculadas ${pericias.length} perícias com sucesso!`)
+        } catch (err) {
+            console.error('Erro ao recalcular todas as perícias:', err)
+        }
+    }
+
+
 
     return { 
         // Estado
@@ -226,7 +296,8 @@ export const useFichaStore = defineStore('ficha', () => {
         atualizarTreinamento, 
         atualizarBonusAdicional, 
         salvarRecursos,
-        calcularValorPericia
+        calcularValorPericia,
+        recalcularTodasPericias
     }
 })
 
