@@ -71,7 +71,7 @@
               <!-- Descrição do ataque (mostra/oculta conforme estado) -->
               <div v-if="descricoesVisiveis[ataque.id]" class="mt-4">
                 <h5 class="title is-6">Descrição:</h5>
-                <p class="content">
+                <p class="notification is-light">
                   {{ ataque.descricao || 'Nenhuma descrição disponível para este ataque.' }}
                 </p>
               </div>
@@ -127,7 +127,8 @@
             <div class="box mt-4">
               <h4 class="title is-5">{{ habilidade.nome }}</h4>
               <p class="is-size-6">
-                <strong>Descrição:</strong> {{ habilidade.descricao }}
+                <h5 class="title is-6">Descrição:</h5> 
+                <p class="notification is-light">{{ habilidade.descricao }}</p>
               </p>
               <div class="level" style="margin-top: 20px;">
                 <div class="level-left">

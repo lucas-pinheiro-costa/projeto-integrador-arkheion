@@ -1,5 +1,5 @@
+import { Classe, Ficha, Mesa, Monstro } from '@/models';
 import axios from 'axios';
-import { Ficha, Monstro, Mesa } from '@/models';
 
 const apiClient = axios.create({
   baseURL: '/arkheion_api',
@@ -43,6 +43,77 @@ export const fichaService = {
       pericia_id: periciaBaseId,
       bonus_adicional: bonus
     });
+  },
+
+  async subirNivel(fichaId: number) {
+    return await apiClient.post(`/personagem/${fichaId}/subir-nivel/`);
+  },
+  
+  async setarNivel(fichaId: number, nivel: number) {
+    return await apiClient.post(`/personagem/${fichaId}/setar-nivel/`, {
+      nivel: nivel
+    });
+  },
+  
+  async subirNivelClasse(fichaId: number, classeId: number) {
+    return await apiClient.post(`/personagem/${fichaId}/subir-nivel-classe-especifica/`, {
+      classe_id: classeId
+    });
+  },
+  
+  async adicionarClasse(fichaId: number, classeId: number) {
+    return await apiClient.post(`/personagem/${fichaId}/adicionar-nova-classe/`, {
+      classe_id: classeId
+    });
+  },
+  
+  async removerClasse(fichaId: number, classeId: number) {
+    return await apiClient.post(`/personagem/${fichaId}/deletar-classe/`, {
+      classe_id: classeId
+    });
+  },
+  
+  async buscarClasses() {
+    const response = await apiClient.get(`/classes/`);
+    return response.data.map((classe: any) => new Classe(classe));
+  },
+
+  async buscarClassesDisponiveis(fichaId: number) {
+    const response = await apiClient.get(`/personagem/${fichaId}/classes-disponiveis/`);
+    return response.data.classes.map((classe: any) => new Classe(classe));
+  },
+
+  async buscarHabilidadesDisponiveis(fichaId: number, query: string = '') {
+    const url = query 
+      ? `/personagem/${fichaId}/habilidades-disponiveis/?q=${encodeURIComponent(query)}` 
+      : `/personagem/${fichaId}/habilidades-disponiveis/`;
+    const response = await apiClient.get(url);
+    return response.data.habilidades;
+  },
+
+  async adicionarHabilidade(fichaId: number, habilidadeId: number) {
+    return await apiClient.post(`/personagem/${fichaId}/add-habilidade/`, {
+      habilidade_id: habilidadeId
+    });
+  },
+
+  async adicionarHabilidadesAutomaticamente(fichaId: number, classeId: number, nivel: number) {
+    // Buscar habilidades disponíveis para a ficha
+    const habilidades = await this.buscarHabilidadesDisponiveis(fichaId);
+    
+    // Filtrar habilidades de classe com o nível certo
+    const habilidadesParaAdicionar = habilidades.filter((h: any) => 
+      h.classe_pers === classeId && 
+      h.origem === 'cl' && 
+      h.nivel_habilidade === nivel
+    );
+    
+    // Adicionar cada habilidade
+    const promises = habilidadesParaAdicionar.map((h: any) => 
+      this.adicionarHabilidade(fichaId, h.id)
+    );
+    
+    return await Promise.all(promises);
   }
 };
 

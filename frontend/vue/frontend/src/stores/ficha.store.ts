@@ -274,7 +274,42 @@ export const useFichaStore = defineStore('ficha', () => {
         }
     }
 
+    // Funções para gerenciamento de nível
+    async function subirUmNivel() {
+        if (!ficha.value) return
+        
+        loading.value = true
+        error.value = null
+        
+        try {
+            await fichaService.subirNivel(ficha.value.id)
+            // Recarrega a ficha para obter os novos valores
+            await carregarFicha(ficha.value.id)
+        } catch (err: any) {
+            console.error('Erro ao subir de nível:', err)
+            error.value = err.message || 'Erro ao subir de nível'
+        } finally {
+            loading.value = false
+        }
+    }
 
+    async function setarNivel(nivel: number) {
+        if (!ficha.value) return
+        
+        loading.value = true
+        error.value = null
+        
+        try {
+            await fichaService.setarNivel(ficha.value.id, nivel)
+            // Recarrega a ficha para obter os novos valores
+            await carregarFicha(ficha.value.id)
+        } catch (err: any) {
+            console.error('Erro ao definir nível:', err)
+            error.value = err.message || 'Erro ao definir nível'
+        } finally {
+            loading.value = false
+        }
+    }
 
     return { 
         // Estado
@@ -297,7 +332,10 @@ export const useFichaStore = defineStore('ficha', () => {
         atualizarBonusAdicional, 
         salvarRecursos,
         calcularValorPericia,
-        recalcularTodasPericias
+        recalcularTodasPericias,
+        // Funções de nível
+        subirUmNivel,
+        setarNivel
     }
 })
 

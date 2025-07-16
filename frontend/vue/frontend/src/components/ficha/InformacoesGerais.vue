@@ -6,11 +6,19 @@
         <strong class="title is-5">{{ ficha.nome }} - Nível {{ ficha.nivel }}</strong>
       </div>
       <div class="level-right">
-        <button class="button is-primary is-small">
+        <button class="button is-primary is-small" @click="modalNivelAberto = true">
           Subir de Nível
         </button>
       </div>
     </div>
+    
+    <!-- Modal de Subir de Nível -->
+    <SubirNivelModal 
+      :is-open="modalNivelAberto" 
+      :ficha="ficha as any"
+      @close="modalNivelAberto = false"
+      @nivel-atualizado="handleNivelAtualizado"
+    />
     
     <!-- Informações Básicas -->
     <ul>
@@ -190,6 +198,20 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import SubirNivelModal from './SubirNivelModal.vue'
+import type { NivelClasseFicha } from '@/models'
+
+// Estado para controlar o modal
+const modalNivelAberto = ref(false)
+
+interface NivelClasse {
+  id: number
+  classe?: {
+    nome: string
+    proficiencia: string
+  }
+  nivel: number
+}
 
 const props = defineProps({
   ficha: {
@@ -197,7 +219,7 @@ const props = defineProps({
     required: true
   },
   classesDoPersonagem: {
-    type: Array,
+    type: Array as () => NivelClasse[],
     default: () => []
   },
   vidaMaximaCalculada: {
@@ -215,6 +237,12 @@ const emit = defineEmits(['alterarValor', 'salvarRecursos'])
 // Cria referências locais para vida e mana para two-way binding
 const vida = ref((props.ficha as any).vida_atual)
 const mana = ref((props.ficha as any).mana_atual)
+
+// Função para lidar com a atualização do nível
+function handleNivelAtualizado() {
+  // Apenas emite evento de atualização de recursos para garantir sincronização
+  emit('salvarRecursos')
+}
 
 // Observa mudanças na ficha para atualizar as refs locais
 watch(() => props.ficha, (newVal) => {
