@@ -4,14 +4,14 @@
     <nav class="navbar mb-4">
       <a 
         class="button" 
-        :class="{ 'is-link': activeTab === 'combate' }" 
+        :class="{ 'is-active': activeTab === 'combate' }" 
         @click="selecionarAba('combate')"
       >
         Combate
       </a>
       <a 
         class="button ml-2" 
-        :class="{ 'is-link': activeTab === 'habilidades' }" 
+        :class="{ 'is-active': activeTab === 'habilidades' }" 
         @click="selecionarAba('habilidades')"
       >
         Habilidades
@@ -46,7 +46,7 @@
         </div>
         <div class="control">
           <button class="button is-light">
-            <span>Buscar ataque</span>
+            <span>Buscar</span>
           </button>
         </div>
       </div>
@@ -67,15 +67,27 @@
                 <li><strong>Perícia:</strong> {{ ataque.pericia?.nome }}</li>
                 <li><strong>Dano:</strong> {{ ataque.dano }} ({{ ataque.tipo_dano }})</li>
               </ul>
+              
+              <!-- Descrição do ataque (mostra/oculta conforme estado) -->
+              <div v-if="descricoesVisiveis[ataque.id]" class="mt-4">
+                <h5 class="title is-6">Descrição:</h5>
+                <p class="content">
+                  {{ ataque.descricao || 'Nenhuma descrição disponível para este ataque.' }}
+                </p>
+              </div>
+              
               <div class="level" style="margin-top: 20px;">
                 <div class="level-left">
-                  <button class="button is-small is-danger is-dark">
+                  <button class="button is-small is-danger ">
                     <span>Excluir ataque</span>
                   </button>
                 </div>
                 <div class="level-right">
-                  <button class="button is-small is-light">
-                    <span>Mostrar descrição</span>
+                  <button 
+                    class="button is-small is-dark"
+                    @click="toggleDescricaoAtaque(ataque.id)"
+                  >
+                    <span>{{ descricoesVisiveis[ataque.id] ? 'Ocultar descrição' : 'Mostrar descrição' }}</span>
                   </button>
                 </div>
               </div>
@@ -97,7 +109,7 @@
         </div>
         <div class="control">
           <button class="button is-light">
-            <span>Buscar habilidade</span>
+            <span>Buscar</span>
           </button>
         </div>
       </div>
@@ -119,7 +131,7 @@
               </p>
               <div class="level" style="margin-top: 20px;">
                 <div class="level-left">
-                  <button class="button is-small is-danger is-dark">
+                  <button class="button is-small is-danger">
                     <span>Remover habilidade</span>
                   </button>
                 </div>
@@ -136,7 +148,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, ref } from 'vue'
 
 const props = defineProps({
   ficha: {
@@ -153,6 +165,7 @@ const emit = defineEmits(['selecionarAba'])
 
 const filtroAtaque = ref('')
 const filtroHabilidade = ref('')
+const descricoesVisiveis = ref<{[key: number]: boolean}>({})
 
 const ataquesFilterados = computed(() => {
   if (!props.ficha.ataques) return []
@@ -176,6 +189,10 @@ const habilidadesFilteradas = computed(() => {
 
 function selecionarAba(aba: string) {
   emit('selecionarAba', aba)
+}
+
+function toggleDescricaoAtaque(ataqueId: number) {
+  descricoesVisiveis.value[ataqueId] = !descricoesVisiveis.value[ataqueId]
 }
 </script>
 
