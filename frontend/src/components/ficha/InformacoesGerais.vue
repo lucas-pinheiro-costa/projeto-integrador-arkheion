@@ -16,7 +16,7 @@
     <SubirNivelModal 
       :is-open="modalNivelAberto" 
       :ficha="ficha as any"
-      @close="modalNivelAberto = false"
+      @close="fecharModalNivel"
       @nivel-atualizado="handleNivelAtualizado"
     />
     
@@ -197,9 +197,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { fichaService } from '@/services/api.service'
+import { computed, onMounted, ref, watch } from 'vue'
 import SubirNivelModal from './SubirNivelModal.vue'
-import type { NivelClasseFicha } from '@/models'
 
 // Estado para controlar o modal
 const modalNivelAberto = ref(false)
@@ -238,9 +238,32 @@ const emit = defineEmits(['alterarValor', 'salvarRecursos'])
 const vida = ref((props.ficha as any).vida_atual)
 const mana = ref((props.ficha as any).mana_atual)
 
+// Função para fechar o modal de nível
+function fecharModalNivel() {
+  console.log('Fechando modal de nível')
+  modalNivelAberto.value = false
+}
+
 // Função para lidar com a atualização do nível
-function handleNivelAtualizado() {
-  // Apenas emite evento de atualização de recursos para garantir sincronização
+async function handleNivelAtualizado(dados?: any) {
+  console.log('Nível atualizado:', dados)
+  
+  // Verificar e corrigir o nível da ficha se necessário
+  if (props.ficha?.id) {
+    try {
+      const resultado = await fichaService.atualizarNivelPelasSomas(props.ficha.id);
+      if (!resultado.success && resultado.message) {
+        console.warn(`Nível não foi atualizado: ${resultado.message}`);
+      }
+    } catch (error) {
+      // Silenciamos o erro completo para evitar poluir o console
+      console.warn('Não foi possível atualizar o nível da ficha');
+    }
+  }
+  
+  // Fecha o modal após receber o evento de atualização
+  modalNivelAberto.value = false
+  // Emite evento para garantir sincronização dos recursos
   emit('salvarRecursos')
 }
 
@@ -268,6 +291,21 @@ function alterarValor(campo: string, valor: number) {
 function emitSalvarRecursos() {
   emit('salvarRecursos')
 }
+
+// Verificar o nível do personagem quando o componente for montado
+onMounted(async () => {
+  if (props.ficha?.id) {
+    try {
+      const resultado = await fichaService.atualizarNivelPelasSomas(props.ficha.id);
+      if (!resultado.success && resultado.message) {
+        console.warn(`Nível não foi atualizado no carregamento: ${resultado.message}`);
+      }
+    } catch (error) {
+      // Silenciamos o erro completo para evitar poluir o console
+      console.warn('Não foi possível verificar/atualizar o nível do personagem');
+    }
+  }
+})
 </script>
 
 <style scoped>

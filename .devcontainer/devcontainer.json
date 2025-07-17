@@ -1,5 +1,5 @@
 {
-  "name": "Node.js & TypeScript with Python",
+  "name": "Vue.js & TypeScript with Python",
   "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
   
   "features": {
@@ -13,12 +13,11 @@
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
 
-  "forwardPorts": [4200, 5173, 8000],
-  "runArgs": ["-p", "4200:4200", "-p", "5173:5173", "-p", "8000:8000"],
+  "forwardPorts": [5173, 8000],
+  "runArgs": ["-p", "5173:5173", "-p", "8000:8000"],
   "customizations": {
     "vscode": {
       "extensions": [
-        "Angular.ng-template", 
         "esbenp.prettier-vscode", 
         "dbaeumer.vscode-eslint",
         "Vue.volar",
@@ -46,7 +45,7 @@
     "DJANGO_SETTINGS_MODULE": "arkheion.settings",
     "PYTHONPATH": "/workspaces/Arkheion/arkheion"
   },
-  "postCreateCommand": "npm install -g @angular/cli@19 && cd /workspaces/Arkheion/frontend/angular/frontend && npm install && cd /workspaces/Arkheion/frontend/vue/frontend && npm install && cd /workspaces/Arkheion/arkheion && pip3 install -r requirements.txt && python3 manage.py migrate",
+  "postCreateCommand": "cd /workspaces/Arkheion/frontend && npm install && cd /workspaces/Arkheion/arkheion && pip3 install -r requirements.txt && python3 manage.py migrate",
 
   "workspaceFolder": "/workspaces/Arkheion"
 }

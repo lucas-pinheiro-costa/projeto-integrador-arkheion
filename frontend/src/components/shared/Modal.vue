@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { watch } from 'vue';
 
 const props = defineProps({
   title: {
@@ -35,6 +35,7 @@ const props = defineProps({
 const emit = defineEmits(['close']);
 
 function close() {
+  console.log('Modal: fechando via botão de fechar');
   emit('close');
 }
 
