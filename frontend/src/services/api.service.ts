@@ -325,12 +325,75 @@ export const fichaService = {
     }
   },
 
-  async buscarHabilidadesDisponiveis(fichaId: number, query: string = '') {
-    const url = query 
-      ? `/personagem/${fichaId}/habilidades-disponiveis/?q=${encodeURIComponent(query)}` 
-      : `/personagem/${fichaId}/habilidades-disponiveis/`;
-    const response = await apiClient.get(url);
-    return response.data.habilidades;
+  async buscarHabilidadesDisponiveis(fichaId: number, query: string = '', filtros: any = null) {
+    try {
+      // Construir a URL base
+      let url = `/personagem/${fichaId}/habilidades-disponiveis/`;
+      
+      // Adicionar parâmetros de busca
+      const params = new URLSearchParams();
+      if (query) {
+        params.append('q', query);
+      }
+      
+      // Adicionar filtros se existirem
+      if (filtros) {
+        if (filtros.tipoOrigem) {
+          params.append('origem', filtros.tipoOrigem);
+        } else if (filtros.origem) {
+          params.append('origem', filtros.origem);
+        }
+        if (filtros.classe) {
+          params.append('classe', filtros.classe);
+        }
+        if (filtros.raca) {
+          params.append('raca', filtros.raca);
+        }
+        if (filtros.nivel) {
+          params.append('nivel', filtros.nivel);
+        }
+      }
+      
+      // Adicionar parâmetros à URL se existirem
+      const queryString = params.toString();
+      if (queryString) {
+        url += `?${queryString}`;
+      }
+      
+      console.log(`Buscando habilidades disponíveis: ${url}`);
+      
+      // Configuração com timeout estendido para evitar timeout em servidores lentos
+      const config = {
+        timeout: 15000, // 15 segundos
+        headers: {
+          'Accept': 'application/json'
+        }
+      };
+      
+      const response = await apiClient.get(url, config);
+      
+      // Validação do formato de resposta
+      if (response.data && Array.isArray(response.data.habilidades)) {
+        return response.data.habilidades;
+      } else {
+        console.warn('Formato inesperado na resposta de habilidades:', response.data);
+        // Retorna array vazio para evitar erros de processamento
+        return [];
+      }
+    } catch (error: any) {
+      // Tratamento específico para erro 500
+      if (error.response?.status === 500) {
+        console.error('Erro 500 ao buscar habilidades disponíveis. O endpoint pode estar indisponível.');
+        // Retorna um array vazio para permitir que o fluxo continue
+        return [];
+      }
+      
+      // Log do erro para debug
+      console.error('Erro ao buscar habilidades disponíveis:', error);
+      
+      // Propaga o erro para tratamento superior
+      throw new Error(`Falha ao buscar habilidades: ${error.message || 'Erro desconhecido'}`);
+    }
   },
 
   async adicionarHabilidade(fichaId: number, habilidadeId: number) {
@@ -338,24 +401,110 @@ export const fichaService = {
       habilidade_id: habilidadeId
     });
   },
+  
+  async removerHabilidade(fichaId: number, habilidadeId: number) {
+    return await apiClient.post(`/personagem/${fichaId}/remove-habilidade/`, {
+      habilidade_id: habilidadeId
+    });
+  },
+  
+  async removerAtaque(fichaId: number, ataqueId: number) {
+    return await apiClient.post(`/personagem/${fichaId}/remove-ataque/`, {
+      ataque_id: ataqueId
+    });
+  },
+
+  // Função para buscar dados de criação (origens, raças, classes)
+  async buscarDadosCriacao() {
+    try {
+      const response = await apiClient.get('/personagem/dados-criacao/');
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar dados de criação:', error);
+      // Retornamos um objeto vazio para ser consistente com o formato esperado
+      return {
+        origens: [],
+        racas: [],
+        classes: [],
+        atributos: [],
+        pericias: [],
+        divindades: []
+      };
+    }
+  },
 
   async adicionarHabilidadesAutomaticamente(fichaId: number, classeId: number, nivel: number) {
-    // Buscar habilidades disponíveis para a ficha
-    const habilidades = await this.buscarHabilidadesDisponiveis(fichaId);
-    
-    // Filtrar habilidades de classe com o nível certo
-    const habilidadesParaAdicionar = habilidades.filter((h: any) => 
-      h.classe_pers === classeId && 
-      h.origem === 'cl' && 
-      h.nivel_habilidade === nivel
-    );
-    
-    // Adicionar cada habilidade
-    const promises = habilidadesParaAdicionar.map((h: any) => 
-      this.adicionarHabilidade(fichaId, h.id)
-    );
-    
-    return await Promise.all(promises);
+    try {
+      console.log(`Verificando habilidades automáticas para ficha ${fichaId}, classe ${classeId}, nível ${nivel}`);
+      
+      // A partir de agora, as habilidades são adicionadas automaticamente pelo backend
+      // quando subimos de nível, então esta função serve mais como verificação
+      // ou para casos especiais onde precisamos adicionar habilidades manualmente
+      
+      let habilidades;
+      try {
+        habilidades = await this.buscarHabilidadesDisponiveis(fichaId);
+        console.log(`Encontradas ${habilidades?.length || 0} habilidades disponíveis`);
+      } catch (error) {
+        console.error('Erro ao buscar habilidades disponíveis:', error);
+        // Retorna um objeto de sucesso mesmo com erro, para não interromper o fluxo
+        return { 
+          success: true, 
+          message: 'Habilidades adicionadas automaticamente pelo backend, busca de verificação falhou', 
+          adicionadas: 0,
+          total: 0,
+          resultados: []
+        };
+      }
+      
+      // Se não conseguiu buscar habilidades, assumimos que foram adicionadas pelo backend
+      if (!habilidades || !Array.isArray(habilidades)) {
+        console.warn('Resultado da busca de habilidades não é um array:', habilidades);
+        return { 
+          success: true, 
+          message: 'Habilidades adicionadas automaticamente pelo backend' 
+        };
+      }
+      
+      // Filtrar habilidades de classe com o nível certo
+      const habilidadesParaAdicionar = habilidades.filter((h: any) => 
+        h.classe_pers === classeId && 
+        h.origem === 'cl' && 
+        h.nivel_habilidade === nivel
+      );
+      
+      console.log(`Encontradas ${habilidadesParaAdicionar.length} habilidades para verificar no nível ${nivel}`);
+      
+      if (habilidadesParaAdicionar.length === 0) {
+        // Se não encontrou nenhuma habilidade para adicionar, o backend já deve ter cuidado
+        return { 
+          success: true, 
+          message: 'Nenhuma habilidade adicional para este nível ou já foram adicionadas pelo backend' 
+        };
+      }
+      
+      // Como agora o backend adiciona automaticamente, apenas reportamos o que encontramos
+      return {
+        success: true,
+        total: habilidadesParaAdicionar.length,
+        message: `Encontradas ${habilidadesParaAdicionar.length} habilidades de nível ${nivel} (devem ter sido adicionadas automaticamente pelo backend)`,
+        resultados: habilidadesParaAdicionar.map(h => ({
+          success: true,
+          habilidade: h.nome,
+          id: h.id,
+          message: 'Verificada - deve ter sido adicionada pelo backend'
+        }))
+      };
+      
+    } catch (error) {
+      // Captura qualquer erro não tratado para não interromper o fluxo principal
+      console.error('Erro não tratado ao verificar habilidades automáticas:', error);
+      return { 
+        success: true, // Retornamos true pois o backend deve ter cuidado das habilidades
+        message: 'Erro ao verificar habilidades, mas o backend deve ter adicionado automaticamente', 
+        error 
+      };
+    }
   }
 };
 

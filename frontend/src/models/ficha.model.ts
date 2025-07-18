@@ -1,5 +1,5 @@
 import type { User } from './core.model';
-import { Atributo, Pericia, Raca, Origem, Divindade, Classe, Habilidade, Ataque, AtributoNome, PericiaNome } from './core.model';
+import { Ataque, Atributo, AtributoNome, Classe, Divindade, Habilidade, Origem, Pericia, Raca } from './core.model';
 
 // --- Modelos de Relação (Through Models) da Ficha ---
 export class AtributoFicha {
@@ -72,14 +72,33 @@ export class Ficha {
 
   constructor(data: Partial<Ficha> = {}) {
     Object.assign(this, data);
+    
+    // Mapeamento padronizado
     if (data.atributosFicha) this.atributosFicha = data.atributosFicha.map(a => new AtributoFicha(a));
     if (data.habilidades) this.habilidades = data.habilidades.map(h => new Habilidade(h));
     if (data.racas) this.racas = data.racas.map(r => new Raca(r));
     if (data.origens) this.origens = data.origens.map(o => new Origem(o));
-    if (data.niveisClasse) this.niveisClasse = data.niveisClasse.map(nc => new NivelClasseFicha(nc));
     if (data.ataques) this.ataques = data.ataques.map(a => new Ataque(a));
     if (data.periciasTreinadas) this.periciasTreinadas = data.periciasTreinadas.map(p => new PericiaTreinada(p));
     if (data.divindade) this.divindade = new Divindade(data.divindade);
+    
+    // Tratamento especial para níveis de classe que podem vir em diferentes formatos
+    // Primeiro tentamos o formato normalizado do modelo
+    if (data.niveisClasse) {
+      this.niveisClasse = data.niveisClasse.map(nc => new NivelClasseFicha(nc));
+    } 
+    // Depois verificamos o formato da API (snake_case)
+    else if ((data as any).niveis_classes) {
+      this.niveisClasse = (data as any).niveis_classes.map((nc: any) => new NivelClasseFicha(nc));
+    }
+    // Por último tentamos o formato do Django ORM
+    else if ((data as any).nivelclasseficha_set) {
+      this.niveisClasse = (data as any).nivelclasseficha_set.map((nc: any) => new NivelClasseFicha(nc));
+    }
+    // Se não encontramos em nenhum dos formatos, inicializamos como array vazio
+    else {
+      this.niveisClasse = [];
+    }
   }
 
   get vidaMaxima(): number {

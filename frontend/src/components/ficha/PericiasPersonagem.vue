@@ -5,12 +5,12 @@
       <strong class="title is-5">Resistências</strong>
       <div v-if="resistencias.length > 0">
         <ul>
-          <li v-for="pericia in resistencias" :key="pericia.id" class="mt-2">
+          <li v-for="(pericia, index) in resistencias" :key="pericia?.id || index" class="mt-2">
             <article class="box py-2">
               <div class="level">
                 <div class="level-left">
                   <span class="is-size-7">
-                    <strong>{{ pericia.pericia?.nome }}</strong>
+                    <strong>{{ pericia?.pericia?.nome }}</strong>
                   </span>
                 </div>
                 <div class="level-item">
@@ -53,12 +53,12 @@
       <strong class="title is-5">Perícias</strong>
       <div v-if="outrasPericias.length > 0">
         <ul>
-          <li v-for="pericia in outrasPericias" :key="pericia.id" class="mt-2">
+          <li v-for="(pericia, index) in outrasPericias" :key="pericia?.id || index" class="mt-2">
             <article class="box py-2">
               <div class="level">
                 <div class="level-left">
                   <span class="is-size-7">
-                    <strong>{{ pericia.pericia?.nome }}</strong>
+                    <strong>{{ pericia?.pericia?.nome }}</strong>
                   </span>
                 </div>
                 <div class="level-item">
@@ -101,18 +101,30 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
-import { useFichaStore } from '@/stores/ficha.store'
+import { useFichaStore } from '@/stores/ficha.store';
+import { onMounted, watch } from 'vue';
 
 const fichaStore = useFichaStore()
 
+interface Pericia {
+  id: number;
+  pericia: {
+    nome: string;
+    [key: string]: any;
+  };
+  treinado: boolean;
+  bonus_adicional: number;
+  valor_calculado?: number;
+  [key: string]: any;
+}
+
 const props = defineProps({
   resistencias: {
-    type: Array,
+    type: Array as () => Pericia[],
     default: () => []
   },
   outrasPericias: {
-    type: Array,
+    type: Array as () => Pericia[],
     default: () => []
   }
 })

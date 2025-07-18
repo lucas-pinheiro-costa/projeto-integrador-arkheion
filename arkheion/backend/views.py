@@ -341,7 +341,7 @@ class FichaViewSet(viewsets.ModelViewSet):
             
             # Associar habilidades automáticas
             # Habilidades de nível 1 da classe
-            habilidades_classe = Habilidade.objects.filter(classe_pers=classe, origem='cl')
+            habilidades_classe = Habilidade.objects.filter(classe_pers=classe, origem='cl', nivel_habilidade=1)
             for habilidade in habilidades_classe:
                 ficha.habilidades.add(habilidade)
             
@@ -555,10 +555,37 @@ class FichaViewSet(viewsets.ModelViewSet):
             nivel_classe = NivelClasseFicha.objects.filter(ficha=ficha).first()
             if nivel_classe:
                 nivel_classe.nivel += 1
+                novo_nivel = nivel_classe.nivel
                 nivel_classe.save()
+                
+                # Adicionar automaticamente habilidades de classe do novo nível
+                habilidades_adicionadas = []
+                try:
+                    # Buscar habilidades da classe para o novo nível
+                    habilidades_classe_nivel = Habilidade.objects.filter(
+                        classe_pers=nivel_classe.classe,
+                        origem='cl',
+                        nivel_habilidade=novo_nivel
+                    )
+                    
+                    for habilidade in habilidades_classe_nivel:
+                        # Verificar se a habilidade já está na ficha
+                        if not ficha.habilidades.filter(id=habilidade.id).exists():
+                            ficha.habilidades.add(habilidade)
+                            habilidades_adicionadas.append({
+                                'id': habilidade.id,
+                                'nome': habilidade.nome,
+                                'nivel': habilidade.nivel_habilidade
+                            })
+                    
+                except Exception as hab_error:
+                    # Se houver erro ao adicionar habilidades, apenas loga mas não falha a operação
+                    print(f"Erro ao adicionar habilidades automáticas: {str(hab_error)}")
                 
                 return Response({
                     "message": f"Nível da classe {nivel_classe.classe.nome} aumentado para {nivel_classe.nivel}!",
+                    "habilidades_adicionadas": habilidades_adicionadas,
+                    "total_habilidades_adicionadas": len(habilidades_adicionadas),
                     "ficha": self.get_serializer(ficha).data
                 }, status=status.HTTP_200_OK)
             else:
@@ -611,8 +638,35 @@ class FichaViewSet(viewsets.ModelViewSet):
             ficha.nivel += nivel
             ficha.save()
             
+            # Adicionar automaticamente habilidades de classe de nível 1 (ou do nível inicial especificado)
+            habilidades_adicionadas = []
+            try:
+                # Buscar habilidades da classe para os níveis de 1 até o nível especificado
+                for nivel_hab in range(1, nivel + 1):
+                    habilidades_classe_nivel = Habilidade.objects.filter(
+                        classe_pers=classe,
+                        origem='cl',
+                        nivel_habilidade=nivel_hab
+                    )
+                    
+                    for habilidade in habilidades_classe_nivel:
+                        # Verificar se a habilidade já está na ficha
+                        if not ficha.habilidades.filter(id=habilidade.id).exists():
+                            ficha.habilidades.add(habilidade)
+                            habilidades_adicionadas.append({
+                                'id': habilidade.id,
+                                'nome': habilidade.nome,
+                                'nivel': habilidade.nivel_habilidade
+                            })
+                
+            except Exception as hab_error:
+                # Se houver erro ao adicionar habilidades, apenas loga mas não falha a operação
+                print(f"Erro ao adicionar habilidades automáticas: {str(hab_error)}")
+            
             return Response({
                 "message": f"Nova classe '{classe.nome}' adicionada com sucesso!",
+                "habilidades_adicionadas": habilidades_adicionadas,
+                "total_habilidades_adicionadas": len(habilidades_adicionadas),
                 "ficha": self.get_serializer(ficha).data
             }, status=status.HTTP_200_OK)
             
@@ -642,14 +696,41 @@ class FichaViewSet(viewsets.ModelViewSet):
             
             # Aumenta o nível da classe
             nivel_classe.nivel += 1
+            novo_nivel = nivel_classe.nivel
             nivel_classe.save()
             
             # Aumenta o nível do personagem
             ficha.nivel += 1
             ficha.save()
             
+            # Adicionar automaticamente habilidades de classe do novo nível
+            habilidades_adicionadas = []
+            try:
+                # Buscar habilidades da classe para o novo nível
+                habilidades_classe_nivel = Habilidade.objects.filter(
+                    classe_pers_id=classe_id,
+                    origem='cl',
+                    nivel_habilidade=novo_nivel
+                )
+                
+                for habilidade in habilidades_classe_nivel:
+                    # Verificar se a habilidade já está na ficha
+                    if not ficha.habilidades.filter(id=habilidade.id).exists():
+                        ficha.habilidades.add(habilidade)
+                        habilidades_adicionadas.append({
+                            'id': habilidade.id,
+                            'nome': habilidade.nome,
+                            'nivel': habilidade.nivel_habilidade
+                        })
+                
+            except Exception as hab_error:
+                # Se houver erro ao adicionar habilidades, apenas loga mas não falha a operação
+                print(f"Erro ao adicionar habilidades automáticas: {str(hab_error)}")
+            
             return Response({
                 "message": f"Nível da classe '{nivel_classe.classe.nome}' aumentado para {nivel_classe.nivel}!",
+                "habilidades_adicionadas": habilidades_adicionadas,
+                "total_habilidades_adicionadas": len(habilidades_adicionadas),
                 "ficha": self.get_serializer(ficha).data
             }, status=status.HTTP_200_OK)
             
@@ -745,7 +826,7 @@ class FichaViewSet(viewsets.ModelViewSet):
             
             # 5. Habilidades de destino da divindade (origem='de')
             if divindade_ficha:
-                condicoes |= Q(divindade_concedida=divindade_ficha, origem='de')
+                condicoes |= Q(divindade_pers=divindade_ficha, origem='de')
             
             # 6. Habilidades de tormenta se a raça for lefou
             raca_lefou_existe = ficha.racas.filter(nome__iexact='lefou').exists()

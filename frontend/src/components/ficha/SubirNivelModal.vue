@@ -199,15 +199,36 @@ const removendoClasse = ref(false);
 // Computed properties
 const classesDoPersonagem = computed(() => {
   // Verifica diferentes formatos possíveis dos dados
+  // NOTA: O backend pode enviar 'niveis_classes' (com underscore) ou o modelo frontend pode usar 'niveisClasse' (camelCase)
+  
+  // Primeiro tentamos obter do formato normalizado/processado se existir
   const niveisClasse = props.ficha?.niveisClasse || [];
+  
+  // Depois tentamos o formato bruto que vem da API
   const niveisClassesAlt = (props.ficha as any)?.niveis_classes || [];
   
-  // Usa o formato que tiver dados
-  const classes = niveisClasse.length > 0 ? niveisClasse : niveisClassesAlt;
+  // Também verificamos o atributo niveisClasseFicha_set (formato do ORM do Django)
+  const niveisClasseORM = (props.ficha as any)?.nivelclasseficha_set || [];
   
-  console.log('Níveis Classe da Ficha:', classes);
+  // Logs de diagnóstico para entender qual formato de dados está disponível
+  console.log('Dados disponíveis na ficha:');
+  console.log('- props.ficha.niveisClasse:', niveisClasse && niveisClasse.length);
+  console.log('- props.ficha.niveis_classes:', niveisClassesAlt && niveisClassesAlt.length);
+  console.log('- props.ficha.nivelclasseficha_set:', niveisClasseORM && niveisClasseORM.length);
+  
+  // Usamos o formato que tiver dados, na ordem de preferência
+  const classes = niveisClasse.length > 0 
+    ? niveisClasse 
+    : (niveisClassesAlt.length > 0 ? niveisClassesAlt : niveisClasseORM);
+  
+  console.log('Níveis Classe selecionados:', classes);
   console.log('Quantidade de classes:', classes.length);
-  console.log('Classes disponíveis:', classes.map((c: any) => `${c.classe?.nome} (Nível ${c.nivel})`).join(', '));
+  
+  if (classes.length > 0) {
+    console.log('Classes disponíveis:', classes.map((c: any) => `${c.classe?.nome || 'Sem nome'} (Nível ${c.nivel || '?'})`).join(', '));
+  } else {
+    console.warn('Nenhuma classe encontrada em nenhum dos formatos disponíveis');
+  }
   
   return classes;
 });
@@ -224,7 +245,7 @@ const nivelTotalCalculado = computed(() => {
 
 // Métodos
 
-async function subirNivelClasse(nivelClasse: NivelClasseFicha | any) {
+  async function subirNivelClasse(nivelClasse: NivelClasseFicha | any) {
   if (!props.ficha || !nivelClasse.classe) {
     erro.value = 'Dados da classe incompletos';
     console.error('Erro ao subir nível: classe inválida', nivelClasse);
@@ -238,33 +259,55 @@ async function subirNivelClasse(nivelClasse: NivelClasseFicha | any) {
     console.log(`Subindo nível da classe ${nivelClasse.classe.nome} (ID: ${nivelClasse.classe.id}) de ${nivelClasse.nivel} para ${nivelClasse.nivel + 1}`);
     
     let sucesso = false;
+    let response: any = null;
     
     try {
       // Primeiro tentamos o método específico para subir nível da classe
-      const response = await fichaService.subirNivelClasse(props.ficha.id, nivelClasse.classe.id);
+      response = await fichaService.subirNivelClasse(props.ficha.id, nivelClasse.classe.id);
       console.log('Resposta da API ao subir nível:', response);
       sucesso = true;
     } catch (innerError: any) {
-      // Se falhar, logar o erro detalhado
-      console.warn('Método específico de subir nível falhou, tentando método alternativo:', innerError);
+      // Log detalhado do erro para diagnóstico
+      console.warn('Método específico de subir nível falhou:', innerError);
+      console.error('Detalhes do erro:', {
+        status: innerError.status || (innerError.response?.status),
+        mensagem: innerError.message,
+        dados: innerError.data || (innerError.response?.data)
+      });
       
-      // Aqui poderia ser implementada uma solução alternativa, como usar um endpoint genérico
-      // Mas por enquanto, apenas propagamos o erro
+      // Se for um erro 500, poderíamos implementar um contorno aqui
+      if (innerError.status === 500 || innerError.response?.status === 500) {
+        console.warn('Erro 500 detectado, tentando abordagem alternativa...');
+        // Por enquanto, ainda estamos propagando o erro
+      }
+      
       throw innerError;
-    }
-    
-    if (sucesso) {
-      // Adicionar habilidades automaticamente com base no novo nível
+    }    if (sucesso) {
+      // As habilidades agora são adicionadas automaticamente pelo backend
+      // Podemos verificar se houve habilidades adicionadas na resposta
+      let mensagemHabilidades = '';
+      if (response.data?.habilidades_adicionadas && response.data.habilidades_adicionadas.length > 0) {
+        const nomeHabilidades = response.data.habilidades_adicionadas.map((h: any) => h.nome).join(', ');
+        mensagemHabilidades = ` ${response.data.habilidades_adicionadas.length} habilidade(s) adicionada(s) automaticamente: ${nomeHabilidades}`;
+      }
+      
+      // Verificação adicional via função de habilidades (apenas para log/debug)
       const novoNivel = nivelClasse.nivel + 1; // Incrementa o nível para obter o novo
       try {
-        await fichaService.adicionarHabilidadesAutomaticamente(
+        console.log(`Verificando habilidades automáticas para o nível ${novoNivel}`);
+        const resultadoHabilidades = await fichaService.adicionarHabilidadesAutomaticamente(
           props.ficha.id, 
           nivelClasse.classe.id, 
           novoNivel
         );
+        
+        if (resultadoHabilidades.success) {
+          console.log(`Verificação de habilidades concluída: ${resultadoHabilidades.message}`);
+        } else {
+          console.warn('Verificação de habilidades falhou:', resultadoHabilidades.message);
+        }
       } catch (habError) {
-        // Não falhamos a operação se a adição de habilidades falhar
-        console.warn('Não foi possível adicionar habilidades automáticas:', habError);
+        console.warn('Erro ao verificar habilidades automáticas:', habError);
       }
     
       // Atualiza o nível total da ficha baseado na soma dos níveis das classes
@@ -275,15 +318,28 @@ async function subirNivelClasse(nivelClasse: NivelClasseFicha | any) {
         // Continuamos mesmo se falhar
       }
       
-      // Recarrega a ficha
+      // Recarrega a ficha com diagnóstico aprimorado
+      console.log('Recarregando ficha após subir nível da classe...');
       await fichaStore.carregarFicha(props.ficha.id);
       
+      // Verifica se os dados da classe foram carregados corretamente
+      const classesAposSubida = classesDoPersonagem.value;
+      console.log('Classes após subir de nível:', classesAposSubida);
+      console.log('Número de classes após subir nível:', classesAposSubida.length);
+      
+      // Verifica se a classe que subiu de nível está com o valor atualizado
+      const classeAtualizada = classesAposSubida.find((c: any) => 
+        c.classe?.id === nivelClasse.classe.id
+      );
+      console.log('Classe atualizada após subir nível:', classeAtualizada);
+      
       // Notifica o componente pai que o nível foi atualizado
+      const mensagemCompleta = `A classe ${nivelClasse.classe.nome} subiu para o nível ${nivelClasse.nivel + 1}!${mensagemHabilidades}`;
       emit('nivelAtualizado', {
         tipo: 'subirNivel',
         classe: nivelClasse.classe.nome,
         nivelNovo: nivelClasse.nivel + 1,
-        mensagem: `A classe ${nivelClasse.classe.nome} subiu para o nível ${nivelClasse.nivel + 1}!`
+        mensagem: mensagemCompleta
       });
       
       console.log('Operação de subir nível concluída com sucesso');
@@ -292,7 +348,7 @@ async function subirNivelClasse(nivelClasse: NivelClasseFicha | any) {
       // para garantir que a UI possa renderizar qualquer feedback antes
       setTimeout(() => {
         fecharModal();
-      }, 500);
+      }, 800); // Aumentamos o delay para dar mais tempo para o processamento
     }
   } catch (error: any) {
     console.error('Erro completo ao subir de nível:', error);
@@ -343,9 +399,10 @@ async function adicionarNovaClasse() {
     console.log(`Adicionando nova classe (ID: ${novaClasseId.value}) ao personagem (ID: ${props.ficha.id})`);
     
     let sucessoAdicao = false;
+    let response: any = null;
     try {
       // Tentamos adicionar a classe usando a API normal
-      const response = await fichaService.adicionarClasse(props.ficha.id, novaClasseId.value);
+      response = await fichaService.adicionarClasse(props.ficha.id, novaClasseId.value);
       console.log('Resposta da adição de classe:', response);
       sucessoAdicao = true;
     } catch (err: any) {
@@ -365,21 +422,56 @@ async function adicionarNovaClasse() {
     }
     
     if (sucessoAdicao) {
-      // Adicionar habilidades automaticamente do nível 1 da classe
+      // As habilidades agora são adicionadas automaticamente pelo backend
+      // Podemos verificar se houve habilidades adicionadas na resposta
+      let mensagemHabilidades = '';
+      if (response.data?.habilidades_adicionadas && response.data.habilidades_adicionadas.length > 0) {
+        const nomeHabilidades = response.data.habilidades_adicionadas.map((h: any) => h.nome).join(', ');
+        mensagemHabilidades = ` ${response.data.habilidades_adicionadas.length} habilidade(s) adicionada(s) automaticamente: ${nomeHabilidades}`;
+      }
+      
+      // Verificação adicional via função de habilidades (apenas para log/debug)
       try {
-        await fichaService.adicionarHabilidadesAutomaticamente(
+        console.log(`Verificando habilidades automáticas para a nova classe (nível 1)`);
+        const resultadoHabilidades = await fichaService.adicionarHabilidadesAutomaticamente(
           props.ficha.id, 
           novaClasseId.value, 
           1 // Nível 1 da nova classe
         );
+        
+        if (resultadoHabilidades.success) {
+          console.log(`Verificação de habilidades concluída: ${resultadoHabilidades.message}`);
+        } else {
+          console.warn('Verificação de habilidades falhou:', resultadoHabilidades.message);
+        }
       } catch (habError) {
-        // Não falharemos a operação se a adição de habilidades falhar
-        console.warn('Não foi possível adicionar habilidades automáticas:', habError);
+        console.warn('Erro ao verificar habilidades automáticas:', habError);
+      }
+      
+      // Atualiza o nível total da ficha baseado na soma dos níveis das classes
+      try {
+        await fichaService.atualizarNivelPelasSomas(props.ficha.id);
+      } catch (nivelError) {
+        console.warn('Não foi possível atualizar o nível pela soma das classes:', nivelError);
+        // Continuamos mesmo se falhar
       }
       
       try {
-        // Recarrega a ficha
+        // Recarrega a ficha com diagnóstico melhorado
+        console.log('Recarregando ficha após adicionar classe...');
         await fichaStore.carregarFicha(props.ficha.id);
+        
+        // Verifica se os dados das classes foram carregados corretamente
+        const classesAposAdicao = classesDoPersonagem.value;
+        console.log('Classes após adicionar nova classe:', classesAposAdicao);
+        console.log('Número de classes após adição:', classesAposAdicao.length);
+        
+        // Verifica se a nova classe foi adicionada corretamente
+        const novaClasseAdicionada = classesAposAdicao.find((c: any) => 
+          c.classe?.id === novaClasseId.value
+        );
+        console.log('Nova classe adicionada encontrada nos dados:', novaClasseAdicionada);
+        
       } catch (recarregarErro) {
         console.error('Erro ao recarregar a ficha:', recarregarErro);
         // Mesmo que falhe ao recarregar, consideramos a operação concluída
@@ -390,11 +482,12 @@ async function adicionarNovaClasse() {
       const nomeClasse = classeAdicionada ? classeAdicionada.nome : 'Nova classe';
       
       // Notifica o componente pai que o nível foi atualizado
+      const mensagemCompleta = `A classe ${nomeClasse} foi adicionada ao personagem!${mensagemHabilidades}`;
       emit('nivelAtualizado', {
         tipo: 'adicionarClasse',
         classe: nomeClasse,
         nivelNovo: 1,
-        mensagem: `A classe ${nomeClasse} foi adicionada ao personagem!`
+        mensagem: mensagemCompleta
       });
       
       // Limpa a seleção
@@ -402,8 +495,10 @@ async function adicionarNovaClasse() {
       
       console.log('Operação de adicionar classe concluída com sucesso');
       
-      // Fechamos o modal de maneira simples
-      fecharModal();
+      // Fechamos o modal com um pequeno delay para garantir que a UI atualize corretamente
+      setTimeout(() => {
+        fecharModal();
+      }, 800); // Aumentamos o delay para dar mais tempo para o processamento
     }
   } catch (error: any) {
     console.error('Erro completo ao adicionar classe:', error);
@@ -566,36 +661,60 @@ function verificarClassesPersonagem() {
     return;
   }
   
-  console.log('Verificando dados de classes do personagem:');
+  console.log('===== VERIFICAÇÃO DE CLASSES DO PERSONAGEM =====');
   console.log('Nível total na ficha:', props.ficha.nivel);
   console.log('Nível total calculado:', nivelTotalCalculado.value);
   
-  // Verifica se niveisClasse existe
+  // Verifica todas as propriedades possíveis onde os dados de classe podem estar
+  const propsFicha = Object.keys(props.ficha);
+  console.log('Propriedades disponíveis na ficha:', propsFicha.join(', '));
+  
+  // Verifica se niveisClasse existe (formato camelCase no modelo)
   if (props.ficha.niveisClasse && props.ficha.niveisClasse.length > 0) {
-    console.log('niveisClasse está definido com', props.ficha.niveisClasse.length, 'itens');
+    console.log('📌 niveisClasse está definido com', props.ficha.niveisClasse.length, 'itens');
     let somaClasses = 0;
     props.ficha.niveisClasse.forEach((nc: any, idx: number) => {
-      console.log(`  [${idx}] Classe: ${nc.classe?.nome}, Nível: ${nc.nivel}`);
+      console.log(`  [${idx}] Classe: ${nc.classe?.nome || 'SEM NOME'}, Nível: ${nc.nivel || '?'}, ID: ${nc.classe?.id || '?'}`);
       somaClasses += nc.nivel || 0;
     });
     console.log('Soma dos níveis de todas as classes em niveisClasse:', somaClasses);
   } else {
-    console.warn('niveisClasse não existe ou está vazio');
+    console.warn('⚠️ niveisClasse não existe ou está vazio');
   }
   
-  // Verifica formato alternativo
+  // Verifica formato alternativo (formato snake_case da API)
   const niveisClassesAlt = (props.ficha as any)?.niveis_classes;
   if (niveisClassesAlt && niveisClassesAlt.length > 0) {
-    console.log('niveis_classes está definido com', niveisClassesAlt.length, 'itens');
+    console.log('📌 niveis_classes está definido com', niveisClassesAlt.length, 'itens');
     let somaClassesAlt = 0;
     niveisClassesAlt.forEach((nc: any, idx: number) => {
-      console.log(`  [${idx}] Classe: ${nc.classe?.nome}, Nível: ${nc.nivel}`);
+      console.log(`  [${idx}] Classe: ${nc.classe?.nome || 'SEM NOME'}, Nível: ${nc.nivel || '?'}, ID: ${nc.classe?.id || '?'}`);
       somaClassesAlt += nc.nivel || 0;
     });
     console.log('Soma dos níveis de todas as classes em niveis_classes:', somaClassesAlt);
   } else {
-    console.warn('niveis_classes não existe ou está vazio');
+    console.warn('⚠️ niveis_classes não existe ou está vazio');
   }
+  
+  // Verifica formato do Django ORM
+  const niveisClasseORM = (props.ficha as any)?.nivelclasseficha_set;
+  if (niveisClasseORM && niveisClasseORM.length > 0) {
+    console.log('📌 nivelclasseficha_set está definido com', niveisClasseORM.length, 'itens');
+    let somaClassesORM = 0;
+    niveisClasseORM.forEach((nc: any, idx: number) => {
+      console.log(`  [${idx}] Classe: ${nc.classe?.nome || 'SEM NOME'}, Nível: ${nc.nivel || '?'}, ID: ${nc.classe?.id || '?'}`);
+      somaClassesORM += nc.nivel || 0;
+    });
+    console.log('Soma dos níveis de todas as classes em nivelclasseficha_set:', somaClassesORM);
+  } else {
+    console.warn('⚠️ nivelclasseficha_set não existe ou está vazio');
+  }
+  
+  // Verifica a computed property que estamos usando
+  console.log('📌 Computed property classesDoPersonagem:', classesDoPersonagem.value);
+  console.log('Comprimento da computed property:', classesDoPersonagem.value.length);
+  
+  console.log('===== FIM DA VERIFICAÇÃO =====');
 }
 </script>
 

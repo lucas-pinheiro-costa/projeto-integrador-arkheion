@@ -45,6 +45,7 @@
             :ficha="fichaStore.ficha"
             :active-tab="fichaStore.activeTab"
             @selecionar-aba="fichaStore.selecionarAba"
+            @atualizar-ficha="recarregarFicha"
           />
         </div>
       </div>
@@ -84,6 +85,17 @@ function atualizarTreinamentoPericia(pericia: any) {
 const debouncedAtualizarBonus = debounce((pericia: any) => {
   fichaStore.atualizarBonusAdicional(pericia)
 }, 1000)
+
+// Função para recarregar a ficha quando ocorrerem alterações importantes
+async function recarregarFicha() {
+  // Recarregar a ficha atual
+  if (fichaStore.ficha?.id) {
+    await fichaStore.carregarFicha(fichaStore.ficha.id);
+    
+    // Recalcular perícias após recarregar
+    fichaStore.recalcularTodasPericias();
+  }
+}
 
 onMounted(async () => {
   // Pega o ID da rota se disponível, senão usa ID fixo como no Angular
