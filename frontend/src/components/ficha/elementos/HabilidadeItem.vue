@@ -1,49 +1,71 @@
 <template>
-  <div class="habilidade-item box mt-4">
-    <div class="habilidade-cabecalho">
-      <div class="habilidade-titulo">
-        <h4 class="title is-5">{{ habilidade.nome }}</h4>
-        <span class="tag ml-2" :class="habilidade.ativo ? 'is-primary' : 'is-info'">
-          {{ habilidade.ativo ? 'Ativa' : 'Passiva' }}
-        </span>
-      </div>
-      <div v-if="showActionButton">
-        <slot name="action-button">
-          <button 
-            v-if="possuiHabilidade" 
-            class="button is-small is-static"
-            disabled
-          >
-            Já adicionada
-          </button>
-          <button 
-            v-else 
-            class="button is-primary is-small" 
-            @click="$emit('adicionar', habilidade)"
-            :class="{'is-loading': isLoading}"
-          >
-            Adicionar
-          </button>
-        </slot>
+  <div class="box mt-4">
+    <div class="mb-3">
+      <div class="columns is-mobile is-vcentered mb-0">
+        <div class="column">
+          <h4 class="title is-5 mb-1">{{ habilidade.nome }}</h4>
+          <p class="is-size-6 has-text-grey is-italic">
+            <span v-if="habilidade">{{ getOrigemDisplay() }}</span>
+            <span v-else>Desconhecido</span>
+          </p>
+        </div>
+        <div class="column is-narrow">
+          <div class="field is-grouped is-grouped-multiline">
+            <!-- Mostrar indicador se a habilidade for ativa -->
+            <div class="control">
+              <div v-if="habilidade.ativo" class="tags has-addons">
+                <span class="tag is-success">Ativa</span>
+              </div>
+              <div v-else class="tags has-addons">
+                <span class="tag is-light">Passiva</span>
+              </div>
+            </div>
+            
+            <!-- Mostrar nível da habilidade se for de classe e nível > 0 -->
+            <div v-if="habilidade.origem === 'cl' && habilidade.nivel_habilidade > 0" class="control">
+              <div class="tags has-addons">
+                <span class="tag is-info">Nível {{ habilidade.nivel_habilidade }}</span>
+              </div>
+            </div>
+            
+            <!-- Mostrar indicador se for homebrew -->
+            <div v-if="habilidade.homebrew" class="control">
+              <div class="tags has-addons">
+                <span class="tag is-warning">Homebrew</span>
+              </div>
+            </div>
+            
+            <!-- Mostrar indicador se a habilidade já foi adicionada -->
+            <div v-if="jaAdicionada" class="control">
+              <div class="tags has-addons">
+                <span class="tag is-success">✓ Já adicionada</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-
-    <div class="habilidade-origem mb-3" v-html="origemFormatada"></div>
     
     <!-- Descrição da habilidade (mostra/oculta conforme estado) -->
-    <div v-if="mostrarDescricao" class="habilidade-descricao mt-4">
-      <h5 class="title is-6">Descrição:</h5>
+    <div v-if="mostrarDescricao" class="mt-4">
       <p class="notification is-light">
         {{ habilidade.descricao || 'Nenhuma descrição disponível para esta habilidade.' }}
       </p>
     </div>
     
-    <div class="level" style="margin-top: 10px;">
+    <div class="level mt-4">
+      <!-- Botão esquerdo (normalmente para remover habilidade) -->
       <div class="level-left">
         <slot name="botao-esquerda">
-          <!-- Espaço para o botão à esquerda (ex: Excluir) -->
+          <!-- Renderiza botão de remoção somente se showActionButton for true -->
+          <button v-if="showActionButton" class="button is-small is-danger" @click="$emit('remove', habilidade)">
+            <span>Remover</span>
+          </button>
+          <!-- Caso contrário, não mostra nada -->
+          <span v-else></span>
         </slot>
       </div>
+      
       <div class="level-right">
         <button 
           class="button is-small is-dark"
@@ -57,136 +79,45 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import type { Ficha, Habilidade } from '@/models';
 
 const props = defineProps({
   habilidade: {
-    type: Object,
+    type: Object as () => Habilidade,
     required: true
   },
   mostrarDescricao: {
     type: Boolean,
     default: false
   },
-  possuiHabilidade: {
-    type: Boolean,
-    default: false
-  },
-  isLoading: {
-    type: Boolean,
-    default: false
+  ficha: {
+    type: Object as () => Ficha,
+    default: null
   },
   showActionButton: {
     type: Boolean,
     default: true
   },
-  ficha: {
-    type: Object,
-    default: null
+  jaAdicionada: {
+    type: Boolean,
+    default: false
   }
 });
 
-const emit = defineEmits(['toggle-descricao', 'adicionar', 'remover']);
+const emit = defineEmits(['toggle-descricao', 'remove', 'add']);
 
-// Calcula a origem formatada com categoria e nome
-const origemFormatada = computed(() => {
-  const h = props.habilidade;
-  console.log('Estrutura da habilidade:', JSON.stringify(h, null, 2));
-  let tipoOrigem = '';
-  let nomeEspecifico = '';
-  
-  // Define o tipo da origem (categoria)
-  if (h.origem === 'rc') {
-    tipoOrigem = 'Raça';
-  } else if (h.origem === 'or') {
-    tipoOrigem = 'Origem';
-  } else if (h.origem === 'cl') {
-    tipoOrigem = 'Classe';
-  } else if (h.origem) {
-    tipoOrigem = getOrigemDisplay(h.origem);
-  } else {
-    tipoOrigem = 'Origem';
+// Função para obter o texto da origem da habilidade
+function getOrigemDisplay() {
+  // Verificação de segurança para props.habilidade
+  if (!props.habilidade) {
+    return 'Desconhecido';
   }
-  
-  // Define o nome específico
-  // Para raças
-  if (h.origem === 'rc') {
-    // Tenta diferentes formatos para obter o nome da raça
-    if (typeof h.raca_pers === 'object' && h.raca_pers && h.raca_pers.nome) {
-      nomeEspecifico = h.raca_pers.nome;
-    } else if (h.raca_nome) {
-      nomeEspecifico = h.raca_nome;
-    } else if (props.ficha?.racas && h.raca_pers) {
-      // Tenta encontrar a raça pelo ID
-      const racaId = typeof h.raca_pers === 'number' ? h.raca_pers : h.raca_id;
-      const racaEncontrada = props.ficha.racas.find((r: any) => r.id === racaId);
-      if (racaEncontrada && racaEncontrada.nome) {
-        nomeEspecifico = racaEncontrada.nome;
-      } else {
-        nomeEspecifico = `Raça ID: ${racaId}`;
-      }
-    } else {
-      nomeEspecifico = 'Raça não especificada';
-    }
-  } 
-  // Para origens
-  else if (h.origem === 'or') {
-    if (typeof h.origem_pers === 'object' && h.origem_pers && h.origem_pers.nome) {
-      nomeEspecifico = h.origem_pers.nome;
-    } else if (h.origem_nome) {
-      nomeEspecifico = h.origem_nome;
-    } else if (props.ficha?.origens && h.origem_pers) {
-      const origemId = typeof h.origem_pers === 'number' ? h.origem_pers : h.origem_id;
-      const origemEncontrada = props.ficha.origens.find((o: any) => o.id === origemId);
-      if (origemEncontrada && origemEncontrada.nome) {
-        nomeEspecifico = origemEncontrada.nome;
-      } else {
-        nomeEspecifico = `Origem ID: ${origemId}`;
-      }
-    } else {
-      nomeEspecifico = 'Origem não especificada';
-    }
-  } 
-  // Para classes
-  else if (h.origem === 'cl') {
-    if (typeof h.classe_pers === 'object' && h.classe_pers && h.classe_pers.nome) {
-      nomeEspecifico = `${h.classe_pers.nome}${h.nivel_habilidade ? ' (Nível ' + h.nivel_habilidade + ')' : ''}`;
-    } else if (h.classe_nome) {
-      nomeEspecifico = `${h.classe_nome}${h.nivel_habilidade ? ' (Nível ' + h.nivel_habilidade + ')' : ''}`;
-    } else if (props.ficha?.niveisClasse && (h.classe_pers || h.classe_id)) {
-      const classeId = h.classe_id || (typeof h.classe_pers === 'number' ? h.classe_pers : null);
-      if (classeId) {
-        const classeEncontrada = props.ficha.niveisClasse.find((nc: any) => 
-          nc.classe?.id === classeId
-        );
-        if (classeEncontrada && classeEncontrada.classe?.nome) {
-          nomeEspecifico = `${classeEncontrada.classe.nome}${h.nivel_habilidade ? ' (Nível ' + h.nivel_habilidade + ')' : ''}`;
-        } else {
-          nomeEspecifico = `Classe ID: ${classeId}${h.nivel_habilidade ? ' (Nível ' + h.nivel_habilidade + ')' : ''}`;
-        }
-      } else {
-        nomeEspecifico = 'Classe não especificada';
-      }
-    } else {
-      nomeEspecifico = 'Classe não especificada';
-    }
-  } 
-  // Para outros tipos de habilidades
-  else {
-    nomeEspecifico = h.origem_nome || "Desconhecido";
-  }
-  
-  // Remover o console.log quando estiver funcionando corretamente
-  console.log(`Origem formatada para ${h.nome}: ${tipoOrigem} - ${nomeEspecifico}`);
-  
-  // Retorna o HTML formatado: "<strong>Categoria:</strong> Nome Específico"
-  return `<strong>${tipoOrigem}:</strong> ${nomeEspecifico}`;
-});
 
-// Função auxiliar para exibir o nome do tipo de origem
-function getOrigemDisplay(origem: string): string {
-  // Baseado nas opções do modelo Habilidade.ORIGEM no backend
-  const origens: Record<string, string> = {
+  // Log para debugging - remova em produção
+  console.log('Habilidade para exibir origem:', props.habilidade);
+
+  // Mapeamento das origens para texto legível
+  const origens = {
     'rc': 'Raça',
     'or': 'Origem',
     'cl': 'Classe',
@@ -195,41 +126,37 @@ function getOrigemDisplay(origem: string): string {
     'to': 'Tormenta',
     'ou': 'Outro'
   };
+
+  // Para origens genéricas, só mostra o tipo
+  if (['ge', 'de', 'to', 'ou'].includes(props.habilidade.origem)) {
+    return origens[props.habilidade.origem] || 'Desconhecido';
+  }
+
+  // Exibe detalhes mais específicos quando disponíveis com verificação cuidadosa
+  if (props.habilidade.raca_pers && props.habilidade.raca_pers.nome) {
+    return `Raça: ${props.habilidade.raca_pers.nome}`;
+  } else if (props.habilidade.origem_pers && props.habilidade.origem_pers.nome) {
+    return `Origem: ${props.habilidade.origem_pers.nome}`;
+  } else if (props.habilidade.classe_pers && props.habilidade.classe_pers.nome) {
+    return `Classe: ${props.habilidade.classe_pers.nome}`;
+  } else if (props.habilidade.divindade_pers && props.habilidade.divindade_pers.nome) {
+    return `Divindade: ${props.habilidade.divindade_pers.nome}`;
+  } 
   
-  return origens[origem] || origem || 'Desconhecido';
+  // Se temos a string da origem, mostre apenas o tipo
+  const tipoOrigem = origens[props.habilidade.origem];
+  if (tipoOrigem) {
+    // Se for raça, classe ou origem, adicione ": (nome da raça/classe/origem)" se disponível
+    if (props.habilidade.origem === 'rc' && props.ficha?.racas?.[0]?.nome) {
+      return `Raça: ${props.ficha.racas[0].nome}`;
+    } else if (props.habilidade.origem === 'or' && props.ficha?.origens?.[0]?.nome) {
+      return `Origem: ${props.ficha.origens[0].nome}`;
+    } else if (props.habilidade.origem === 'cl' && props.ficha?.niveisClasse?.[0]?.classe?.nome) {
+      return `Classe: ${props.ficha.niveisClasse[0].classe.nome}`;
+    }
+    return tipoOrigem;
+  }
+  
+  return 'Desconhecido';
 }
 </script>
-
-<style scoped>
-.habilidade-cabecalho {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.75rem;
-}
-
-.habilidade-titulo {
-  display: flex;
-  align-items: center;
-  flex: 1;
-}
-
-.habilidade-titulo .title {
-  margin-bottom: 0 !important;
-  margin-right: 0.5rem;
-}
-
-.habilidade-origem {
-  font-size: 0.95rem;
-  color: #666;
-}
-
-.habilidade-descricao {
-  font-size: 0.95rem;
-}
-
-.habilidade-descricao p {
-  margin-top: 0.25rem;
-  white-space: pre-line;
-}
-</style>

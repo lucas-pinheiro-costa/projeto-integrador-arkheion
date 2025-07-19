@@ -782,13 +782,28 @@ class FichaViewSet(viewsets.ModelViewSet):
     def habilidades_disponiveis(self, request, pk=None):
         """
         Action para listar habilidades disponíveis com busca.
-        Query params: ?q=nome_da_habilidade
+        Query params: 
+        - ?q=nome_da_habilidade: para buscar habilidades pelo nome
+        - ?incluirTodasHabilidades=true: para retornar todas as habilidades
         
         Sem busca: mostra apenas habilidades relevantes (origem, classe, raça, gerais, destino da divindade, tormenta se lefou)
         Com busca: mostra qualquer habilidade que contenha o termo pesquisado
         """
         ficha = self.get_object()
         query = request.query_params.get('q', '')
+        incluir_todas = request.query_params.get('incluirTodasHabilidades', '').lower() == 'true'
+        
+        # Se solicitado para incluir todas as habilidades, não aplicamos filtros
+        if incluir_todas:
+            # Retorna todas as habilidades
+            habilidades = Habilidade.objects.all().order_by('nome')
+            
+            return Response({
+                "habilidades": HabilidadeSerializer(habilidades, many=True).data,
+                "total": habilidades.count(),
+                "query": query,
+                "filtros_aplicados": "todas_habilidades"
+            })
         
         # Buscar habilidades que não estão na ficha
         habilidades_na_ficha = ficha.habilidades.values_list('id', flat=True)

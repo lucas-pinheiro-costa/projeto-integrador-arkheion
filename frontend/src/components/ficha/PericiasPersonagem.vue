@@ -6,40 +6,11 @@
       <div v-if="resistencias.length > 0">
         <ul>
           <li v-for="(pericia, index) in resistencias" :key="pericia?.id || index" class="mt-2">
-            <article class="box py-2">
-              <div class="level">
-                <div class="level-left">
-                  <span class="is-size-7">
-                    <strong>{{ pericia?.pericia?.nome }}</strong>
-                  </span>
-                </div>
-                <div class="level-item">
-                  <input 
-                    class="input is-small has-text-centered" 
-                    type="number" 
-                    :value="(pericia as any).valor_calculado" 
-                    style="width: 50px;" 
-                    readonly
-                  />
-                  <input 
-                    class="input is-small has-text-centered ml-1" 
-                    type="number" 
-                    style="width: 50px;"
-                    :value="(pericia as any).bonus_adicional"
-                    @input="atualizarBonusInput($event, pericia)"
-                  />
-                </div>
-                <div class="level-right">
-                  <label class="checkbox">
-                    <input 
-                      type="checkbox" 
-                      :checked="(pericia as any).treinado" 
-                      @change="atualizarTreinamentoInput($event, pericia)"
-                    />
-                  </label>
-                </div>
-              </div>
-            </article>
+            <pericia-item
+              :pericia="pericia"
+              @atualizar-bonus="(valor) => atualizarBonusInput(valor, pericia)"
+              @atualizar-treinamento="(valor) => atualizarTreinamentoInput(valor, pericia)"
+            />
           </li>
         </ul>
       </div>
@@ -54,40 +25,11 @@
       <div v-if="outrasPericias.length > 0">
         <ul>
           <li v-for="(pericia, index) in outrasPericias" :key="pericia?.id || index" class="mt-2">
-            <article class="box py-2">
-              <div class="level">
-                <div class="level-left">
-                  <span class="is-size-7">
-                    <strong>{{ pericia?.pericia?.nome }}</strong>
-                  </span>
-                </div>
-                <div class="level-item">
-                  <input 
-                    class="input is-small has-text-centered" 
-                    type="number" 
-                    :value="(pericia as any).valor_calculado" 
-                    style="width: 50px;" 
-                    readonly
-                  />
-                  <input 
-                    class="input is-small has-text-centered ml-1" 
-                    type="number" 
-                    style="width: 50px;"
-                    :value="(pericia as any).bonus_adicional"
-                    @input="atualizarBonusInput($event, pericia)"
-                  />
-                </div>
-                <div class="level-right">
-                  <label class="checkbox">
-                    <input 
-                      type="checkbox" 
-                      :checked="(pericia as any).treinado" 
-                      @change="atualizarTreinamentoInput($event, pericia)"
-                    />
-                  </label>
-                </div>
-              </div>
-            </article>
+            <pericia-item
+              :pericia="pericia"
+              @atualizar-bonus="(valor) => atualizarBonusInput(valor, pericia)"
+              @atualizar-treinamento="(valor) => atualizarTreinamentoInput(valor, pericia)"
+            />
           </li>
         </ul>
       </div>
@@ -101,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+import { PericiaItem } from '@/components/ficha/elementos';
 import { useFichaStore } from '@/stores/ficha.store';
 import { onMounted, watch } from 'vue';
 
@@ -131,10 +74,7 @@ const props = defineProps({
 
 const emit = defineEmits(['atualizarBonusPericia', 'atualizarTreinamentoPericia'])
 
-function atualizarBonusInput(event: Event, pericia: any) {
-  // Pega o valor do input
-  const valor = parseInt((event.target as HTMLInputElement).value) || 0
-  
+function atualizarBonusInput(valor: number, pericia: Pericia) {
   // Atualiza o valor no objeto
   pericia.bonus_adicional = valor
   
@@ -145,10 +85,7 @@ function atualizarBonusInput(event: Event, pericia: any) {
   emit('atualizarBonusPericia', pericia)
 }
 
-function atualizarTreinamentoInput(event: Event, pericia: any) {
-  // Pega o estado do checkbox
-  const treinado = (event.target as HTMLInputElement).checked
-  
+function atualizarTreinamentoInput(treinado: boolean, pericia: Pericia) {
   // Atualiza o valor no objeto
   pericia.treinado = treinado
   

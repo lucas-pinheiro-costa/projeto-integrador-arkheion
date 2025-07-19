@@ -1,292 +1,355 @@
 <template>
-  <Modal :is-open="isOpen" title="Adicionar Habilidades" @close="fecharModal" size="large">
-    <div class="habilidades-modal">
-      <!-- Campo de busca para todas as abas -->
-      <div class="field mb-4">
-        <div class="control has-icons-left">
-          <input class="input" type="text" placeholder="Buscar habilidades..." v-model="buscarHabilidadesDisponiveis">
-          <span class="icon is-left">
-            <i class="fas fa-search"></i>
-          </span>
-        </div>
-      </div>
-      
-      <!-- Navegação por abas de categorias -->
-      <div class="tabs is-boxed mb-2">
-        <ul>
-          <li :class="{'is-active': activeTab === 'todas'}">
-            <a @click="selecionarAba('todas')">Todas</a>
-          </li>
-          <li :class="{'is-active': activeTab === 'origens'}">
-            <a @click="selecionarAba('origens')">Origens</a>
-          </li>
-          <li :class="{'is-active': activeTab === 'racas'}">
-            <a @click="selecionarAba('racas')">Raças</a>
-          </li>
-          <li :class="{'is-active': activeTab === 'classes'}">
-            <a @click="selecionarAba('classes')">Classes</a>
-          </li>
-          <li :class="{'is-active': activeTab === 'gerais'}">
-            <a @click="selecionarAba('gerais')">Gerais</a>
-          </li>
-          <li :class="{'is-active': activeTab === 'destinos'}">
-            <a @click="selecionarAba('destinos')">Destinos</a>
-          </li>
-          <li :class="{'is-active': activeTab === 'tormentas'}">
-            <a @click="selecionarAba('tormentas')">Tormentas</a>
-          </li>
-          <li :class="{'is-active': activeTab === 'outros'}">
-            <a @click="selecionarAba('outros')">Outros</a>
-          </li>
-        </ul>
-      </div>
-      
-      <!-- Filtros específicos baseados na aba -->
-      <div class="filtros-container" v-if="['origens', 'racas', 'classes'].includes(activeTab)">
-        <!-- Aba: Origens -->
-        <div v-if="activeTab === 'origens'" class="field">
-          <label class="label is-small">Selecione o tipo de origem</label>
-          <div v-if="carregandoDadosFiltro" class="has-text-centered my-2">
-            <span class="icon is-small">
-              <i class="fas fa-circle-notch fa-spin"></i>
-            </span>
-            <small>Carregando origens...</small>
-          </div>
-          <div class="control" v-else>
-            <div class="select is-fullwidth" :class="{'is-loading': carregandoDadosFiltro}">
-              <select v-model="filtros.origem" @change="aplicarFiltros">
-                <option :value="null">Todas as origens</option>
-                <option v-for="origem in origensDisponiveis" :key="origem.id" :value="origem.id">
-                  {{ origem.nome }}
-                </option>
-              </select>
-            </div>
-            <p v-if="origensDisponiveis.length === 0" class="help is-info mt-2">
-              Usando dados mockados devido a problemas no servidor.
-            </p>
-          </div>
-        </div>
+  <Modal 
+    :is-open="isOpen" 
+    title="Gerenciar Habilidades" 
+    size="large" 
+    @close="fechar"
+  >
+    <div class="tabs">
+      <ul>
+        <li :class="{ 'is-active': activeTab === 'adicionar' }">
+          <a @click="activeTab = 'adicionar'">Adicionar Habilidades</a>
+        </li>
+        <li :class="{ 'is-active': activeTab === 'gerenciar' }">
+          <a @click="activeTab = 'gerenciar'">Gerenciar Existentes</a>
+        </li>
+      </ul>
+    </div>
         
-        <!-- Aba: Raças -->
-        <div v-if="activeTab === 'racas'" class="field">
-          <label class="label is-small">Selecione a raça</label>
-          <div v-if="carregandoDadosFiltro" class="has-text-centered my-2">
-            <span class="icon is-small">
-              <i class="fas fa-circle-notch fa-spin"></i>
-            </span>
-            <small>Carregando raças...</small>
-          </div>
-          <div class="control" v-else>
-            <div class="select is-fullwidth">
-              <select v-model="filtros.raca" @change="aplicarFiltros">
-                <option :value="null">Todas as raças</option>
-                <option v-for="raca in racasDisponiveis" :key="raca.id" :value="raca.id">
-                  {{ raca.nome }}
-                </option>
-              </select>
-            </div>
-            <p v-if="racasDisponiveis.length === 0" class="help is-info mt-2">
-              Usando dados mockados devido a problemas no servidor.
-            </p>
-          </div>
-        </div>
-        
-        <!-- Aba: Classes -->
-        <div v-if="activeTab === 'classes'">
+        <!-- Tab de Adicionar Habilidades -->
+        <div v-if="activeTab === 'adicionar'">
           <div class="field">
-            <label class="label is-small">Selecione a classe</label>
-            <div v-if="carregandoDadosFiltro" class="has-text-centered my-2">
-              <span class="icon is-small">
-                <i class="fas fa-circle-notch fa-spin"></i>
-              </span>
-              <small>Carregando classes...</small>
-            </div>
-            <div class="control" v-else>
-              <div class="select is-fullwidth">
-                <select v-model="filtros.classe" @change="aplicarFiltros">
-                  <option :value="null">Todas as classes</option>
-                  <option v-for="classe in classesDisponiveis" :key="classe.id" :value="classe.id">
-                    {{ classe.nome }}
-                  </option>
-                </select>
-              </div>
-              <p v-if="classesDisponiveis.length === 0" class="help is-info mt-2">
-                Usando dados mockados devido a problemas no servidor.
-              </p>
+            <div class="control">
+              <input class="input" type="text" v-model="busca" placeholder="Buscar habilidades..." />
             </div>
           </div>
           
-          <div class="field mt-3">
-            <label class="label is-small">Nível da habilidade</label>
+          <!-- Filtros de busca -->
+          <div class="field is-grouped is-grouped-multiline">
             <div class="control">
-              <div class="select is-fullwidth">
-                <select v-model="filtros.nivel" @change="aplicarFiltros">
-                  <option :value="null">Todos os níveis</option>
-                  <option v-for="n in 20" :key="n" :value="n">{{ n }}</option>
+              <div class="select is-small">
+                <select v-model="filtros.origem">
+                  <option value="">Todas as Origens</option>
+                  <option value="rc">Raça</option>
+                  <option value="or">Origem</option>
+                  <option value="cl">Classe</option>
+                  <option value="ge">Geral</option>
+                  <option value="de">Destino</option>
+                  <option value="to">Tormenta</option>
+                  <option value="ou">Outro</option>
+                </select>
+              </div>
+            </div>
+            
+            <!-- Segundo filtro específico que aparece apenas para origens raça, classe ou origem -->
+            <div class="control" v-if="['rc', 'or', 'cl'].includes(filtros.origem)">
+              <div class="select is-small">
+                <select v-model="filtros.especifico">
+                  <option value="">Todos</option>
+                  <!-- Opções para Raças -->
+                  <template v-if="filtros.origem === 'rc'">
+                    <option v-for="raca in racasDisponiveis" :key="raca.id" :value="raca.id">
+                      {{ raca.nome }}
+                    </option>
+                  </template>
+                  <!-- Opções para Origens -->
+                  <template v-if="filtros.origem === 'or'">
+                    <option v-for="origem in origensDisponiveis" :key="origem.id" :value="origem.id">
+                      {{ origem.nome }}
+                    </option>
+                  </template>
+                  <!-- Opções para Classes -->
+                  <template v-if="filtros.origem === 'cl'">
+                    <option v-for="classe in classesDisponiveis" :key="classe.id" :value="classe.id">
+                      {{ classe.nome }}
+                    </option>
+                  </template>
                 </select>
               </div>
             </div>
           </div>
+          
+          <div v-if="carregando" class="has-text-centered my-4">
+            <span class="icon is-large">
+              <i class="fas fa-circle-notch fa-spin"></i>
+            </span>
+            <p>Carregando...</p>
+          </div>
+          
+          <div v-else-if="!habilidadesDisponiveis || habilidadesDisponiveis.length === 0" class="notification is-info">
+            Nenhuma habilidade disponível encontrada.
+          </div>
+          
+          <div v-else class="habilidades-lista">
+            <ul>
+              <li 
+                v-for="habilidade in habilidadesDisponiveisFiltradas" 
+                :key="habilidade.id"
+                :class="{'habilidade-ja-adicionada': habilidadePertenceAoPersonagem(habilidade)}"
+              >
+                <HabilidadeItem 
+                  :habilidade="habilidade" 
+                  :ficha="ficha"
+                  :mostrarDescricao="descricoesVisiveis[habilidade.id] || false"
+                  :ja-adicionada="habilidadePertenceAoPersonagem(habilidade)"
+                  @toggle-descricao="toggleDescricao"
+                >
+                  <template #botao-esquerda>
+                    <button 
+                      v-if="!habilidadePertenceAoPersonagem(habilidade)"
+                      class="button is-small is-success" 
+                      @click="adicionarHabilidade(habilidade)"
+                      :title="'Adicionar esta habilidade ao personagem'"
+                      :data-habilidade-id="habilidade.id"
+                    >
+                      <span>Adicionar</span>
+                    </button>
+                    <button 
+                      v-else
+                      class="button is-small is-success" 
+                      disabled
+                      title="Esta habilidade já foi adicionada ao personagem"
+                    >
+                      <span>Já Adicionada</span>
+                    </button>
+                  </template>
+                </HabilidadeItem>
+              </li>
+            </ul>
+          </div>
         </div>
         
-        <!-- Botão de limpar filtros (apenas para abas com filtros) -->
-        <div class="field is-grouped mt-4 mb-4">
-          <div class="control">
-            <button class="button is-light" @click="limparFiltros">
-              Limpar Filtros
-            </button>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Descrições para abas simples -->
-      <div v-if="activeTab === 'todas'" class="notification is-light mb-4">
-        <p class="has-text-weight-medium">Todas as Habilidades</p>
-        <p class="is-size-7">Mostrando todas as habilidades disponíveis. Use os filtros nas outras abas para refinar sua busca.</p>
-      </div>
-      
-      <div v-if="activeTab === 'gerais'" class="notification is-light mb-4">
-        <p class="has-text-weight-medium">Habilidades Gerais</p>
-        <p class="is-size-7">Habilidades que podem ser adquiridas por qualquer personagem, independente de raça, origem ou classe.</p>
-      </div>
-      
-      <div v-if="activeTab === 'destinos'" class="notification is-light mb-4">
-        <p class="has-text-weight-medium">Habilidades de Destino</p>
-        <p class="is-size-7">Habilidades relacionadas aos destinos dos personagens.</p>
-      </div>
-      
-      <div v-if="activeTab === 'tormentas'" class="notification is-light mb-4">
-        <p class="has-text-weight-medium">Habilidades de Tormenta</p>
-        <p class="is-size-7">Habilidades relacionadas à Tormenta.</p>
-      </div>
-      
-      <div v-if="activeTab === 'outros'" class="notification is-light mb-4">
-        <p class="has-text-weight-medium">Outras Habilidades</p>
-        <p class="is-size-7">Habilidades que não se encaixam nas outras categorias.</p>
-      </div>
-      
-      <!-- Loading indicator -->
-      <div v-if="carregandoHabilidades" class="has-text-centered my-4">
-        <span class="icon is-large">
-          <i class="fas fa-circle-notch fa-spin fa-2x"></i>
-        </span>
-        <p>Carregando habilidades...</p>
-      </div>
-      
-      <!-- Lista de habilidades disponíveis -->
-      <div v-else-if="habilidadesDisponiveis.length > 0" class="habilidades-lista">
-        <div v-for="habilidade in habilidadesDisponiveis" :key="habilidade.id">
-          <HabilidadeItem
-            :habilidade="habilidade"
-            :mostrarDescricao="descricoesVisiveisHabilidades[habilidade.id]"
-            :possuiHabilidade="possuiHabilidade(habilidade.id)"
-            :isLoading="adicionandoHabilidade === habilidade.id"
-            :ficha="props.ficha"
-            @toggle-descricao="toggleDescricaoHabilidade"
-            @adicionar="adicionarHabilidade"
-          >
-            <!-- Não precisamos de botão à esquerda no modal -->
-          </HabilidadeItem>
-        </div>
-      </div>
-      <p v-else class="has-text-centered mt-4">
-        Nenhuma habilidade encontrada.
-        <span v-if="buscarHabilidadesDisponiveis || filtrosAplicados">Tente outros filtros ou termos para busca.</span>
-      </p>
-      
-      <!-- Modal de confirmação para remover habilidade -->
-      <div class="modal" :class="{'is-active': habilidadeParaRemover !== null}">
-        <div class="modal-background" @click="cancelarRemocao"></div>
-        <div class="modal-content">
-          <div class="box">
-            <h4 class="title is-5">Confirmar Remoção</h4>
-            <p>Tem certeza que deseja remover a habilidade <strong>{{ habilidadeParaRemover?.nome }}</strong>?</p>
-            
-            <div class="buttons is-right mt-4">
-              <button class="button" @click="cancelarRemocao">Cancelar</button>
-              <button 
-                class="button is-danger" 
-                :class="{'is-loading': removendoHabilidade}"
-                @click="removerHabilidade"
-              >
-                Confirmar Remoção
-              </button>
+        <!-- Tab de Gerenciar Existentes -->
+        <div v-if="activeTab === 'gerenciar'">
+          <div class="field">
+            <div class="control">
+              <input class="input" type="text" v-model="buscaExistentes" placeholder="Filtrar habilidades existentes..." />
             </div>
           </div>
+          
+          <!-- Filtros de busca para habilidades existentes -->
+          <div class="field is-grouped is-grouped-multiline">
+            <div class="control">
+              <div class="select is-small">
+                <select v-model="filtrosExistentes.origem">
+                  <option value="">Todas as Habilidades</option>
+                  <option value="rc">Raça</option>
+                  <option value="or">Origem</option>
+                  <option value="cl">Classe</option>
+                  <option value="ge">Geral</option>
+                  <option value="de">Destino</option>
+                  <option value="to">Tormenta</option>
+                  <option value="ou">Outro</option>
+                </select>
+              </div>
+            </div>
+            
+            <!-- Segundo filtro específico que aparece apenas para origens raça, classe ou origem -->
+            <div class="control" v-if="['rc', 'or', 'cl'].includes(filtrosExistentes.origem)">
+              <div class="select is-small">
+                <select v-model="filtrosExistentes.especifico">
+                  <option value="">Todos</option>
+                  <!-- Opções para Raças -->
+                  <template v-if="filtrosExistentes.origem === 'rc'">
+                    <option v-for="raca in racasDisponiveis" :key="raca.id" :value="raca.id">
+                      {{ raca.nome }}
+                    </option>
+                  </template>
+                  <!-- Opções para Origens -->
+                  <template v-if="filtrosExistentes.origem === 'or'">
+                    <option v-for="origem in origensDisponiveis" :key="origem.id" :value="origem.id">
+                      {{ origem.nome }}
+                    </option>
+                  </template>
+                  <!-- Opções para Classes -->
+                  <template v-if="filtrosExistentes.origem === 'cl'">
+                    <option v-for="classe in classesDisponiveis" :key="classe.id" :value="classe.id">
+                      {{ classe.nome }}
+                    </option>
+                  </template>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <div v-if="!ficha.habilidades || ficha.habilidades.length === 0" class="notification is-warning">
+            O personagem não possui habilidades para gerenciar.
+          </div>
+          
+          <div v-else class="habilidades-lista">
+            <ul>
+              <li v-for="habilidade in habilidadesExistentesFiltradas" :key="habilidade.id">
+                <HabilidadeItem 
+                  :habilidade="habilidade" 
+                  :ficha="ficha"
+                  :mostrarDescricao="descricoesVisiveisExistentes[habilidade.id] || false"
+                  @toggle-descricao="toggleDescricaoExistente"
+                >
+                  <template #botao-esquerda>
+                    <button class="button is-small is-danger" @click="removerHabilidade(habilidade)">
+                      <span>Remover</span>
+                    </button>
+                  </template>
+                </HabilidadeItem>
+              </li>
+            </ul>
+          </div>
         </div>
-        <button class="modal-close is-large" aria-label="close" @click="cancelarRemocao"></button>
-      </div>
-
-      <!-- Mensagem de erro -->
-      <div v-if="erro" class="notification is-danger">
-        <button class="delete" @click="erro = ''"></button>
-        <strong>Erro:</strong> {{ erro }}
-        <p v-if="erro.includes('500')" class="mt-2">
-          <small>Parece que ocorreu um erro no servidor. Os dados dos filtros serão carregados em modo mockado para permitir visualização.</small>
-        </p>
-      </div>
-      
-      <!-- O aviso sobre API foi removido porque não é mais necessário -->
-    </div>
-    
     <template #footer>
-      <button class="button" @click="fecharModal">Fechar</button>
+      <button class="button" @click="fechar">Fechar</button>
     </template>
   </Modal>
 </template>
 
 <script setup lang="ts">
 import Modal from '@/components/shared/Modal.vue';
-import type { Ficha } from '@/models';
+import type { Ficha, Habilidade } from '@/models';
 import { fichaService } from '@/services/api.service';
 import { useFichaStore } from '@/stores/ficha.store';
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { HabilidadeItem } from './elementos';
 
-// Props e emits
-const props = defineProps<{
-  isOpen: boolean;
-  ficha?: Ficha;
-}>();
-
-const emit = defineEmits<{
-  (e: 'close'): void;
-  (e: 'habilidadeAdicionada', habilidadeId: number): void;
-  (e: 'habilidadeRemovida', habilidadeId: number): void;
-}>();
-
-// Estados
-const fichaStore = useFichaStore();
-const activeTab = ref('todas');
-const erro = ref('');
-
-// Estado para busca e habilidades
-const buscarHabilidadesDisponiveis = ref('');
-const habilidadesDisponiveis = ref<any[]>([]);
-const carregandoHabilidades = ref(false);
-const adicionandoHabilidade = ref<number | null>(null);
-const classesDisponiveis = ref<any[]>([]);
-const racasDisponiveis = ref<any[]>([]);
-const origensDisponiveis = ref<any[]>([]); // Definição da variável que faltava
-const carregandoDadosFiltro = ref(false);
-const descricoesVisiveisHabilidades = ref<{[key: number]: boolean}>({});
-const filtros = ref({
-  origem: null as string | null,
-  classe: null as number | null,
-  raca: null as number | null,
-  nivel: null as number | null,
-  tipoGeral: null as string | null,
-  tipoOrigem: null as string | null
+const props = defineProps({
+  isOpen: {
+    type: Boolean,
+    default: false
+  },
+  ficha: {
+    type: Object as () => Ficha,
+    required: true
+  }
 });
-const filtrosAplicados = ref(false);
 
-// Estado para remoção
-const habilidadeParaRemover = ref<any | null>(null);
-const removendoHabilidade = ref(false);
+const emit = defineEmits(['close', 'habilidade-adicionada', 'habilidade-removida']);
 
-// Funções auxiliares
-function getOrigemDisplay(origem: string): string {
-  // Baseado nas opções do modelo Habilidade.ORIGEM no backend
+// Gerenciamento de estado
+const activeTab = ref('adicionar');
+const busca = ref('');
+const buscaExistentes = ref('');
+const habilidadesDisponiveis = ref<Habilidade[]>([]);
+const carregando = ref(false);
+const fichaStore = useFichaStore();
+const descricoesVisiveis = ref<Record<number, boolean>>({});
+const descricoesVisiveisExistentes = ref<Record<number, boolean>>({});
+const filtros = ref({
+  origem: '',
+  classe: '',
+  raca: '',
+  nivel: '',
+  especifico: ''
+});
+const filtrosExistentes = ref({
+  origem: '',
+  classe: '',
+  raca: '',
+  nivel: '',
+  especifico: ''
+});
+
+// Listas para o segundo filtro
+const racasDisponiveis = ref<Array<{id: number, nome: string}>>([]);
+const origensDisponiveis = ref<Array<{id: number, nome: string}>>([]);
+const classesDisponiveis = ref<Array<{id: number, nome: string}>>([]);
+
+// Filtrar habilidades existentes com base na busca e filtros
+const habilidadesExistentesFiltradas = computed(() => {
+  if (!props.ficha.habilidades) return [];
+  
+  let habilidadesFiltradas = [...props.ficha.habilidades];
+  
+  // Aplicar filtro de texto de busca se existir
+  if (buscaExistentes.value) {
+    const termo = buscaExistentes.value.toLowerCase();
+    habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+      h.nome?.toLowerCase().includes(termo) || 
+      h.descricao?.toLowerCase().includes(termo) ||
+      getOrigemText(h)?.toLowerCase().includes(termo)
+    );
+  }
+  
+  // Aplicar filtro por origem se selecionado
+  if (filtrosExistentes.value.origem) {
+    habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+      h.origem === filtrosExistentes.value.origem
+    );
+    
+    // Aplicar filtro específico se selecionado
+    if (filtrosExistentes.value.especifico && ['rc', 'or', 'cl'].includes(filtrosExistentes.value.origem)) {
+      const idEspecifico = parseInt(filtrosExistentes.value.especifico);
+      
+      if (filtrosExistentes.value.origem === 'rc') {
+        // Filtrar por raça específica
+        habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+          h.raca_pers && h.raca_pers.id === idEspecifico
+        );
+      } else if (filtrosExistentes.value.origem === 'or') {
+        // Filtrar por origem específica
+        habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+          h.origem_pers && h.origem_pers.id === idEspecifico
+        );
+      } else if (filtrosExistentes.value.origem === 'cl') {
+        // Filtrar por classe específica
+        habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+          h.classe_pers && h.classe_pers.id === idEspecifico
+        );
+      }
+    }
+  }
+  
+  return habilidadesFiltradas;
+});
+
+// Filtrar habilidades disponíveis com base na busca e filtros
+const habilidadesDisponiveisFiltradas = computed(() => {
+  if (!habilidadesDisponiveis.value) return [];
+  
+  let habilidadesFiltradas = [...habilidadesDisponiveis.value];
+  
+  // Aplicar filtro de texto de busca se existir
+  if (busca.value) {
+    const termo = busca.value.toLowerCase();
+    habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+      h.nome?.toLowerCase().includes(termo) || 
+      h.descricao?.toLowerCase().includes(termo) ||
+      getOrigemText(h)?.toLowerCase().includes(termo)
+    );
+  }
+  
+  // Aplicar filtro por origem se selecionado
+  if (filtros.value.origem) {
+    habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+      h.origem === filtros.value.origem
+    );
+    
+    // Aplicar filtro específico se selecionado
+    if (filtros.value.especifico && ['rc', 'or', 'cl'].includes(filtros.value.origem)) {
+      const idEspecifico = parseInt(filtros.value.especifico);
+      
+      if (filtros.value.origem === 'rc') {
+        // Filtrar por raça específica
+        habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+          h.raca_pers && h.raca_pers.id === idEspecifico
+        );
+      } else if (filtros.value.origem === 'or') {
+        // Filtrar por origem específica
+        habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+          h.origem_pers && h.origem_pers.id === idEspecifico
+        );
+      } else if (filtros.value.origem === 'cl') {
+        // Filtrar por classe específica
+        habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+          h.classe_pers && h.classe_pers.id === idEspecifico
+        );
+      }
+    }
+  }
+  
+  return habilidadesFiltradas;
+});
+
+// Função auxiliar para obter o texto da origem da habilidade
+function getOrigemText(habilidade: Habilidade | any): string {
+  // Mapeamento das origens para texto legível
   const origens: Record<string, string> = {
     'rc': 'Raça',
     'or': 'Origem',
@@ -297,610 +360,321 @@ function getOrigemDisplay(origem: string): string {
     'ou': 'Outro'
   };
   
-  return origens[origem] || origem || 'Desconhecido';
-}
-
-// Função auxiliar para exibir a origem completa da habilidade
-function getOrigemDisplayCompleta(habilidade: any): string {
-  // Verifica se existem objetos de origem diretos
-  if (habilidade.raca_pers && habilidade.raca_pers.nome) {
-    return habilidade.raca_pers.nome;
-  } else if (habilidade.origem_pers && habilidade.origem_pers.nome) {
-    return habilidade.origem_pers.nome;
-  } else if (habilidade.classe_pers && habilidade.classe_pers.nome) {
-    return `${habilidade.classe_pers.nome} ${habilidade.nivel_habilidade || ''}`.trim();
-  } 
+  let origemBasica = origens[habilidade.origem] || '';
   
-  // Se não tem objeto direto, tenta usar o campo origem para mostrar o tipo genérico
-  else if (habilidade.origem) {
-    const tipoOrigem = getOrigemDisplay(habilidade.origem);
-    
-    // Se a habilidade tem o campo classe_id, tenta encontrar o nome da classe
-    if (habilidade.classe_id && props.ficha?.niveisClasse) {
-      // Procura nos níveis de classe da ficha para obter o nome
-      const classeEncontrada = props.ficha.niveisClasse.find((nc: any) => 
-        nc.classe?.id === habilidade.classe_id
-      );
-      
-      if (classeEncontrada && classeEncontrada.classe?.nome) {
-        return `${classeEncontrada.classe.nome} ${habilidade.nivel_habilidade || ''}`.trim();
-      }
-    }
-    
-    return tipoOrigem;
-  } 
-  
-  // Último caso, apenas retorna "Desconhecido"
-  else {
-    return "Desconhecido";
-  }
-}
-
-// Função para alternar a visibilidade da descrição da habilidade
-function toggleDescricaoHabilidade(habilidadeId: number) {
-  descricoesVisiveisHabilidades.value[habilidadeId] = !descricoesVisiveisHabilidades.value[habilidadeId];
-}// Verificar se o personagem já possui a habilidade
-function possuiHabilidade(habilidadeId: number): boolean {
-  if (!props.ficha?.habilidades) {
-    return false;
+  // Adicionar detalhes específicos com base no tipo de origem
+  if (habilidade.origem === 'rc' && habilidade.raca_pers) {
+    return `${origemBasica}: ${habilidade.raca_pers.nome}`;
+  } else if (habilidade.origem === 'or' && habilidade.origem_pers) {
+    return `${origemBasica}: ${habilidade.origem_pers.nome}`;
+  } else if (habilidade.origem === 'cl' && habilidade.classe_pers) {
+    return `${origemBasica}: ${habilidade.classe_pers.nome}`;
   }
   
-  return props.ficha.habilidades.some((hab: any) => hab.id === habilidadeId);
+  return origemBasica;
 }
 
-  // Selecionar aba e aplicar filtro inicial
-function selecionarAba(aba: string) {
-  activeTab.value = aba;
+// Verifica se a habilidade já pertence ao personagem
+function habilidadePertenceAoPersonagem(habilidade: Habilidade): boolean {
+  if (!props.ficha.habilidades || !props.ficha.habilidades.length) return false;
   
-  // Redefinir filtros baseado na aba selecionada
-  limparFiltros();
-  
-  // Aplicar filtro específico da aba
-  switch(aba) {
-    case 'origens':
-      // Configuramos o tipo de origem para filtrar habilidades de origem
-      filtros.value.tipoOrigem = 'or'; // Código para habilidades de origem
-      break;
-    case 'racas':
-      filtros.value.tipoOrigem = 'rc'; // Código para habilidades de raça
-      break;
-    case 'classes':
-      filtros.value.tipoOrigem = 'cl'; // Código para habilidades de classe
-      break;
-    case 'gerais':
-      filtros.value.tipoOrigem = 'ge'; // Código para habilidades gerais
-      break;
-    case 'destinos':
-      filtros.value.tipoOrigem = 'de'; // Código para habilidades de destino
-      break;
-    case 'tormentas':
-      filtros.value.tipoOrigem = 'to'; // Código para habilidades de tormenta
-      break;
-    case 'outros':
-      filtros.value.tipoOrigem = 'ou'; // Código para outras habilidades
-      break;
-    default:
-      // Aba 'todas': sem filtros específicos
-      break;
-  }
-  
-  // Buscar habilidades com os filtros da aba
-  filtrosAplicados.value = aba !== 'todas';
-  buscarHabilidades();
+  return props.ficha.habilidades.some(h => h.id === habilidade.id);
 }
 
-// Gerenciar Habilidades
-async function adicionarHabilidade(habilidade: any) {
-  if (!props.ficha) {
-    erro.value = 'Ficha do personagem não encontrada';
-    return;
-  }
-  
-  adicionandoHabilidade.value = habilidade.id;
-  erro.value = '';
-  
-  try {
-    // Verifica se a habilidade é mockada (ID > 99000)
-    if (habilidade.id > 99000) {
-      // Para habilidades mockadas, exibir uma mensagem especial
-      erro.value = "Esta é uma habilidade de exemplo e não pode ser adicionada devido a problemas no servidor. Tente novamente mais tarde.";
-      return;
-    }
-
-    await fichaService.adicionarHabilidade(props.ficha.id, habilidade.id);
-    
-    // Recarrega a ficha para obter a lista atualizada
-    await fichaStore.carregarFicha(props.ficha.id);
-    
-    // Emite evento de habilidade adicionada
-    emit('habilidadeAdicionada', habilidade.id);
-    
-  } catch (error: any) {
-    console.error('Erro ao adicionar habilidade:', error);
-    
-    if (error.response?.status === 500) {
-      erro.value = "Erro no servidor ao adicionar habilidade. Por favor, tente novamente mais tarde.";
-    } else {
-      erro.value = error.message || 'Ocorreu um erro ao adicionar a habilidade.';
-    }
-  } finally {
-    adicionandoHabilidade.value = null;
-  }
-}
-
-function confirmarRemoverHabilidade(habilidade: any) {
-  habilidadeParaRemover.value = habilidade;
-}
-
-function cancelarRemocao() {
-  habilidadeParaRemover.value = null;
-  removendoHabilidade.value = false;
-}
-
-async function removerHabilidade() {
-  if (!props.ficha || !habilidadeParaRemover.value) {
-    erro.value = 'Dados incompletos';
-    return;
-  }
-  
-  removendoHabilidade.value = true;
-  erro.value = '';
-  
-  try {
-    await fichaService.removerHabilidade(props.ficha.id, habilidadeParaRemover.value.id);
-    
-    // Recarrega a ficha para obter a lista atualizada
-    await fichaStore.carregarFicha(props.ficha.id);
-    
-    // Emite evento de habilidade removida
-    emit('habilidadeRemovida', habilidadeParaRemover.value.id);
-    
-    // Fecha o diálogo de confirmação
-    habilidadeParaRemover.value = null;
-    
-  } catch (error: any) {
-    console.error('Erro ao remover habilidade:', error);
-    erro.value = error.message || 'Ocorreu um erro ao remover a habilidade.';
-  } finally {
-    removendoHabilidade.value = false;
-  }
-}
-
-// Buscar habilidades disponíveis com filtros
+// Métodos
 async function buscarHabilidades() {
-  if (!props.ficha) {
-    return;
-  }
+  if (!props.ficha.id) return;
   
-  carregandoHabilidades.value = true;
-  erro.value = '';
+  carregando.value = true;
   
   try {
-    // Preparar filtros de acordo com a aba ativa
-    const filtrosAplicar = filtrosAplicados.value ? { ...filtros.value } : null;
-    
-    // Chamada para API com filtros
-    console.log(`Buscando habilidades para ${props.ficha.id} com filtros:`, filtrosAplicar);
-    
-    // Verificar se temos problema de rede antes de fazer a chamada
-    const online = navigator.onLine;
-    if (!online) {
-      throw new Error('Você parece estar offline. Verifique sua conexão com a internet.');
-    }
-    
-    // Adicionar timeout para evitar espera infinita
-    const timeoutPromise = new Promise((_, reject) => {
-      setTimeout(() => reject(new Error('Tempo esgotado ao tentar conectar com o servidor.')), 8000);
-    });
-    
-    // Fazer requisição com timeout
-    const fetchPromise = fichaService.buscarHabilidadesDisponiveis(
+    // Usamos o parâmetro incluirTodasHabilidades para obter todas as habilidades de uma vez
+    const resultado = await fichaService.buscarHabilidadesDisponiveis(
       props.ficha.id, 
-      buscarHabilidadesDisponiveis.value,
-      filtrosAplicar
+      "", 
+      { incluirTodasHabilidades: true }
     );
     
-    // Race entre o timeout e a requisição
-    habilidadesDisponiveis.value = await Promise.race([fetchPromise, timeoutPromise]);
-    
-    // Filtragem adicional no cliente quando necessário
-    if (filtrosAplicados.value && activeTab.value !== 'todas' && filtros.value.tipoOrigem) {
-      console.log(`Filtrando ${habilidadesDisponiveis.value.length} habilidades por tipo: ${filtros.value.tipoOrigem}`);
-      habilidadesDisponiveis.value = habilidadesDisponiveis.value.filter(h => h.origem === filtros.value.tipoOrigem);
-    }
-    
-  } catch (error: any) {
+    habilidadesDisponiveis.value = resultado;
+    console.log(`Encontradas ${habilidadesDisponiveis.value.length} habilidades.`);
+  } catch (error) {
     console.error('Erro ao buscar habilidades:', error);
-    
-    if (error.response?.status === 500) {
-      erro.value = "Erro no servidor ao buscar habilidades. O endpoint de habilidades disponíveis pode estar com problemas.";
-      
-      // Se erro 500, criar algumas habilidades mockadas com base no tipo atual
-      if (filtrosAplicados.value && filtros.value.origem) {
-        const tipoHabilidade = filtros.value.origem;
-        const tipoNome = getOrigemDisplay(tipoHabilidade);
-        
-        // Gerar algumas habilidades mockadas para visualização baseadas no tipo
-        let mockHabilidades = [];
-        
-        if (tipoHabilidade === 'rc') {
-          // Habilidades mockadas de raça
-          mockHabilidades = [
-            {
-              id: 99001,
-              nome: `Visão na Penumbra`,
-              descricao: "Você consegue enxergar na penumbra como se fosse luz normal.",
-              origem: tipoHabilidade,
-              ativo: false,
-              nivel_habilidade: 1
-            },
-            {
-              id: 99002,
-              nome: `Conhecimento das Rochas`,
-              descricao: "Você recebe +2 em testes para identificar ou avaliar rochas e metais.",
-              origem: tipoHabilidade,
-              ativo: true,
-              nivel_habilidade: 1
-            }
-          ];
-        } else if (tipoHabilidade === 'cl') {
-          // Habilidades mockadas de classe
-          mockHabilidades = [
-            {
-              id: 99003,
-              nome: `Ataque Especial`,
-              descricao: "Você pode gastar 1PM para receber +2 no próximo ataque.",
-              origem: tipoHabilidade,
-              ativo: false,
-              nivel_habilidade: 1
-            },
-            {
-              id: 99004,
-              nome: `Especialização em Armaduras`,
-              descricao: "Você recebe +2 na defesa quando usando armaduras pesadas.",
-              origem: tipoHabilidade,
-              ativo: true,
-              nivel_habilidade: 2
-            }
-          ];
-        } else if (tipoHabilidade === 'or') {
-          // Habilidades mockadas de origem
-          mockHabilidades = [
-            {
-              id: 99005,
-              nome: `Estudioso`,
-              descricao: "Você é treinado em duas perícias de Conhecimento a sua escolha.",
-              origem: tipoHabilidade,
-              ativo: false,
-              nivel_habilidade: 1
-            },
-            {
-              id: 99006,
-              nome: `Esse Cheiro...`,
-              descricao: "Você recebe +2 em testes de Sobrevivência para rastrear.",
-              origem: tipoHabilidade,
-              ativo: true,
-              nivel_habilidade: 1
-            }
-          ];
-        } else {
-          // Habilidades gerais
-          mockHabilidades = [
-            {
-              id: 99007,
-              nome: `Exemplo de habilidade de ${tipoNome}`,
-              descricao: "Esta é uma habilidade mockada para fins de visualização. O endpoint de habilidades está retornando erro 500.",
-              origem: tipoHabilidade,
-              ativo: false,
-              nivel_habilidade: 1
-            },
-            {
-              id: 99008,
-              nome: `Outra habilidade de ${tipoNome}`,
-              descricao: "Esta é outra habilidade mockada para demonstrar o funcionamento da interface.",
-              origem: tipoHabilidade,
-              ativo: true,
-              nivel_habilidade: 2
-            }
-          ];
-        }
-        
-        habilidadesDisponiveis.value = mockHabilidades;
-        return; // Já populamos habilidades mockadas, não precisa limpar
-      }
-    } else {
-      erro.value = error.message || 'Ocorreu um erro ao buscar habilidades.';
-    }
-    
+    alert(`Falha ao buscar habilidades disponíveis: ${(error as Error).message}`);
     habilidadesDisponiveis.value = [];
   } finally {
-    carregandoHabilidades.value = false;
+    carregando.value = false;
   }
 }
 
-function aplicarFiltros() {
-  filtrosAplicados.value = true;
-  buscarHabilidades();
+async function adicionarHabilidade(habilidade: Habilidade | any) {
+  if (!props.ficha.id) return;
+  
+  // Verificar se a habilidade já pertence ao personagem
+  if (habilidadePertenceAoPersonagem(habilidade)) {
+    alert('Esta habilidade já foi adicionada ao personagem.');
+    return;
+  }
+  
+  // Referência ao elemento do botão para animação
+  const botaoElement = document.querySelector(`[data-habilidade-id="${habilidade.id}"]`) as HTMLElement;
+  if (botaoElement) {
+    botaoElement.classList.add('is-loading');
+  }
+  
+  try {
+    await fichaService.adicionarHabilidade(props.ficha.id, habilidade.id);
+    
+    // Recarregar a ficha para obter os dados atualizados
+    await fichaStore.carregarFicha(props.ficha.id);
+    
+    // Notificar o componente pai
+    emit('habilidade-adicionada', habilidade.id);
+    
+    // Feedback visual de sucesso
+    if (botaoElement) {
+      botaoElement.classList.remove('is-loading');
+      botaoElement.classList.add('is-success');
+      botaoElement.classList.add('pulse-success');
+      setTimeout(() => {
+        botaoElement.classList.remove('pulse-success');
+      }, 1000);
+    }
+  } catch (error) {
+    console.error('Erro ao adicionar habilidade:', error);
+    alert('Erro ao adicionar habilidade: ' + (error as Error).message);
+    
+    // Remover indicador de loading em caso de erro
+    if (botaoElement) {
+      botaoElement.classList.remove('is-loading');
+    }
+  }
 }
 
-function limparFiltros() {
-  filtros.value = {
-    origem: null,
-    classe: null,
-    raca: null,
-    nivel: null,
-    tipoGeral: null,
-    tipoOrigem: null
-  };
-  filtrosAplicados.value = false;
+async function removerHabilidade(habilidade: Habilidade | any) {
+  if (!props.ficha.id) return;
+  
+  try {
+    await fichaService.removerHabilidade(props.ficha.id, habilidade.id);
+    
+    // Recarregar a ficha para obter os dados atualizados
+    await fichaStore.carregarFicha(props.ficha.id);
+    
+    // Notificar o componente pai
+    emit('habilidade-removida', habilidade.id);
+  } catch (error) {
+    console.error('Erro ao remover habilidade:', error);
+    alert('Erro ao remover habilidade: ' + (error as Error).message);
+  }
 }
 
-// Fechar modal
-function fecharModal() {
-  // Reiniciar estados
-  activeTab.value = 'todas';
-  buscarHabilidadesDisponiveis.value = '';
-  erro.value = '';
-  habilidadeParaRemover.value = null;
-  removendoHabilidade.value = false;
-  filtrosAplicados.value = false;
-  
-  // Resetar filtros
-  limparFiltros();
-  
-  // Fechar modal
+function toggleDescricao(habilidadeId: number) {
+  // Cria uma cópia do objeto para garantir reatividade
+  const novoEstado = { ...descricoesVisiveis.value };
+  novoEstado[habilidadeId] = !descricoesVisiveis.value[habilidadeId];
+  descricoesVisiveis.value = novoEstado;
+}
+
+function toggleDescricaoExistente(habilidadeId: number) {
+  // Cria uma cópia do objeto para garantir reatividade
+  const novoEstado = { ...descricoesVisiveisExistentes.value };
+  novoEstado[habilidadeId] = !descricoesVisiveisExistentes.value[habilidadeId];
+  descricoesVisiveisExistentes.value = novoEstado;
+}
+
+
+
+function fechar() {
   emit('close');
 }
 
-// Observar mudanças no modal e buscar habilidades sempre que texto de busca mudar
-watch(buscarHabilidadesDisponiveis, () => {
-  buscarHabilidades();
+// Recarregar dados quando o modal for aberto
+watch(() => props.isOpen, (novoValor) => {
+  if (novoValor) {
+    // Limpar busca e filtros ao abrir o modal
+    busca.value = '';
+    buscaExistentes.value = '';
+    filtros.value = {
+      origem: '',
+      classe: '',
+      raca: '',
+      nivel: '',
+      especifico: ''
+    };
+    filtrosExistentes.value = {
+      origem: '',
+      classe: '',
+      raca: '',
+      nivel: '',
+      especifico: ''
+    };
+    // Definir guia padrão
+    activeTab.value = 'adicionar';
+    // Buscar habilidades disponíveis
+    buscarHabilidades();
+  } else {
+    // Limpar estados quando o modal for fechado
+    descricoesVisiveis.value = {};
+    descricoesVisiveisExistentes.value = {};
+  }
 });
 
-// Função para buscar dados de criação (origens, raças, classes)
-async function buscarDadosCriacao() {
-  if (!props.ficha?.id) return;
-  
-  carregandoDadosFiltro.value = true;
-  
-  try {
-    // Tentar buscar dados do endpoint dados-criacao usando apiClient para consistência
-    const response = await fichaService.buscarDadosCriacao();
-    
-    if (response && response.origens) {
-      // Atualizar dados de filtro
-      origensDisponiveis.value = response.origens || [];
-      racasDisponiveis.value = response.racas || [];
-      classesDisponiveis.value = response.classes || [];
-    } else {
-      console.warn('Endpoint dados-criacao retornou status:', response.status);
-      // Usar dados do personagem como fallback
-      usePersonagemDataAsFallback();
-    }
-  } catch (error) {
-    console.error('Erro ao buscar dados de criação:', error);
-    
-    // Se falhar, tentar endpoints individuais (mesmo que não existam)
-    try {
-      // Criando dados mockados para desenvolvimento
-      origensDisponiveis.value = [
-        { id: 1, nome: 'Acadêmico' },
-        { id: 2, nome: 'Amigo dos Animais' },
-        { id: 3, nome: 'Artesão' },
-        { id: 4, nome: 'Artista' },
-        { id: 5, nome: 'Assistente de Laboratório' },
-        { id: 6, nome: 'Batedor' },
-        { id: 7, nome: 'Capanga' },
-        { id: 8, nome: 'Charlatão' },
-        { id: 9, nome: 'Circense' },
-        { id: 10, nome: 'Criminoso' },
-      ];
-      
-      racasDisponiveis.value = [
-        { id: 1, nome: 'Humano' },
-        { id: 2, nome: 'Anão' },
-        { id: 3, nome: 'Dahllan' },
-        { id: 4, nome: 'Elfo' },
-        { id: 5, nome: 'Goblin' },
-        { id: 6, nome: 'Lefou' },
-        { id: 7, nome: 'Minotauro' },
-        { id: 8, nome: 'Qareen' },
-        { id: 9, nome: 'Golem' },
-        { id: 10, nome: 'Hynne' },
-        { id: 11, nome: 'Kliren' },
-        { id: 12, nome: 'Medusa' },
-        { id: 13, nome: 'Osteon' },
-        { id: 14, nome: 'Sereia/Tritão' },
-        { id: 15, nome: 'Sílfide' },
-        { id: 16, nome: 'Sulfure' },
-        { id: 17, nome: 'Trog' }
-      ];
-      
-      if (!classesDisponiveis.value.length) {
-        classesDisponiveis.value = [
-          { id: 1, nome: 'Arcanista' },
-          { id: 2, nome: 'Bárbaro' },
-          { id: 3, nome: 'Bardo' },
-          { id: 4, nome: 'Bucaneiro' },
-          { id: 5, nome: 'Caçador' },
-          { id: 6, nome: 'Cavaleiro' },
-          { id: 7, nome: 'Clérigo' },
-          { id: 8, nome: 'Druida' },
-          { id: 9, nome: 'Guerreiro' },
-          { id: 10, nome: 'Inventor' },
-          { id: 11, nome: 'Ladino' },
-          { id: 12, nome: 'Lutador' },
-          { id: 13, nome: 'Nobre' },
-          { id: 14, nome: 'Paladino' }
-        ];
-      }
-    } catch (fallbackError) {
-      console.error('Erro ao criar dados mockados:', fallbackError);
-      usePersonagemDataAsFallback();
-    }
-  } finally {
-    carregandoDadosFiltro.value = false;
+// Resetar filtros e busca ao trocar de aba
+watch(() => activeTab.value, (novaAba) => {
+  if (novaAba === 'adicionar') {
+    busca.value = '';
+    filtros.value = {
+      origem: '',
+      classe: '',
+      raca: '',
+      nivel: '',
+      especifico: ''
+    };
+  } else {
+    buscaExistentes.value = '';
+    filtrosExistentes.value = {
+      origem: '',
+      classe: '',
+      raca: '',
+      nivel: '',
+      especifico: ''
+    };
   }
+});
+
+// Função para extrair listas de raças, origens e classes das habilidades
+function extrairListasDeHabilidades() {
+  if (!habilidadesDisponiveis.value || habilidadesDisponiveis.value.length === 0) return;
+  
+  // Extrair raças únicas das habilidades
+  const racas = new Map();
+  // Extrair origens únicas das habilidades
+  const origens = new Map();
+  // Extrair classes únicas das habilidades
+  const classes = new Map();
+  
+  habilidadesDisponiveis.value.forEach(h => {
+    // Adicionar raça se existir e ainda não estiver na lista
+    if (h.origem === 'rc' && h.raca_pers && h.raca_pers.id) {
+      racas.set(h.raca_pers.id, { id: h.raca_pers.id, nome: h.raca_pers.nome });
+    }
+    
+    // Adicionar origem se existir e ainda não estiver na lista
+    if (h.origem === 'or' && h.origem_pers && h.origem_pers.id) {
+      origens.set(h.origem_pers.id, { id: h.origem_pers.id, nome: h.origem_pers.nome });
+    }
+    
+    // Adicionar classe se existir e ainda não estiver na lista
+    if (h.origem === 'cl' && h.classe_pers && h.classe_pers.id) {
+      classes.set(h.classe_pers.id, { id: h.classe_pers.id, nome: h.classe_pers.nome });
+    }
+  });
+  
+  // Converter os Maps para arrays
+  racasDisponiveis.value = Array.from(racas.values());
+  origensDisponiveis.value = Array.from(origens.values());
+  classesDisponiveis.value = Array.from(classes.values());
+  
+  console.log(`Encontradas ${racasDisponiveis.value.length} raças, ${origensDisponiveis.value.length} origens e ${classesDisponiveis.value.length} classes únicas nas habilidades.`);
 }
 
-// Função para usar dados do personagem como fallback
-function usePersonagemDataAsFallback() {
-  if (!props.ficha) return;
-  
-  try {
-    // Usar origens da ficha como fallback
-    if (props.ficha.origens && Array.isArray(props.ficha.origens)) {
-      origensDisponiveis.value = props.ficha.origens;
-    } else {
-      // Adicionar algumas origens padrão caso não existam na ficha
-      origensDisponiveis.value = [
-        { id: 1, nome: 'Acadêmico' },
-        { id: 2, nome: 'Amigo dos Animais' },
-        { id: 3, nome: 'Artista' }
-      ];
-    }
-    
-    // Usar raças da ficha como fallback
-    if (props.ficha.racas && Array.isArray(props.ficha.racas)) {
-      racasDisponiveis.value = props.ficha.racas;
-    } else {
-      // Adicionar algumas raças padrão caso não existam na ficha
-      racasDisponiveis.value = [
-        { id: 1, nome: 'Humano' },
-        { id: 2, nome: 'Anão' },
-        { id: 3, nome: 'Elfo' }
-      ];
-    }
-    
-    // Extrair classes dos níveis de classe
-    if (props.ficha.niveisClasse && Array.isArray(props.ficha.niveisClasse)) {
-      classesDisponiveis.value = props.ficha.niveisClasse
-        .filter(nc => nc.classe) // Filtra apenas entradas com classe definida
-        .map(nc => ({
-          id: nc.classe?.id || 0,
-          nome: nc.classe?.nome || 'Desconhecida'
-        }));
-    } else {
-      // Adicionar algumas classes padrão caso não existam níveis de classe
-      classesDisponiveis.value = [
-        { id: 1, nome: 'Guerreiro' },
-        { id: 2, nome: 'Mago' },
-        { id: 3, nome: 'Ladino' }
-      ];
-    }
-  } catch (error) {
-    console.error('Erro ao usar dados da ficha como fallback:', error);
-  }
-}
+// Resetar filtro específico quando o tipo de origem mudar
+watch(() => filtros.value.origem, (novoValor) => {
+  filtros.value.especifico = '';
+});
 
-// Carregar dados ao montar
-onMounted(async () => {
-  // Carregar classes e raças disponíveis para os filtros, se disponível
-  if (props.ficha?.id) {
-    try {
-      // Carregar dados para filtros
-      await buscarDadosCriacao();
-      
-      // Tenta buscar classes disponíveis pela API de classes disponíveis (não a API de classes geral)
-      const classesAPI = await fichaService.buscarClassesDisponiveis(props.ficha.id);
-      if (classesAPI && classesAPI.length > 0) {
-        classesDisponiveis.value = classesAPI;
-      }
-    } catch (error) {
-      console.error('Erro ao carregar dados para filtros:', error);
-      
-      // Se não conseguir carregar, usar lista básica dos níveis de classe para não impedir o uso
-      if (props.ficha.niveisClasse && classesDisponiveis.value.length === 0) {
-        classesDisponiveis.value = props.ficha.niveisClasse
-          .filter(nc => nc.classe) // Filtra apenas entradas com classe definida
-          .map(nc => ({
-            id: nc.classe?.id || 0,
-            nome: nc.classe?.nome || 'Desconhecida'
-          }));
-      }
-    }
+// Resetar filtro específico existente quando o tipo de origem mudar
+watch(() => filtrosExistentes.value.origem, (novoValor) => {
+  filtrosExistentes.value.especifico = '';
+});
+
+// Carregar dados iniciais quando o componente for montado
+onMounted(() => {
+  if (props.isOpen) {
+    buscarHabilidades();
   }
 });
 
-// Observar mudanças no modal e ficha
-watch(() => props.isOpen, async (isOpen) => {
-  if (isOpen && props.ficha) {
-    // Quando o modal é aberto, buscar dados de criação e habilidades
-    await buscarDadosCriacao();
-    await buscarHabilidades();
+// Atualizar listas para o segundo filtro quando as habilidades forem carregadas
+watch(() => habilidadesDisponiveis.value, (novoValor) => {
+  if (novoValor && novoValor.length > 0) {
+    extrairListasDeHabilidades();
   }
 });
+
+// Não precisamos de um watcher para busca e filtros na aba de adicionar 
+// porque estamos usando um computed property (habilidadesDisponiveisFiltradas)
+// que responde automaticamente às mudanças dessas variáveis reativas
 </script>
 
 <style scoped>
-.habilidades-modal {
-  max-height: 70vh;
-  overflow-y: auto;
-  padding-right: 0.5rem;
-}
-
-.tab-content {
-  padding: 1rem 0;
-}
-
 .habilidades-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 0.5rem 0;
 }
 
-.habilidade-item {
-  position: relative;
-  padding: 1.25rem;
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
-.habilidade-cabecalho {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.75rem;
-}
-
-.habilidade-titulo {
-  display: flex;
-  align-items: center;
-  flex: 1;
-}
-
-.habilidade-titulo .title {
-  margin-bottom: 0 !important;
-  margin-right: 0.5rem;
-}
-
-.habilidade-origem {
-  font-size: 0.95rem;
-  color: #666;
-}
-
-.habilidade-descricao {
-  font-size: 0.95rem;
-}
-
-.habilidade-descricao p {
-  margin-top: 0.25rem;
-  white-space: pre-line;
-}
-
-.habilidade-descricao-preview {
-  font-size: 0.95rem;
-  color: #666;
-  margin-top: 0.5rem;
-}
-
-.habilidade-descricao-preview p {
+li {
   margin-bottom: 0.5rem;
-  font-style: italic;
 }
 
-.filtros-container {
-  padding: 0.75rem;
-  background-color: #f5f5f5;
+/* Estilo para botões desabilitados */
+.button.is-disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  background-color: #dbdbdb;
+  border-color: #b5b5b5;
+  color: #7a7a7a;
+}
+
+/* Estilo para habilidades já adicionadas */
+.habilidade-ja-adicionada .box {
+  background-color: rgba(220, 220, 220, 0.3);
+  border-left: 4px solid #48c774;
+  position: relative;
+}
+
+/* Remova a tag de "Já adicionada" como pseudo-elemento */
+/* Vamos usar uma classe personalizada que será adicionada ao componente */
+
+/* Destaque para origens das habilidades */
+.origem-badge {
+  display: inline-block;
+  padding: 2px 6px;
   border-radius: 4px;
-  margin-bottom: 1.5rem;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin-left: 8px;
+  background-color: #f5f5f5;
+  color: #4a4a4a;
+}
+
+.origem-raca { background-color: #ffedd8; color: #96591b; }
+.origem-classe { background-color: #e3f2fd; color: #0d47a1; }
+.origem-origem { background-color: #e8f5e9; color: #1b5e20; }
+.origem-geral { background-color: #f5f5f5; color: #424242; }
+.origem-destino { background-color: #f3e5f5; color: #6a1b9a; }
+.origem-tormenta { background-color: #ffebee; color: #b71c1c; }
+
+/* Animação de pulso para feedback visual */
+@keyframes pulse-success {
+  0% {
+    box-shadow: 0 0 0 0 rgba(72, 199, 116, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(72, 199, 116, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(72, 199, 116, 0);
+  }
+}
+
+.pulse-success {
+  animation: pulse-success 0.8s 1;
 }
 </style>

@@ -50,11 +50,9 @@ class AtaqueSerializer(serializers.ModelSerializer):
 
 class HabilidadeSerializer(serializers.ModelSerializer):
     origem_display = serializers.CharField(source='get_origem_display', read_only=True) # Exibir nome completo da origem
-    '''
     raca_pers = RacaSerializer(read_only=True) # Aninhar raça de origem, se houver
     origem_pers = OrigemSerializer(read_only=True) # Aninhar origem de origem, se houver
     classe_pers = ClasseSerializer(read_only=True) # Aninhar classe de origem, se houver
-    '''
     
     class Meta:
         model = Habilidade
