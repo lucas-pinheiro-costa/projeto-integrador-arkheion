@@ -10,6 +10,20 @@ const apiClient = axios.create({
   timeout: 15000,
 });
 
+// Interceptor para adicionar token de autenticação
+apiClient.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('access_token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
 // Interceptors para lidar com erros
 apiClient.interceptors.response.use(
   response => {
@@ -19,6 +33,23 @@ apiClient.interceptors.response.use(
   error => {
     // Interceptamos e tratamos erros comuns
     if (error.response) {
+      // Se for erro 401, token pode estar expirado
+      if (error.response.status === 401) {
+        console.warn('API: Token inválido ou expirado (401)');
+        // Limpar tokens inválidos
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        localStorage.removeItem('userInfo');
+        // Redirecionar para login se necessário
+        if (window.location.pathname !== '/') {
+          window.location.href = '/';
+        }
+        return Promise.reject({
+          ...error,
+          message: 'Token de acesso inválido ou expirado'
+        });
+      }
+      
       // Se for erro 404 no endpoint /status/, não logamos (é esperado)
       if (error.response.status === 404 && error.config.url === '/status/') {
         return Promise.reject({
@@ -70,6 +101,34 @@ export const fichaService = {
       // já que essa é apenas uma verificação diagnóstica
       return { status: 'unavailable' };
     }
+  },
+
+  async listarTodas(): Promise<Ficha[]> {
+    const response = await apiClient.get('/personagem/');
+    return response.data.map((fichaData: any) => new Ficha(fichaData));
+  },
+
+  async excluir(id: number): Promise<void> {
+    console.log(`API: Excluindo ficha com ID ${id}`);
+    const response = await apiClient.delete(`/personagem/${id}/`);
+    console.log('API: Resposta da exclusão:', response.status);
+  },
+
+  async obterDadosCriacao() {
+    const response = await apiClient.get('/personagem/dados-criacao/');
+    return response.data;
+  },
+
+  async criarFicha(dados: {
+    nome: string;
+    divindade?: number;
+    raca: number;
+    origem: number;
+    classe: number;
+    atributos: Record<string, number>;
+  }): Promise<Ficha> {
+    const response = await apiClient.post('/personagem/criar-ficha/', dados);
+    return new Ficha(response.data);
   },
   
   async buscarPorId(id: number): Promise<Ficha> {
@@ -406,6 +465,18 @@ export const fichaService = {
   async removerHabilidade(fichaId: number, habilidadeId: number) {
     return await apiClient.post(`/personagem/${fichaId}/remove-habilidade/`, {
       habilidade_id: habilidadeId
+    });
+  },
+
+  async adicionarAtaque(fichaId: number, ataqueId: number) {
+    return await apiClient.post(`/personagem/${fichaId}/add-ataque/`, {
+      ataque_id: ataqueId
+    });
+  },
+
+  async removerAtaque(fichaId: number, ataqueId: number) {
+    return await apiClient.post(`/personagem/${fichaId}/remove-ataque/`, {
+      ataque_id: ataqueId
     });
   },
 

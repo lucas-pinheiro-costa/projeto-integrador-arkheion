@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-ar!$t3v9ju8pccw$darxbtxx2$64=8!gfv&!6+3&^aga)%p-(l
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.app.github.dev']
 
 
 # Application definition
@@ -39,11 +39,15 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'backend',
     'rest_framework',
+    'rest_framework.authtoken',
+    'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',
     'drf_yasg',
     'corsheaders',
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -51,7 +55,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
 ]
 
 ROOT_URLCONF = 'arkheion.urls'
@@ -135,9 +138,42 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Configuração do Django REST Framework
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.TokenAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+}
+
+# Configuração do Simple JWT
+from datetime import timedelta
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),   # 1 hora
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),      # 7 dias
+    'ROTATE_REFRESH_TOKENS': True,                    # Rotação de tokens
+    'BLACKLIST_AFTER_ROTATION': True,                # Blacklist automático
+    'UPDATE_LAST_LOGIN': True,                        # Atualiza last_login
+    'ALGORITHM': 'HS256',
+    'SIGNING_KEY': SECRET_KEY,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+    'AUTH_TOKEN_CLASSES': ('rest_framework_simplejwt.tokens.AccessToken',),
+    'TOKEN_TYPE_CLAIM': 'token_type',
+}
+
 CORS_ALLOWED_ORIGINS = [
     "https://localhost:4200", # Permitindo porta padrão do Angular
     "https://localhost:5173", # Permitindo porta padrão do Vue.js
+    "https://fluffy-halibut-wqwv4g5wq7p3v5xv-5173.app.github.dev", # Codespaces Vue.js
 ]
 
-CSRF_TRUSTED_ORIGINS=['https://localhost:8000']
+CORS_ALLOW_ALL_ORIGINS = True  # Para desenvolvimento
+
+CSRF_TRUSTED_ORIGINS=[
+    'https://localhost:8000',
+    'https://fluffy-halibut-wqwv4g5wq7p3v5xv-8000.app.github.dev'
+]

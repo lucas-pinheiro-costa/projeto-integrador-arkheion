@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import (
     Ficha, Pericia, Atributo, PericiaTreinada, AtributoFicha,
     Ataque, Classe, NivelClasseFicha, Origem, Raca, Habilidade, Divindade,
@@ -317,4 +318,90 @@ class MesaCombateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = MesaCombate
-        fields = ['id', 'mesa', 'turno_atual', 'monstros']
+        fields = ['id', 'mesa', 'monstros', 'rodada_atual', 'turno_atual', 'ativo']
+
+
+# --- Serializers para Autenticação JWT ---
+
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    """
+    Serializer customizado para incluir dados do usuário no login
+    """
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        
+        # Adicionar dados do usuário à resposta
+        data['user'] = {
+            'id': self.user.id,
+            'username': self.user.username,
+            'email': self.user.email,
+            'first_name': self.user.first_name,
+            'last_name': self.user.last_name,
+            'date_joined': self.user.date_joined,
+            'last_login': self.user.last_login,
+        }
+        
+        return data
+
+
+class UserRegistrationSerializer(serializers.ModelSerializer):
+    """
+    Serializer para registro de novos usuários
+    """
+    password = serializers.CharField(write_only=True, min_length=6)
+    password_confirm = serializers.CharField(write_only=True)
+    
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'password', 'password_confirm', 'first_name', 'last_name']
+        extra_kwargs = {
+            'email': {'required': True},
+            'first_name': {'required': False},
+            'last_name': {'required': False},
+        }
+    
+    def validate(self, attrs):
+        """
+        Validação customizada
+        """
+        # Verificar se as senhas coincidem
+        if attrs['password'] != attrs['password_confirm']:
+            raise serializers.ValidationError("As senhas não coincidem.")
+        
+        # Verificar se o email já existe
+        if User.objects.filter(email=attrs['email']).exists():
+            raise serializers.ValidationError("Este email já está em uso.")
+        
+        # Verificar se o username já existe
+        if User.objects.filter(username=attrs['username']).exists():
+            raise serializers.ValidationError("Este nome de usuário já está em uso.")
+        
+        return attrs
+    
+    def create(self, validated_data):
+        """
+        Criar usuário com senha hasheada
+        """
+        # Remover password_confirm dos dados
+        validated_data.pop('password_confirm')
+        
+        # Criar usuário
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            email=validated_data['email'],
+            password=validated_data['password'],
+            first_name=validated_data.get('first_name', ''),
+            last_name=validated_data.get('last_name', ''),
+        )
+        
+        return user
+
+
+class UserSerializer(serializers.ModelSerializer):
+    """
+    Serializer básico para dados do usuário
+    """
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'date_joined', 'last_login']
+        read_only_fields = ['id', 'date_joined', 'last_login']

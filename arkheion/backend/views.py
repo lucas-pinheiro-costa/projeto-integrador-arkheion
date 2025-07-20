@@ -1,9 +1,17 @@
 from rest_framework import viewsets, permissions, status
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
+from rest_framework.authtoken.models import Token
+from rest_framework.authtoken.views import ObtainAuthToken
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
+from rest_framework.views import APIView
+from rest_framework.generics import CreateAPIView
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import authenticate
 from django.contrib import messages
 from django.utils.decorators import method_decorator
 from django.views import View
@@ -19,7 +27,8 @@ from .serializers import (
     UserSerializer, FichaSerializer,
     PericiaTreinadaSerializer, AtributoFichaSerializer,
     RacaSerializer, OrigemSerializer, ClasseSerializer, AtributoSerializer,
-    PericiaSerializer, DivindadeSerializer, HabilidadeSerializer, AtaqueSerializer
+    PericiaSerializer, DivindadeSerializer, HabilidadeSerializer, AtaqueSerializer,
+    CustomTokenObtainPairSerializer, UserRegistrationSerializer
     # Aqui importaria outros serializers se criar ViewSets para eles no futuro
     # MonstroSerializer, MesaSerializer, MesaCombateSerializer
 )
@@ -28,7 +37,7 @@ from .serializers import (
 class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
-    # permission_classes = [permissions.IsAuthenticated] # Lembre-se de descomentar em produção para proteção da API de usuários
+    permission_classes = [permissions.IsAuthenticated]
 
 
 class FichaViewSet(viewsets.ModelViewSet):
@@ -55,17 +64,15 @@ class FichaViewSet(viewsets.ModelViewSet):
         'nivelclasseficha_set__classe' # Carrega NivelClasseFicha e a Classe relacionada
     )
     serializer_class = FichaSerializer
-    # permission_classes = [permissions.IsAuthenticated] # ESSENCIAL: Lembre-se de descomentar em produção para proteger os dados do usuário!
+    permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
         # Filtra as fichas pelo usuário logado
-        # Se estiver usando autenticação (e tiver descomentado permission_classes),
-        # self.request.user estará disponível e será o usuário logado.
-        #if self.request.user.is_authenticated:
+        if self.request.user.is_authenticated:
             # Retorna a queryset otimizada, filtrada pelo dono
-        return self.queryset #.filter(dono=self.request.user)
+            return self.queryset.filter(dono=self.request.user)
         # Se o usuário não estiver autenticado, retorna uma queryset vazia para segurança
-        #return Ficha.objects.none()
+        return Ficha.objects.none()
 
     @action(detail=True, methods=['post'], url_path='update-resources')
     def update_resources(self, request, pk=None):
@@ -243,15 +250,17 @@ class FichaViewSet(viewsets.ModelViewSet):
         - classe: ID da classe
         - atributos: Dict com os valores dos atributos (ex: {"for": 10, "des": 12, ...})
         """
-        with transaction.atomic():
-            # Extrair dados do request
-            nome = request.data.get('nome')
-            nivel = request.data.get('nivel', 1)
-            divindade_id = request.data.get('divindade')
-            raca_id = request.data.get('raca')
-            origem_id = request.data.get('origem')
-            classe_id = request.data.get('classe')
-            atributos_data = request.data.get('atributos', {})
+        try:
+            print(f"DEBUG: Dados recebidos: {request.data}")
+            with transaction.atomic():
+                # Extrair dados do request
+                nome = request.data.get('nome')
+                nivel = request.data.get('nivel', 1)
+                divindade_id = request.data.get('divindade')
+                raca_id = request.data.get('raca')
+                origem_id = request.data.get('origem')
+                classe_id = request.data.get('classe')
+                atributos_data = request.data.get('atributos', {})
             
             # Validações básicas
             if not nome:
@@ -278,11 +287,13 @@ class FichaViewSet(viewsets.ModelViewSet):
                 return Response({"detail": f"Objeto não encontrado: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST)
             
             # Criar a ficha
+            dono = request.user  # Usuário autenticado será sempre o dono
+            
             ficha = Ficha.objects.create(
                 nome=nome,
                 nivel=nivel,
                 divindade=divindade,
-                dono=request.user
+                dono=dono
             )
             
             # Definir relações ManyToMany
@@ -364,8 +375,11 @@ class FichaViewSet(viewsets.ModelViewSet):
             
             # Retornar a ficha criada
             return Response(self.get_serializer(ficha).data, status=status.HTTP_201_CREATED)
+        except Exception as e:
+            print(f"DEBUG: Erro ao criar ficha: {str(e)}")
+            return Response({"detail": f"Erro ao criar ficha: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-    @action(detail=False, methods=['get'], url_path='dados-criacao')
+    @action(detail=False, methods=['get'], url_path='dados-criacao', permission_classes=[permissions.AllowAny])
     def dados_criacao(self, request):
         """
         Action para obter todos os dados necessários para criar uma ficha.
@@ -899,3 +913,305 @@ class FichaViewSet(viewsets.ModelViewSet):
             "classes": ClasseSerializer(classes, many=True).data,
             "total": classes.count()
         })
+
+
+# --- Views de Autenticação ---
+from rest_framework.decorators import api_view
+
+class CustomAuthToken(ObtainAuthToken):
+    """
+    Custom token authentication view que retorna dados do usuário junto com o token
+    """
+    def post(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data,
+                                           context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data['user']
+        token, created = Token.objects.get_or_create(user=user)
+        return Response({
+            'token': token.key,
+            'user_id': user.pk,
+            'username': user.username,
+            'email': user.email,
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+        })
+
+
+@api_view(['POST'])
+@permission_classes([permissions.AllowAny])
+def register_user(request):
+    """
+    Action para registrar um novo usuário
+    """
+    username = request.data.get('username')
+    password = request.data.get('password')
+    email = request.data.get('email', '')
+    first_name = request.data.get('first_name', '')
+    last_name = request.data.get('last_name', '')
+    
+    # Validações básicas
+    if not username:
+        return Response({"detail": "O campo 'username' é obrigatório."}, status=status.HTTP_400_BAD_REQUEST)
+    
+    if not password:
+        return Response({"detail": "O campo 'password' é obrigatório."}, status=status.HTTP_400_BAD_REQUEST)
+    
+    if len(password) < 6:
+        return Response({"detail": "A senha deve ter pelo menos 6 caracteres."}, status=status.HTTP_400_BAD_REQUEST)
+    
+    # Verificar se o usuário já existe
+    if User.objects.filter(username=username).exists():
+        return Response({"detail": "Este nome de usuário já está em uso."}, status=status.HTTP_400_BAD_REQUEST)
+    
+    if email and User.objects.filter(email=email).exists():
+        return Response({"detail": "Este email já está em uso."}, status=status.HTTP_400_BAD_REQUEST)
+    
+    try:
+        # Criar o usuário
+        user = User.objects.create_user(
+            username=username,
+            password=password,
+            email=email,
+            first_name=first_name,
+            last_name=last_name
+        )
+        
+        # Criar token para o usuário
+        token, created = Token.objects.get_or_create(user=user)
+        
+        return Response({
+            'message': 'Usuário criado com sucesso!',
+            'token': token.key,
+            'user_id': user.pk,
+            'username': user.username,
+            'email': user.email,
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+        }, status=status.HTTP_201_CREATED)
+        
+    except Exception as e:
+        return Response({"detail": f"Erro ao criar usuário: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@api_view(['POST'])
+@permission_classes([permissions.IsAuthenticated])
+def logout_user(request):
+    """
+    Action para fazer logout (deletar token)
+    """
+    if not request.user.is_authenticated:
+        return Response({"detail": "Usuário não está logado."}, status=status.HTTP_400_BAD_REQUEST)
+    
+    try:
+        # Deletar o token do usuário
+        Token.objects.filter(user=request.user).delete()
+        return Response({"message": "Logout realizado com sucesso!"}, status=status.HTTP_200_OK)
+    except Exception as e:
+        return Response({"detail": f"Erro ao fazer logout: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@api_view(['GET'])
+@permission_classes([permissions.IsAuthenticated])
+def user_profile(request):
+    """
+    Action para obter dados do usuário logado
+    """
+    if not request.user.is_authenticated:
+        return Response({"detail": "Usuário não está logado."}, status=status.HTTP_401_UNAUTHORIZED)
+    
+    user = request.user
+    return Response({
+        'user_id': user.pk,
+        'username': user.username,
+        'email': user.email,
+        'first_name': user.first_name,
+        'last_name': user.last_name,
+        'date_joined': user.date_joined,
+        'last_login': user.last_login,
+    })
+
+
+@api_view(['POST'])
+@permission_classes([permissions.IsAuthenticated])
+def update_profile(request):
+    """
+    Action para atualizar dados do usuário logado
+    """
+    if not request.user.is_authenticated:
+        return Response({"detail": "Usuário não está logado."}, status=status.HTTP_401_UNAUTHORIZED)
+    
+    user = request.user
+    email = request.data.get('email')
+    first_name = request.data.get('first_name', '')
+    last_name = request.data.get('last_name', '')
+    
+    # Verificar se o email já está em uso por outro usuário
+    if email and User.objects.filter(email=email).exclude(id=user.id).exists():
+        return Response({"detail": "Este email já está em uso."}, status=status.HTTP_400_BAD_REQUEST)
+    
+    try:
+        # Atualizar dados do usuário
+        if email:
+            user.email = email
+        user.first_name = first_name
+        user.last_name = last_name
+        user.save()
+        
+        return Response({
+            'message': 'Perfil atualizado com sucesso!',
+            'user_id': user.pk,
+            'username': user.username,
+            'email': user.email,
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+        }, status=status.HTTP_200_OK)
+        
+    except Exception as e:
+        return Response({"detail": f"Erro ao atualizar perfil: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+# --- Views JWT Customizadas ---
+
+class CustomTokenObtainPairView(TokenObtainPairView):
+    """
+    View customizada para login com JWT que retorna dados do usuário
+    """
+    serializer_class = CustomTokenObtainPairSerializer
+
+
+class UserCreateAPIView(CreateAPIView):
+    """
+    View para registro de novos usuários com JWT automático
+    """
+    queryset = User.objects.all()
+    serializer_class = UserRegistrationSerializer
+    permission_classes = [permissions.AllowAny]
+    
+    def create(self, request, *args, **kwargs):
+        """
+        Criar usuário e retornar tokens JWT automaticamente
+        """
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        
+        # Criar usuário
+        user = serializer.save()
+        
+        # Gerar tokens JWT
+        refresh = RefreshToken.for_user(user)
+        access_token = refresh.access_token
+        
+        # Resposta com tokens e dados do usuário
+        return Response({
+            'user': {
+                'id': user.id,
+                'username': user.username,
+                'email': user.email,
+                'first_name': user.first_name,
+                'last_name': user.last_name,
+            },
+            'access': str(access_token),
+            'refresh': str(refresh),
+            'message': 'Usuário criado com sucesso!'
+        }, status=status.HTTP_201_CREATED)
+
+
+class LogoutAPIView(APIView):
+    """
+    View para logout que adiciona refresh token à blacklist
+    """
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def post(self, request):
+        """
+        Fazer logout adicionando o refresh token à blacklist
+        """
+        try:
+            refresh_token = request.data.get("refresh")
+            if not refresh_token:
+                return Response(
+                    {"detail": "Refresh token é obrigatório."}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Adicionar token à blacklist
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+            
+            return Response(
+                {"message": "Logout realizado com sucesso!"}, 
+                status=status.HTTP_200_OK
+            )
+        except TokenError as e:
+            return Response(
+                {"detail": f"Token inválido: {str(e)}"}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        except Exception as e:
+            return Response(
+                {"detail": f"Erro ao fazer logout: {str(e)}"}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+
+class CurrentUserAPIView(APIView):
+    """
+    View para obter e atualizar dados do usuário autenticado atual
+    """
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def get(self, request):
+        """
+        Retornar dados do usuário autenticado
+        """
+        serializer = UserSerializer(request.user)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+    def patch(self, request):
+        """
+        Atualizar dados do usuário autenticado
+        """
+        serializer = UserSerializer(request.user, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class VerifyTokenAPIView(APIView):
+    """
+    View para verificar se um token JWT é válido
+    """
+    permission_classes = [permissions.AllowAny]
+    
+    def post(self, request):
+        """
+        Verificar se um token é válido
+        """
+        try:
+            token = request.data.get("token")
+            if not token:
+                return Response(
+                    {"detail": "Token é obrigatório."}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Tentar decodificar o token
+            from rest_framework_simplejwt.tokens import UntypedToken
+            UntypedToken(token)
+            
+            return Response(
+                {"valid": True, "message": "Token válido"}, 
+                status=status.HTTP_200_OK
+            )
+        except (InvalidToken, TokenError) as e:
+            return Response(
+                {"valid": False, "detail": f"Token inválido: {str(e)}"}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        except Exception as e:
+            return Response(
+                {"valid": False, "detail": f"Erro ao verificar token: {str(e)}"}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )

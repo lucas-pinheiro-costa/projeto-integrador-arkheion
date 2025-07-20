@@ -2,8 +2,13 @@ from django.contrib import admin
 from django.urls import path, include, re_path
 from rest_framework import permissions
 from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenRefreshView
 from backend.views import (
-    FichaViewSet, UserViewSet,
+    FichaViewSet, UserViewSet, CustomAuthToken,
+    register_user, logout_user, user_profile, update_profile,
+    # JWT Views
+    CustomTokenObtainPairView, UserCreateAPIView, LogoutAPIView,
+    CurrentUserAPIView, VerifyTokenAPIView
     # MesaViewSet
 )
 from drf_yasg.views import get_schema_view
@@ -31,6 +36,22 @@ router.register(r'usuario', UserViewSet, basename='usuario')
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('arkheion_api/', include(router.urls)),
+    
+    # Rotas de autenticação Token (mantidas para compatibilidade)
+    path('arkheion_api/auth/login/', CustomAuthToken.as_view(), name='api_login'),
+    path('arkheion_api/auth/register/', register_user, name='api_register'),
+    path('arkheion_api/auth/logout/', logout_user, name='api_logout'),
+    path('arkheion_api/auth/profile/', user_profile, name='api_profile'),
+    path('arkheion_api/auth/update-profile/', update_profile, name='api_update_profile'),
+    
+    # Rotas de autenticação JWT (novas)
+    path('arkheion_api/auth/jwt/login/', CustomTokenObtainPairView.as_view(), name='jwt_login'),
+    path('arkheion_api/auth/jwt/register/', UserCreateAPIView.as_view(), name='jwt_register'),
+    path('arkheion_api/auth/jwt/logout/', LogoutAPIView.as_view(), name='jwt_logout'),
+    path('arkheion_api/auth/jwt/user/', CurrentUserAPIView.as_view(), name='jwt_current_user'),
+    path('arkheion_api/auth/jwt/token/refresh/', TokenRefreshView.as_view(), name='jwt_token_refresh'),
+    path('arkheion_api/auth/jwt/token/verify/', VerifyTokenAPIView.as_view(), name='jwt_token_verify'),
+    
     re_path(r'^swagger(?P<format>\.json|\.yaml)$', schema_view.without_ui(cache_timeout=0), name='schema-json'),
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
     # path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
