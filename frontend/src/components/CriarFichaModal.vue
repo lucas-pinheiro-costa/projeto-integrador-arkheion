@@ -18,6 +18,22 @@
           </div>
         </div>
 
+        <!-- Toggle Homebrew -->
+        <div class="column is-half">
+          <div class="field">
+            <label class="title is-5">Opções</label>
+            <div class="control">
+              <label class="checkbox">
+                <input v-model="incluirHomebrew" type="checkbox">
+                <span class="ml-2">Incluir conteúdo Homebrew</span>
+              </label>
+              <p class="help">Marque para ver raças, classes e outros elementos criados pela comunidade</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="columns is-multiline">
         <!-- Divindade -->
         <div class="column is-half">
           <div class="field">
@@ -27,11 +43,11 @@
                 <select v-model="form.divindade">
                   <option value="">Selecione uma divindade</option>
                   <option
-                    v-for="divindade in dadosCriacao.divindades"
+                    v-for="divindade in divindadesFiltradas"
                     :key="divindade.id"
                     :value="divindade.id"
                   >
-                    {{ divindade.nome }}
+                    {{ divindade.nome }} <span v-if="divindade.homebrew">(Homebrew)</span>
                   </option>
                 </select>
               </div>
@@ -49,8 +65,8 @@
           <div class="select is-fullwidth">
             <select v-model="form.raca" required>
               <option value="">Selecione uma raça</option>
-              <option v-for="raca in dadosCriacao.racas" :key="raca.id" :value="raca.id">
-                {{ raca.nome }}
+              <option v-for="raca in racasFiltradas" :key="raca.id" :value="raca.id">
+                {{ raca.nome }} <span v-if="raca.homebrew">(Homebrew)</span>
               </option>
             </select>
           </div>
@@ -66,8 +82,8 @@
           <div class="select is-fullwidth">
             <select v-model="form.origem" required>
               <option value="">Selecione uma origem</option>
-              <option v-for="origem in dadosCriacao.origens" :key="origem.id" :value="origem.id">
-                {{ origem.nome }}
+              <option v-for="origem in origensFiltradas" :key="origem.id" :value="origem.id">
+                {{ origem.nome }} <span v-if="origem.homebrew">(Homebrew)</span>
               </option>
             </select>
           </div>
@@ -83,8 +99,8 @@
           <div class="select is-fullwidth">
             <select v-model="form.classe" required>
               <option value="">Selecione uma classe</option>
-              <option v-for="classe in dadosCriacao.classes" :key="classe.id" :value="classe.id">
-                {{ classe.nome }}
+              <option v-for="classe in classesFiltradas" :key="classe.id" :value="classe.id">
+                {{ classe.nome }} <span v-if="classe.homebrew">(Homebrew)</span>
               </option>
             </select>
           </div>
@@ -155,12 +171,42 @@ const emit = defineEmits<{
 }>()
 
 const criando = ref(false)
+const incluirHomebrew = ref(false)
 const dadosCriacao = ref<any>({
   racas: [],
   origens: [],
   classes: [],
   atributos: [],
   divindades: [],
+})
+
+// Computed properties para filtrar dados com base no homebrew
+const racasFiltradas = computed(() => {
+  if (incluirHomebrew.value) {
+    return dadosCriacao.value.racas
+  }
+  return dadosCriacao.value.racas.filter((raca: any) => !raca.homebrew)
+})
+
+const origensFiltradas = computed(() => {
+  if (incluirHomebrew.value) {
+    return dadosCriacao.value.origens
+  }
+  return dadosCriacao.value.origens.filter((origem: any) => !origem.homebrew)
+})
+
+const classesFiltradas = computed(() => {
+  if (incluirHomebrew.value) {
+    return dadosCriacao.value.classes
+  }
+  return dadosCriacao.value.classes.filter((classe: any) => !classe.homebrew)
+})
+
+const divindadesFiltradas = computed(() => {
+  if (incluirHomebrew.value) {
+    return dadosCriacao.value.divindades
+  }
+  return dadosCriacao.value.divindades.filter((divindade: any) => !divindade.homebrew)
 })
 
 const form = reactive({

@@ -50,6 +50,16 @@
           </button>
         </div>
       </div>
+      
+      <!-- Toggle Homebrew para Ataques -->
+      <div class="field">
+        <div class="control">
+          <label class="checkbox">
+            <input v-model="incluirHomebrewAtaques" type="checkbox">
+            <span class="ml-2">Incluir ataques Homebrew</span>
+          </label>
+        </div>
+      </div>
 
       <div class="is-flex is-justify-content-flex-end">
         <div class="buttons">
@@ -86,6 +96,16 @@
           <button class="button is-light">
             <span>Buscar</span>
           </button>
+        </div>
+      </div>
+
+      <!-- Toggle Homebrew para Habilidades -->
+      <div class="field">
+        <div class="control">
+          <label class="checkbox">
+            <input v-model="incluirHomebrewHabilidades" type="checkbox">
+            <span class="ml-2">Incluir habilidades Homebrew</span>
+          </label>
         </div>
       </div>
 
@@ -161,27 +181,49 @@ const fichaStore = useFichaStore()
 
 const filtroAtaque = ref('')
 const filtroHabilidade = ref('')
+const incluirHomebrewAtaques = ref(false)
+const incluirHomebrewHabilidades = ref(false)
 const descricoesVisiveis = ref<{[key: number]: boolean}>({})
 const descricoesVisiveisHabilidades = ref<{[key: number]: boolean}>({})
 
 const ataquesFilterados = computed(() => {
   if (!props.ficha.ataques) return []
   
-  if (!filtroAtaque.value) return props.ficha.ataques
+  let ataquesFiltrados = props.ficha.ataques
   
-  return props.ficha.ataques.filter((ataque: any) => 
-    ataque.nome.toLowerCase().includes(filtroAtaque.value.toLowerCase())
-  )
+  // Filtrar por homebrew
+  if (!incluirHomebrewAtaques.value) {
+    ataquesFiltrados = ataquesFiltrados.filter((ataque: any) => !ataque.homebrew)
+  }
+  
+  // Filtrar por nome
+  if (filtroAtaque.value) {
+    ataquesFiltrados = ataquesFiltrados.filter((ataque: any) => 
+      ataque.nome.toLowerCase().includes(filtroAtaque.value.toLowerCase())
+    )
+  }
+  
+  return ataquesFiltrados
 })
 
 const habilidadesFilteradas = computed(() => {
   if (!props.ficha.habilidades) return []
   
-  if (!filtroHabilidade.value) return props.ficha.habilidades
+  let habilidadesFiltradas = props.ficha.habilidades
   
-  return props.ficha.habilidades.filter((habilidade: any) => 
-    habilidade.nome.toLowerCase().includes(filtroHabilidade.value.toLowerCase())
-  )
+  // Filtrar por homebrew
+  if (!incluirHomebrewHabilidades.value) {
+    habilidadesFiltradas = habilidadesFiltradas.filter((habilidade: any) => !habilidade.homebrew)
+  }
+  
+  // Filtrar por nome
+  if (filtroHabilidade.value) {
+    habilidadesFiltradas = habilidadesFiltradas.filter((habilidade: any) => 
+      habilidade.nome.toLowerCase().includes(filtroHabilidade.value.toLowerCase())
+    )
+  }
+  
+  return habilidadesFiltradas
 })
 
 function selecionarAba(aba: string) {

@@ -41,6 +41,14 @@
               </div>
             </div>
             
+            <!-- Toggle Homebrew -->
+            <div class="control">
+              <label class="checkbox">
+                <input v-model="filtros.incluirHomebrew" type="checkbox">
+                <span class="ml-1">Homebrew</span>
+              </label>
+            </div>
+            
             <!-- Segundo filtro específico que aparece apenas para origens raça, classe ou origem -->
             <div class="control" v-if="['rc', 'or', 'cl'].includes(filtros.origem)">
               <div class="select is-small">
@@ -236,14 +244,16 @@ const filtros = ref({
   classe: '',
   raca: '',
   nivel: '',
-  especifico: ''
+  especifico: '',
+  incluirHomebrew: false
 });
 const filtrosExistentes = ref({
   origem: '',
   classe: '',
   raca: '',
   nivel: '',
-  especifico: ''
+  especifico: '',
+  incluirHomebrew: false
 });
 
 // Listas para o segundo filtro
@@ -296,6 +306,11 @@ const habilidadesExistentesFiltradas = computed(() => {
     }
   }
   
+  // Aplicar filtro de homebrew se não estiver incluindo homebrew
+  if (!filtrosExistentes.value.incluirHomebrew) {
+    habilidadesFiltradas = habilidadesFiltradas.filter(h => !h.homebrew);
+  }
+  
   return habilidadesFiltradas;
 });
 
@@ -342,6 +357,11 @@ const habilidadesDisponiveisFiltradas = computed(() => {
         );
       }
     }
+  }
+
+  // Aplicar filtro de homebrew
+  if (!filtros.value.incluirHomebrew) {
+    habilidadesFiltradas = habilidadesFiltradas.filter(h => !h.homebrew);
   }
   
   return habilidadesFiltradas;
@@ -498,14 +518,16 @@ watch(() => props.isOpen, (novoValor) => {
       classe: '',
       raca: '',
       nivel: '',
-      especifico: ''
+      especifico: '',
+      incluirHomebrew: false
     };
     filtrosExistentes.value = {
       origem: '',
       classe: '',
       raca: '',
       nivel: '',
-      especifico: ''
+      especifico: '',
+      incluirHomebrew: false
     };
     // Definir guia padrão
     activeTab.value = 'adicionar';
@@ -527,7 +549,8 @@ watch(() => activeTab.value, (novaAba) => {
       classe: '',
       raca: '',
       nivel: '',
-      especifico: ''
+      especifico: '',
+      incluirHomebrew: false
     };
   } else {
     buscaExistentes.value = '';
@@ -536,7 +559,8 @@ watch(() => activeTab.value, (novaAba) => {
       classe: '',
       raca: '',
       nivel: '',
-      especifico: ''
+      especifico: '',
+      incluirHomebrew: false
     };
   }
 });

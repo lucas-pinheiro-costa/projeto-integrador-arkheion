@@ -58,7 +58,7 @@ function onUserUpdated() {
       <div class="navbar-menu">
         <div class="navbar-start">
           <RouterLink to="/" class="navbar-item">Home</RouterLink>
-          <RouterLink to="/about" class="navbar-item">About</RouterLink>
+          <RouterLink to="/homebrew" class="navbar-item">Homebrew</RouterLink>
           <RouterLink v-if="isLoggedIn" to="/personagens" class="navbar-item">
             Personagens
           </RouterLink>
