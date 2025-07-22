@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import CriarFichaModal from '@/components/CriarFichaModal.vue'
-import UserMenu from '@/components/UserMenu.vue'
+import AuthModal from '@/components/AuthModal.vue'
 import type { Ficha } from '@/models/ficha.model'
 import { useAuthStore } from '@/stores/auth.store'
 import { computed, ref } from 'vue'
@@ -10,16 +10,17 @@ const authStore = useAuthStore()
 const isLoggedIn = computed(() => authStore.isLoggedIn)
 const usuario = computed(() => authStore.user)
 
-// Ref para acessar o UserMenu
-const userMenuRef = ref<InstanceType<typeof UserMenu> | null>(null)
 // Modal de criação de ficha
 const modalCriacaoAberto = ref(false)
+// Modal de autenticação
+const authModalAberto = ref(false)
 
 function abrirModalLogin() {
-  // Chama o método do UserMenu para abrir o modal de autenticação
-  if (userMenuRef.value && 'abrirAuthModal' in userMenuRef.value) {
-    (userMenuRef.value as any).abrirAuthModal()
-  }
+  authModalAberto.value = true
+}
+
+function fecharAuthModal() {
+  authModalAberto.value = false
 }
 
 function abrirModalCriacao() {
@@ -37,15 +38,7 @@ function fichasCriada(novaFicha: Ficha) {
 
 function onLoginSuccess() {
   console.log('✅ HomeView: Login/registro realizado com sucesso!')
-}
-
-async function onLogout() {
-  console.log('🚪 HomeView: Fazendo logout...')
-  await authStore.logout()
-}
-
-function onUserUpdated() {
-  console.log('🔄 HomeView: Dados do usuário atualizados')
+  fecharAuthModal()
   authStore.refreshUserData()
 }
 </script>
@@ -217,15 +210,12 @@ function onUserUpdated() {
     </div>
   </section>
 
-  <!-- UserMenu oculto para acessar o modal de login -->
-  <div style="display: none;">
-    <UserMenu 
-      ref="userMenuRef"
-      @loginSuccess="onLoginSuccess"
-      @logout="onLogout"
-      @userUpdated="onUserUpdated"
-    />
-  </div>
+  <!-- Modal de autenticação -->
+  <AuthModal 
+    :isOpen="authModalAberto" 
+    @close="fecharAuthModal" 
+    @loginSuccess="onLoginSuccess" 
+  />
 
   <!-- Modal de criação de ficha -->
   <CriarFichaModal
