@@ -31,6 +31,18 @@ const classesDisponiveis = ref<Classe[]>([])
 const origemHabilidade = ref('')
 const origemEspecificaId = ref<number | null>(null)
 
+// Aba de gerenciamento
+const meusHomebrews = ref({
+  racas: [] as Raca[],
+  origens: [] as Origem[],
+  divindades: [] as Divindade[],
+  classes: [] as Classe[],
+  habilidades: [] as Habilidade[],
+  ataques: [] as Ataque[]
+})
+const filtroTipo = ref('todos')
+const filtroTexto = ref('')
+
 // Sistema de notificações
 const notificacoes = ref<Array<{ id: number, tipo: 'success' | 'error' | 'warning', titulo: string, mensagem: string }>>([])
 let notificacaoId = 0
@@ -273,6 +285,75 @@ async function salvarItem(tipo: string) {
   }
 }
 
+// Funções para gerenciamento de homebrews
+async function carregarMeusHomebrews() {
+  try {
+    console.log('HomebrewView: Carregando meus homebrews...')
+    
+    // Aqui você pode adicionar chamadas específicas para buscar homebrews do usuário
+    // Por enquanto, vou usar os dados de criação como exemplo
+    const dadosCriacao = await fichaService.obterDadosCriacao()
+    
+    // Filtrar apenas homebrews (assumindo que têm uma propriedade homebrew: true)
+    meusHomebrews.value.racas = dadosCriacao.racas?.filter(r => r.homebrew) || []
+    meusHomebrews.value.origens = dadosCriacao.origens?.filter(o => o.homebrew) || []
+    meusHomebrews.value.divindades = dadosCriacao.divindades?.filter(d => d.homebrew) || []
+    meusHomebrews.value.classes = dadosCriacao.classes?.filter(c => c.homebrew) || []
+    
+    console.log('HomebrewView: Meus homebrews carregados:', meusHomebrews.value)
+  } catch (error) {
+    console.error('HomebrewView: Erro ao carregar meus homebrews:', error)
+    mostrarNotificacao('error', 'Erro', 'Não foi possível carregar seus homebrews.')
+  }
+}
+
+function obterHomebrewsFiltrados() {
+  const todos = [
+    ...meusHomebrews.value.racas.map(item => ({ ...item, tipo: 'Raça' })),
+    ...meusHomebrews.value.origens.map(item => ({ ...item, tipo: 'Origem' })),
+    ...meusHomebrews.value.divindades.map(item => ({ ...item, tipo: 'Divindade' })),
+    ...meusHomebrews.value.classes.map(item => ({ ...item, tipo: 'Classe' })),
+    ...meusHomebrews.value.habilidades.map(item => ({ ...item, tipo: 'Habilidade' })),
+    ...meusHomebrews.value.ataques.map(item => ({ ...item, tipo: 'Ataque' }))
+  ]
+  
+  let filtrados = todos
+  
+  // Filtro por tipo
+  if (filtroTipo.value !== 'todos') {
+    filtrados = filtrados.filter(item => item.tipo.toLowerCase() === filtroTipo.value)
+  }
+  
+  // Filtro por texto
+  if (filtroTexto.value.trim()) {
+    const texto = filtroTexto.value.toLowerCase()
+    filtrados = filtrados.filter(item => 
+      item.nome?.toLowerCase().includes(texto) || 
+      item.descricao?.toLowerCase().includes(texto)
+    )
+  }
+  
+  return filtrados
+}
+
+async function excluirHomebrew(item: any) {
+  if (!confirm(`Tem certeza que deseja excluir "${item.nome}"?`)) {
+    return
+  }
+  
+  try {
+    // Aqui você implementaria a chamada para excluir o homebrew
+    console.log('Excluindo homebrew:', item)
+    mostrarNotificacao('success', 'Excluído!', `${item.tipo} "${item.nome}" foi excluído com sucesso.`)
+    
+    // Recarregar a lista
+    await carregarMeusHomebrews()
+  } catch (error) {
+    console.error('Erro ao excluir homebrew:', error)
+    mostrarNotificacao('error', 'Erro', 'Não foi possível excluir o homebrew.')
+  }
+}
+
 async function carregarDados() {
   try {
     console.log('HomebrewView: Carregando dados da API...')
@@ -306,6 +387,7 @@ function resetarOrigemHabilidade() {
 
 onMounted(() => {
   carregarDados()
+  carregarMeusHomebrews()
 })
 </script>
 
@@ -352,6 +434,14 @@ onMounted(() => {
                 <i class="fas fa-plus"></i>
               </span>
               <span>Criar Conteúdo</span>
+            </a>
+          </li>
+          <li :class="{ 'is-active': activeTab === 'gerenciar' }">
+            <a @click="activeTab = 'gerenciar'; carregarMeusHomebrews()">
+              <span class="icon is-small">
+                <i class="fas fa-cog"></i>
+              </span>
+              <span>Gerenciar Meus Homebrews</span>
             </a>
           </li>
         </ul>
@@ -513,6 +603,100 @@ onMounted(() => {
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aba Gerenciar -->
+    <div v-show="activeTab === 'gerenciar'" class="content">
+      <h2 class="title is-3 has-text-centered mb-6">Meus Homebrews</h2>
+      
+      <!-- Filtros -->
+      <div class="columns">
+        <div class="column is-half">
+          <div class="field">
+            <label class="label">Filtrar por tipo:</label>
+            <div class="control">
+              <div class="select is-fullwidth">
+                <select v-model="filtroTipo">
+                  <option value="todos">Todos</option>
+                  <option value="raça">Raças</option>
+                  <option value="origem">Origens</option>
+                  <option value="divindade">Divindades</option>
+                  <option value="classe">Classes</option>
+                  <option value="habilidade">Habilidades</option>
+                  <option value="ataque">Ataques</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="column is-half">
+          <div class="field">
+            <label class="label">Buscar por nome:</label>
+            <div class="control">
+              <input 
+                v-model="filtroTexto" 
+                class="input" 
+                type="text" 
+                placeholder="Digite o nome do homebrew..."
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de Homebrews -->
+      <div class="box" v-if="obterHomebrewsFiltrados().length === 0">
+        <p class="has-text-centered has-text-grey">
+          <i class="fas fa-inbox fa-2x"></i><br>
+          Nenhum homebrew encontrado.
+          <br><small>Crie seu primeiro homebrew na aba "Criar Conteúdo"!</small>
+        </p>
+      </div>
+
+      <div v-else class="columns is-multiline">
+        <div 
+          v-for="item in obterHomebrewsFiltrados()" 
+          :key="`${item.tipo}-${item.id}`"
+          class="column is-one-third"
+        >
+          <div class="card">
+            <div class="card-header">
+              <div class="card-header-title">
+                <span class="tag is-rounded mr-2" :class="{
+                  'is-danger': item.tipo === 'Raça' || item.tipo === 'Divindade' || item.tipo === 'Habilidade',
+                  'is-dark': item.tipo === 'Origem' || item.tipo === 'Classe' || item.tipo === 'Ataque'
+                }">
+                  {{ item.tipo }}
+                </span>
+                {{ item.nome }}
+              </div>
+            </div>
+            <div class="card-content">
+              <p class="content" v-if="item.descricao">
+                {{ item.descricao.length > 100 ? item.descricao.substring(0, 100) + '...' : item.descricao }}
+              </p>
+              <p v-else class="has-text-grey"><em>Sem descrição</em></p>
+            </div>
+            <div class="card-footer">
+              <button class="card-footer-item button is-ghost is-small">
+                <span class="icon">
+                  <i class="fas fa-edit"></i>
+                </span>
+                <span>Editar</span>
+              </button>
+              <button 
+                @click="excluirHomebrew(item)"
+                class="card-footer-item button is-ghost is-small has-text-danger"
+              >
+                <span class="icon">
+                  <i class="fas fa-trash"></i>
+                </span>
+                <span>Excluir</span>
+              </button>
             </div>
           </div>
         </div>

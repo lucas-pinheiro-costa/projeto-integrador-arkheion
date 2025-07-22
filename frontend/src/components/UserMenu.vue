@@ -267,6 +267,11 @@ onMounted(() => {
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
 })
+
+// Expor método para componentes pai
+defineExpose({
+  abrirAuthModal
+})
 </script>
 
 <style scoped>
