@@ -49,6 +49,10 @@ export interface RegisterData {
   last_name?: string;
 }
 
+export interface GoogleLoginData {
+  access_token: string;
+}
+
 export interface LoginResponse {
   access: string;
   refresh: string;

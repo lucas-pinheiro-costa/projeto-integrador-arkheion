@@ -177,3 +177,7 @@ CSRF_TRUSTED_ORIGINS=[
     'https://localhost:8000',
     'https://fluffy-halibut-wqwv4g5wq7p3v5xv-8000.app.github.dev'
 ]
+
+# Configuração do Google OAuth2
+GOOGLE_OAUTH2_CLIENT_ID = 'your-google-client-id.apps.googleusercontent.com'
+GOOGLE_OAUTH2_CLIENT_SECRET = 'your-google-client-secret'

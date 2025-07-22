@@ -405,3 +405,66 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = ['id', 'username', 'email', 'first_name', 'last_name', 'date_joined', 'last_login']
         read_only_fields = ['id', 'date_joined', 'last_login']
+
+
+class GoogleOAuthSerializer(serializers.Serializer):
+    # Serializer para autenticação via Google OAuth2
+    access_token = serializers.CharField(required=True)
+    
+    def validate_access_token(self, access_token):
+        # Valida o token do Google e retorna os dados do usuário
+        import requests
+        from django.conf import settings
+        
+        # Verificar o token com a API do Google
+        try:
+            response = requests.get(
+                f'https://www.googleapis.com/oauth2/v1/userinfo?access_token={access_token}'
+            )
+            
+            if response.status_code != 200:
+                raise serializers.ValidationError('Token inválido do Google')
+                
+            google_user_data = response.json()
+            
+            # Verificar se o email está presente
+            if 'email' not in google_user_data:
+                raise serializers.ValidationError('Email não fornecido pelo Google')
+                
+            return google_user_data
+            
+        except requests.RequestException:
+            raise serializers.ValidationError('Erro ao validar token do Google')
+    
+    def create(self, validated_data):
+        # Criar ou recuperar usuário baseado nos dados do Google
+        google_user_data = validated_data['access_token']
+        
+        # Buscar ou criar usuário
+        try:
+            user = User.objects.get(email=google_user_data['email'])
+            # Atualizar dados se necessário
+            if not user.first_name and google_user_data.get('given_name'):
+                user.first_name = google_user_data['given_name']
+            if not user.last_name and google_user_data.get('family_name'):
+                user.last_name = google_user_data['family_name']
+            user.save()
+        except User.DoesNotExist:
+            # Criar novo usuário
+            username = google_user_data['email'].split('@')[0]
+            # Garantir que o username seja único
+            counter = 1
+            original_username = username
+            while User.objects.filter(username=username).exists():
+                username = f"{original_username}{counter}"
+                counter += 1
+            
+            user = User.objects.create_user(
+                username=username,
+                email=google_user_data['email'],
+                first_name=google_user_data.get('given_name', ''),
+                last_name=google_user_data.get('family_name', ''),
+                password=None  # Usuários do Google não precisam de senha local
+            )
+        
+        return user

@@ -28,7 +28,7 @@ from .serializers import (
     PericiaTreinadaSerializer, AtributoFichaSerializer,
     RacaSerializer, OrigemSerializer, ClasseSerializer, AtributoSerializer,
     PericiaSerializer, DivindadeSerializer, HabilidadeSerializer, AtaqueSerializer,
-    CustomTokenObtainPairSerializer, UserRegistrationSerializer
+    CustomTokenObtainPairSerializer, UserRegistrationSerializer, GoogleOAuthSerializer
     # Aqui importaria outros serializers se criar ViewSets para eles no futuro
     # MonstroSerializer, MesaSerializer, MesaCombateSerializer
 )
@@ -1253,3 +1253,43 @@ class VerifyTokenAPIView(APIView):
                 {"valid": False, "detail": f"Erro ao verificar token: {str(e)}"}, 
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+
+class GoogleOAuthLoginView(APIView):
+    # View para autenticação via Google OAuth2
+    permission_classes = [permissions.AllowAny]
+    
+    def post(self, request):
+        from .serializers import GoogleOAuthSerializer
+        from rest_framework_simplejwt.tokens import RefreshToken
+        
+        serializer = GoogleOAuthSerializer(data=request.data)
+        
+        if serializer.is_valid():
+            # O serializer já validou o token e criou/recuperou o usuário
+            user = serializer.save()
+            
+            # Gerar tokens JWT para o usuário
+            refresh = RefreshToken.for_user(user)
+            access_token = refresh.access_token
+            
+            # Atualizar last_login
+            from django.utils import timezone
+            user.last_login = timezone.now()
+            user.save(update_fields=['last_login'])
+            
+            return Response({
+                'access': str(access_token),
+                'refresh': str(refresh),
+                'user': {
+                    'id': user.id,
+                    'username': user.username,
+                    'email': user.email,
+                    'first_name': user.first_name,
+                    'last_name': user.last_name,
+                    'date_joined': user.date_joined,
+                    'last_login': user.last_login,
+                }
+            }, status=status.HTTP_200_OK)
+        
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
