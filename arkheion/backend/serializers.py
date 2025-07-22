@@ -408,48 +408,114 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class GoogleOAuthSerializer(serializers.Serializer):
-    # Serializer para autenticação via Google OAuth2
-    access_token = serializers.CharField(required=True)
+    """
+    Serializer para autenticação via Google OAuth2 usando código de autorização
+    """
+    code = serializers.CharField(required=True, help_text="Código de autorização do Google")
     
-    def validate_access_token(self, access_token):
-        # Valida o token do Google e retorna os dados do usuário
+    def validate_code(self, code):
+        """
+        Valida o código de autorização do Google e troca por tokens
+        """
         import requests
         from django.conf import settings
+        import logging
         
-        # Verificar o token com a API do Google
+        logger = logging.getLogger(__name__)
+        
+        # URL para trocar código por tokens
+        token_url = 'https://oauth2.googleapis.com/token'
+        
+        # Dados para a requisição
+        token_data = {
+            'client_id': settings.GOOGLE_OAUTH2_CLIENT_ID,
+            'client_secret': settings.GOOGLE_OAUTH2_CLIENT_SECRET,
+            'code': code,
+            'grant_type': 'authorization_code',
+            'redirect_uri': settings.GOOGLE_OAUTH2_REDIRECT_URI,
+        }
+        
         try:
-            response = requests.get(
-                f'https://www.googleapis.com/oauth2/v1/userinfo?access_token={access_token}'
-            )
+            # Trocar código por tokens
+            logger.info("Trocando código de autorização por tokens do Google")
+            token_response = requests.post(token_url, data=token_data, timeout=10)
             
-            if response.status_code != 200:
-                raise serializers.ValidationError('Token inválido do Google')
+            if token_response.status_code != 200:
+                logger.error(f"Erro ao trocar código: {token_response.status_code} - {token_response.text}")
+                error_detail = token_response.json().get('error_description', 'Código de autorização inválido')
+                raise serializers.ValidationError(f'Erro do Google OAuth: {error_detail}')
                 
-            google_user_data = response.json()
+            token_json = token_response.json()
+            access_token = token_json.get('access_token')
+            
+            if not access_token:
+                logger.error("Access token não encontrado na resposta do Google")
+                raise serializers.ValidationError('Não foi possível obter token de acesso do Google')
+            
+            # Buscar informações do usuário usando o token de acesso
+            user_info_url = f'https://www.googleapis.com/oauth2/v2/userinfo?access_token={access_token}'
+            logger.info("Buscando informações do usuário no Google")
+            user_response = requests.get(user_info_url, timeout=10)
+            
+            if user_response.status_code != 200:
+                logger.error(f"Erro ao buscar dados do usuário: {user_response.status_code}")
+                raise serializers.ValidationError('Não foi possível obter informações do usuário do Google')
+                
+            user_data = user_response.json()
             
             # Verificar se o email está presente
-            if 'email' not in google_user_data:
+            if 'email' not in user_data:
+                logger.error("Email não fornecido pelo Google")
                 raise serializers.ValidationError('Email não fornecido pelo Google')
-                
-            return google_user_data
             
-        except requests.RequestException:
-            raise serializers.ValidationError('Erro ao validar token do Google')
+            # Verificar se o email foi verificado pelo Google
+            if not user_data.get('verified_email', False):
+                logger.warning(f"Email não verificado pelo Google: {user_data.get('email')}")
+                raise serializers.ValidationError('Email não foi verificado pelo Google')
+                
+            logger.info(f"Usuário autenticado com sucesso: {user_data.get('email')}")
+            return user_data
+            
+        except requests.RequestException as e:
+            logger.error(f"Erro de rede ao comunicar com Google: {str(e)}")
+            raise serializers.ValidationError(f'Erro ao comunicar com Google: {str(e)}')
+        except serializers.ValidationError:
+            raise
+        except Exception as e:
+            logger.error(f"Erro inesperado na validação do código: {str(e)}")
+            raise serializers.ValidationError('Erro interno na validação do código Google')
     
     def create(self, validated_data):
-        # Criar ou recuperar usuário baseado nos dados do Google
-        google_user_data = validated_data['access_token']
+        """
+        Criar ou recuperar usuário baseado nos dados do Google
+        """
+        import logging
+        import secrets
+        
+        logger = logging.getLogger(__name__)
+        # Os dados do usuário Google vêm do método validate_code via validated_data['code']
+        google_user_data = validated_data['code']
         
         # Buscar ou criar usuário
         try:
             user = User.objects.get(email=google_user_data['email'])
+            logger.info(f"Usuário existente encontrado: {user.email}")
+            
             # Atualizar dados se necessário
+            updated = False
             if not user.first_name and google_user_data.get('given_name'):
                 user.first_name = google_user_data['given_name']
+                updated = True
             if not user.last_name and google_user_data.get('family_name'):
                 user.last_name = google_user_data['family_name']
-            user.save()
+                updated = True
+            if updated:
+                user.save()
+                logger.info(f"Dados do usuário atualizados: {user.email}")
+                
         except User.DoesNotExist:
+            logger.info(f"Criando novo usuário para: {google_user_data['email']}")
+            
             # Criar novo usuário
             username = google_user_data['email'].split('@')[0]
             # Garantir que o username seja único
@@ -459,12 +525,18 @@ class GoogleOAuthSerializer(serializers.Serializer):
                 username = f"{original_username}{counter}"
                 counter += 1
             
+            # Gerar uma senha aleatória para usuários do Google
+            # Isso permite login tradicional futuro se necessário
+            random_password = secrets.token_urlsafe(50)
+            
             user = User.objects.create_user(
                 username=username,
                 email=google_user_data['email'],
                 first_name=google_user_data.get('given_name', ''),
                 last_name=google_user_data.get('family_name', ''),
-                password=None  # Usuários do Google não precisam de senha local
+                password=random_password  # Senha aleatória forte
             )
+            
+            logger.info(f"Novo usuário criado: {user.email} (username: {user.username})")
         
         return user

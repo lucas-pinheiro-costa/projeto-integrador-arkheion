@@ -60,7 +60,9 @@ urlpatterns = [
     path('arkheion_api/auth/jwt/user/', CurrentUserAPIView.as_view(), name='jwt_current_user'),
     path('arkheion_api/auth/jwt/token/refresh/', TokenRefreshView.as_view(), name='jwt_token_refresh'),
     path('arkheion_api/auth/jwt/token/verify/', VerifyTokenAPIView.as_view(), name='jwt_token_verify'),
-    path('arkheion_api/auth/jwt/google/', GoogleOAuthLoginView.as_view(), name='jwt_google_login'),
+    
+    # Rota de autenticação Google OAuth2
+    path('arkheion_api/auth/google/', GoogleOAuthLoginView.as_view(), name='google_oauth_login'),
     
     re_path(r'^swagger(?P<format>\.json|\.yaml)$', schema_view.without_ui(cache_timeout=0), name='schema-json'),
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),

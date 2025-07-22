@@ -179,5 +179,7 @@ CSRF_TRUSTED_ORIGINS=[
 ]
 
 # Configuração do Google OAuth2
-GOOGLE_OAUTH2_CLIENT_ID = 'your-google-client-id.apps.googleusercontent.com'
-GOOGLE_OAUTH2_CLIENT_SECRET = 'your-google-client-secret'
+GOOGLE_OAUTH2_CLIENT_ID = '275673449727-psjm101pfgjda3opri2pdt980ejunj8e.apps.googleusercontent.com'
+GOOGLE_OAUTH2_CLIENT_SECRET = 'REDACTED_OAUTH_SECRET'
+# URI de redirecionamento deve apontar para o frontend, não para o backend
+GOOGLE_OAUTH2_REDIRECT_URI = 'http://localhost:5173/auth/google/callback'
