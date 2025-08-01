@@ -162,6 +162,7 @@ venv.bak/
 
 # mkdocs documentation
 /site
+doc/.temporarios/
 
 # mypy
 .mypy_cache/
