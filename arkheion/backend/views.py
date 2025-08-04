@@ -9,14 +9,17 @@ from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 from rest_framework.views import APIView
 from rest_framework.generics import CreateAPIView
 from django.shortcuts import get_object_or_404, render, redirect
+from django.conf import settings # Para pegar as credenciais do Google OAuth
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import authenticate
+from django.contrib.auth import authenticate #, login, logout
 from django.contrib import messages
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.db import transaction
 from django.db.models import Q
+import requests
+
 
 from .models import (
     Ficha, Pericia, Atributo, PericiaTreinada, AtributoFicha,
@@ -1264,6 +1267,7 @@ class GoogleOAuthLoginView(APIView):
     permission_classes = [permissions.AllowAny]
     
     def post(self, request):
+        # Recebe o código de autorização do frontend
         import logging
         from .serializers import GoogleOAuthSerializer
         from rest_framework_simplejwt.tokens import RefreshToken

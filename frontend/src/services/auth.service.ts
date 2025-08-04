@@ -125,6 +125,7 @@ const authService = {
     try {
       console.log('🔑 Fazendo login com Google...');
       
+      // Usar axios diretamente para o endpoint do Google OAuth (não JWT)
       const response = await axios.post('/arkheion_api/auth/google/', googleData);
       const authData = response.data;
       

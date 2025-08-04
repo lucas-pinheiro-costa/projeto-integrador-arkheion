@@ -28,6 +28,11 @@ const router = createRouter({
       component: () => import('../views/FichaView.vue'),
       meta: { requiresAuth: true },
     },
+    {
+      path: '/auth/google/callback',
+      component: () => import('../components/GoogleLogin.vue'),
+      name: 'GoogleCallback'
+    }
   ],
 })
 

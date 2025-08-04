@@ -67,6 +67,18 @@
           </button>
         </div>
       </div>
+      
+      <!-- Divider -->
+      <div class="has-text-centered my-4">
+        <span class="tag is-light">ou</span>
+      </div>
+      
+      <!-- Botão Google -->
+      <div class="field">
+        <div class="control">
+          <GoogleLogin />
+        </div>
+      </div>
     </form>
 
     <!-- Formulário de Cadastro -->
@@ -215,6 +227,18 @@
           </button>
         </div>
       </div>
+      
+      <!-- Divider -->
+      <div class="has-text-centered my-4">
+        <span class="tag is-light">ou</span>
+      </div>
+      
+      <!-- Botão Google -->
+      <div class="field">
+        <div class="control">
+          <GoogleLogin />
+        </div>
+      </div>
     </form>
   </Modal>
 </template>
@@ -222,6 +246,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed } from 'vue'
 import Modal from './shared/Modal.vue'
+import GoogleLogin from './GoogleLogin.vue'
 import { useAuthStore } from '@/stores/auth.store'
 import type { LoginCredentials, RegisterData } from '@/services/auth.service'
 
