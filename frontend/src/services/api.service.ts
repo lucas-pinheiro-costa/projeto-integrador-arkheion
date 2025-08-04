@@ -1,4 +1,5 @@
 import { Classe, Ficha, Mesa, Monstro } from '@/models';
+import type { FiltrosBuscaAvancada } from '@/models/filtros.model';
 import axios from 'axios';
 
 const apiClient = axios.create({
@@ -105,6 +106,36 @@ export const fichaService = {
 
   async listarTodas(): Promise<Ficha[]> {
     const response = await apiClient.get('/personagem/');
+    return response.data.map((fichaData: any) => new Ficha(fichaData));
+  },
+
+  async buscarAvancada(filtros: FiltrosBuscaAvancada): Promise<Ficha[]> {
+    // Criamos os parâmetros de busca
+    const params = new URLSearchParams();
+    
+    // Adicionamos cada filtro que estiver definido
+    if (filtros.nome) params.append('nome', filtros.nome);
+    if (filtros.nivel_min !== undefined) params.append('nivel_min', filtros.nivel_min.toString());
+    if (filtros.nivel_max !== undefined) params.append('nivel_max', filtros.nivel_max.toString());
+    
+    // Para filtros de array, adicionamos múltiplos parâmetros com o mesmo nome
+    if (filtros.classe && filtros.classe.length > 0) {
+      filtros.classe.forEach(id => params.append('classe', id.toString()));
+    }
+    
+    if (filtros.raca && filtros.raca.length > 0) {
+      filtros.raca.forEach(id => params.append('raca', id.toString()));
+    }
+    
+    if (filtros.origem && filtros.origem.length > 0) {
+      filtros.origem.forEach(id => params.append('origem', id.toString()));
+    }
+    
+    // Divindade é um filtro único
+    if (filtros.divindade) params.append('divindade', filtros.divindade.toString());
+    
+    // Chamamos o endpoint de busca avançada com os parâmetros
+    const response = await apiClient.get('/personagem/busca-avancada/', { params });
     return response.data.map((fichaData: any) => new Ficha(fichaData));
   },
 
