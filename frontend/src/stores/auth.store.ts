@@ -56,7 +56,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function loginWithGoogle(googleData: { code: string }) {
+  async function loginWithGoogle(googleData: { code: string; redirect_uri?: string }) {
     try {
       console.log('🔑 Store: Iniciando login com Google...')
       

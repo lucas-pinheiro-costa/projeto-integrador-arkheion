@@ -51,6 +51,7 @@ export interface RegisterData {
 
 export interface GoogleLoginData {
   code: string;
+  redirect_uri?: string;
 }
 
 export interface LoginResponse {

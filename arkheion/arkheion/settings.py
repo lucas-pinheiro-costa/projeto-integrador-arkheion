@@ -170,18 +170,20 @@ CORS_ALLOWED_ORIGINS = [
     "https://localhost:5173", # Permitindo porta padrão do Vue.js
     "https://fluffy-halibut-wqwv4g5wq7p3v5xv-5173.app.github.dev", # Codespaces Vue.js
     "https://glorious-guacamole-vxjvq66jq94fpw5j-5173.app.github.dev", # Codespaces Vue.js de Lucas Pinheiro
+    "https://refactored-yodel-wwq7grrqxqw25pwj-5173.app.github.dev", # Codespaces Vue.js de Lucas Pinheiro
 ]
 
 CORS_ALLOW_ALL_ORIGINS = True  # Para desenvolvimento
 
 CSRF_TRUSTED_ORIGINS=[
     'https://localhost:8000',
-    'https://fluffy-halibut-wqwv4g5wq7p3v5xv-8000.app.github.dev'
+    'https://fluffy-halibut-wqwv4g5wq7p3v5xv-8000.app.github.dev',
     'https://glorious-guacamole-vxjvq66jq94fpw5j-8000.app.github.dev', # Codespaces Django Rest (Backend) de Lucas Pinheiro
+    'https://refactored-yodel-wwq7grrqxqw25pwj-8000.app.github.dev', # Codespaces Django Rest (Backend) de Lucas Pinheiro
 ]
 
 # Configuração do Google OAuth2
 GOOGLE_OAUTH2_CLIENT_ID = '275673449727-psjm101pfgjda3opri2pdt980ejunj8e.apps.googleusercontent.com'
 GOOGLE_OAUTH2_CLIENT_SECRET = 'REDACTED_OAUTH_SECRET'
-# URI de redirecionamento deve apontar para o frontend, não para o backend
-GOOGLE_OAUTH2_REDIRECT_URI = 'http://localhost:5173/auth/google/callback'
+# GOOGLE_OAUTH2_REDIRECT_URI = 'http://localhost:5173/auth/google/callback'
+GOOGLE_OAUTH2_REDIRECT_URI = 'https://refactored-yodel-wwq7grrqxqw25pwj-5173.app.github.dev/auth/google/callback'  # URI de redirecionamento para o frontend
