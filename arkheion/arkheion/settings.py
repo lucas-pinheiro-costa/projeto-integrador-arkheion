@@ -169,6 +169,7 @@ CORS_ALLOWED_ORIGINS = [
     "https://localhost:4200", # Permitindo porta padrão do Angular
     "https://localhost:5173", # Permitindo porta padrão do Vue.js
     "https://fluffy-halibut-wqwv4g5wq7p3v5xv-5173.app.github.dev", # Codespaces Vue.js
+    "https://glorious-guacamole-vxjvq66jq94fpw5j-5173.app.github.dev", # Codespaces Vue.js de Lucas Pinheiro
 ]
 
 CORS_ALLOW_ALL_ORIGINS = True  # Para desenvolvimento
@@ -176,6 +177,7 @@ CORS_ALLOW_ALL_ORIGINS = True  # Para desenvolvimento
 CSRF_TRUSTED_ORIGINS=[
     'https://localhost:8000',
     'https://fluffy-halibut-wqwv4g5wq7p3v5xv-8000.app.github.dev'
+    'https://glorious-guacamole-vxjvq66jq94fpw5j-8000.app.github.dev', # Codespaces Django Rest (Backend) de Lucas Pinheiro
 ]
 
 # Configuração do Google OAuth2
