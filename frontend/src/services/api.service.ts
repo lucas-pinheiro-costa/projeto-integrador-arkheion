@@ -479,11 +479,54 @@ export const fichaService = {
         return [];
       }
       
-      // Log do erro para debug
       console.error('Erro ao buscar habilidades disponíveis:', error);
+      return [];
+    }
+  },
+  
+  async buscarAtaquesFiltrados(fichaId: number, filtros: { nome?: string, incluirHomebrew?: boolean } = {}) {
+    try {
+      // Construir a URL com parâmetros de query
+      const url = `/personagem/${fichaId}/ataques-filtrados/`;
+      const params = new URLSearchParams();
       
-      // Propaga o erro para tratamento superior
-      throw new Error(`Falha ao buscar habilidades: ${error.message || 'Erro desconhecido'}`);
+      if (filtros.nome) {
+        params.append('nome', filtros.nome);
+      }
+      
+      if (filtros.incluirHomebrew !== undefined) {
+        params.append('homebrew', filtros.incluirHomebrew.toString());
+      }
+      
+      // Fazer a requisição com os parâmetros
+      const response = await apiClient.get(url, { params });
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar ataques filtrados:', error);
+      throw error;
+    }
+  },
+  
+  async buscarHabilidadesFiltradas(fichaId: number, filtros: { nome?: string, incluirHomebrew?: boolean } = {}) {
+    try {
+      // Construir a URL com parâmetros de query
+      const url = `/personagem/${fichaId}/habilidades-filtradas/`;
+      const params = new URLSearchParams();
+      
+      if (filtros.nome) {
+        params.append('nome', filtros.nome);
+      }
+      
+      if (filtros.incluirHomebrew !== undefined) {
+        params.append('homebrew', filtros.incluirHomebrew.toString());
+      }
+      
+      // Fazer a requisição com os parâmetros
+      const response = await apiClient.get(url, { params });
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar habilidades filtradas:', error);
+      throw error;
     }
   },
 
