@@ -8,7 +8,9 @@ from backend.views import (
     register_user, logout_user, user_profile, update_profile,
     # JWT Views
     CustomTokenObtainPairView, UserCreateAPIView, LogoutAPIView,
-    CurrentUserAPIView, VerifyTokenAPIView
+    CurrentUserAPIView, VerifyTokenAPIView,
+    # Homebrew ViewSets
+    RacaViewSet, OrigemViewSet, DivindadeViewSet, ClasseViewSet, HabilidadeViewSet, AtaqueViewSet
     # MesaViewSet
 )
 from drf_yasg.views import get_schema_view
@@ -30,6 +32,13 @@ schema_view = get_schema_view(
 router = DefaultRouter()
 router.register(r'personagem', FichaViewSet, basename='personagem')
 router.register(r'usuario', UserViewSet, basename='usuario')
+# Homebrew content
+router.register(r'racas', RacaViewSet, basename='racas')
+router.register(r'origens', OrigemViewSet, basename='origens')
+router.register(r'divindades', DivindadeViewSet, basename='divindades')
+router.register(r'classes', ClasseViewSet, basename='classes')
+router.register(r'habilidades', HabilidadeViewSet, basename='habilidades')
+router.register(r'ataques', AtaqueViewSet, basename='ataques')
 # router.register(r'mesa', MesaViewSet, basename='mesa')
 
 

@@ -578,6 +578,55 @@ export const fichaService = {
         error 
       };
     }
+  },
+
+  // === MÉTODOS HOMEBREW ===
+  async criarRacaHomebrew(raca: any): Promise<any> {
+    console.log('🔗 API: POST /racas/ - Criando raça homebrew:', raca)
+    const racaData = { ...raca, homebrew: true }
+    const response = await apiClient.post('/racas/', racaData)
+    console.log('🔗 API: Resposta recebida:', response.data)
+    return response.data
+  },
+
+  async criarOrigemHomebrew(origem: any): Promise<any> {
+    console.log('🔗 API: POST /origens/ - Criando origem homebrew:', origem)
+    const origemData = { ...origem, homebrew: true }
+    const response = await apiClient.post('/origens/', origemData)
+    console.log('🔗 API: Resposta recebida:', response.data)
+    return response.data
+  },
+
+  async criarDivindadeHomebrew(divindade: any): Promise<any> {
+    console.log('🔗 API: POST /divindades/ - Criando divindade homebrew:', divindade)
+    const divindadeData = { ...divindade, homebrew: true }
+    const response = await apiClient.post('/divindades/', divindadeData)
+    console.log('🔗 API: Resposta recebida:', response.data)
+    return response.data
+  },
+
+  async criarClasseHomebrew(classe: any): Promise<any> {
+    console.log('🔗 API: POST /classes/ - Criando classe homebrew:', classe)
+    const classeData = { ...classe, homebrew: true }
+    const response = await apiClient.post('/classes/', classeData)
+    console.log('🔗 API: Resposta recebida:', response.data)
+    return response.data
+  },
+
+  async criarHabilidadeHomebrew(habilidade: any): Promise<any> {
+    console.log('🔗 API: POST /habilidades/ - Criando habilidade homebrew:', habilidade)
+    const habilidadeData = { ...habilidade, homebrew: true }
+    const response = await apiClient.post('/habilidades/', habilidadeData)
+    console.log('🔗 API: Resposta recebida:', response.data)
+    return response.data
+  },
+
+  async criarAtaqueHomebrew(ataque: any): Promise<any> {
+    console.log('🔗 API: POST /ataques/ - Criando ataque homebrew:', ataque)
+    const ataqueData = { ...ataque, homebrew: true }
+    const response = await apiClient.post('/ataques/', ataqueData)
+    console.log('🔗 API: Resposta recebida:', response.data)
+    return response.data
   }
 };
 

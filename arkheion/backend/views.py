@@ -915,6 +915,44 @@ class FichaViewSet(viewsets.ModelViewSet):
         })
 
 
+# === VIEWSETS PARA HOMEBREW CONTENT ===
+
+class RacaViewSet(viewsets.ModelViewSet):
+    queryset = Raca.objects.all()
+    serializer_class = RacaSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+
+class OrigemViewSet(viewsets.ModelViewSet):
+    queryset = Origem.objects.all()
+    serializer_class = OrigemSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+
+class DivindadeViewSet(viewsets.ModelViewSet):
+    queryset = Divindade.objects.all()
+    serializer_class = DivindadeSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+
+class ClasseViewSet(viewsets.ModelViewSet):
+    queryset = Classe.objects.all()
+    serializer_class = ClasseSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+
+class HabilidadeViewSet(viewsets.ModelViewSet):
+    queryset = Habilidade.objects.all()
+    serializer_class = HabilidadeSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+
+class AtaqueViewSet(viewsets.ModelViewSet):
+    queryset = Ataque.objects.all()
+    serializer_class = AtaqueSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+
 # --- Views de Autenticação ---
 from rest_framework.decorators import api_view
 
