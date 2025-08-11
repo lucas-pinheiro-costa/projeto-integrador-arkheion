@@ -380,7 +380,7 @@ function getOrigemText(habilidade: Habilidade | any): string {
     'ou': 'Outro'
   };
   
-  let origemBasica = origens[habilidade.origem] || '';
+  const origemBasica = origens[habilidade.origem] || '';
   
   // Adicionar detalhes específicos com base no tipo de origem
   if (habilidade.origem === 'rc' && habilidade.raca_pers) {

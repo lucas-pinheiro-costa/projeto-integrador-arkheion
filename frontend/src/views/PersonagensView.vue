@@ -15,7 +15,17 @@
 
       <hr />
 
-      <!-- Barra de pesquisa -->
+      <!-- Botão para mostrar/esconder busca avançada -->
+      <div class="mb-4">
+        <button @click="mostrarBuscaAvancada = !mostrarBuscaAvancada" class="button is-info is-light">
+          {{ mostrarBuscaAvancada ? 'Esconder busca avançada' : 'Mostrar busca avançada' }}
+        </button>
+      </div>
+
+      <!-- Componente de busca avançada -->
+      <BuscaAvancada v-if="mostrarBuscaAvancada" @busca="realizarBuscaAvancada" />
+
+      <!-- Barra de pesquisa simples -->
       <form @submit.prevent="buscarFichas" class="mt-5">
         <div class="field has-addons">
           <div class="control is-expanded">
@@ -68,8 +78,10 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import FichaCard from '@/components/FichaCard.vue'
 import CriarFichaModal from '@/components/CriarFichaModal.vue'
+import BuscaAvancada from '@/components/BuscaAvancada.vue'
 import { fichaService } from '@/services/api.service'
 import type { Ficha } from '@/models/ficha.model'
+import type { FiltrosBuscaAvancada } from '@/models/filtros.model'
 
 const router = useRouter()
 
@@ -77,8 +89,16 @@ const fichas = ref<Ficha[]>([])
 const termoBusca = ref('')
 const carregando = ref(false)
 const modalCriacaoAberto = ref(false)
+const mostrarBuscaAvancada = ref(false)
+const filtrosAtivos = ref<FiltrosBuscaAvancada | null>(null)
 
 const fichasFiltradas = computed(() => {
+  // Se estamos usando busca avançada, retornamos as fichas completas
+  if (filtrosAtivos.value) {
+    return fichas.value
+  }
+  
+  // Se estamos usando busca simples por nome
   if (!termoBusca.value.trim()) {
     return fichas.value
   }
@@ -104,8 +124,36 @@ async function carregarFichas() {
 }
 
 function buscarFichas() {
-  // A busca é reativa através do computed fichasFiltradas
-  // Não precisamos fazer nada aqui além de garantir que a busca seja realizada
+  // Limpar qualquer filtro avançado ativo
+  filtrosAtivos.value = null
+  
+  // A busca simples é reativa através do computed fichasFiltradas
+}
+
+async function realizarBuscaAvancada(filtros: FiltrosBuscaAvancada) {
+  filtrosAtivos.value = filtros
+  carregando.value = true
+  
+  try {
+    // Se todos os filtros estiverem vazios, recarregamos todas as fichas
+    const temFiltrosAtivos = Object.values(filtros).some(valor => {
+      if (Array.isArray(valor)) return valor.length > 0
+      return valor !== undefined && valor !== null && valor !== ''
+    })
+    
+    if (!temFiltrosAtivos) {
+      // Se não tem filtros ativos, carregamos todas as fichas
+      fichas.value = await fichaService.listarTodas()
+    } else {
+      // Se tem filtros ativos, usamos a busca avançada
+      fichas.value = await fichaService.buscarAvancada(filtros)
+    }
+  } catch (error) {
+    console.error('Erro ao realizar busca avançada:', error)
+    alert('Erro ao buscar personagens. Tente novamente.')
+  } finally {
+    carregando.value = false
+  }
 }
 
 async function excluirFicha(fichaId: number) {
