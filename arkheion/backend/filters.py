@@ -1,5 +1,5 @@
 from django_filters import rest_framework as filters
-from .models import Ficha, Classe, Raca, Origem, Divindade, Monstro
+from .models import Ficha, Classe, Raca, Origem, Divindade, Monstro, Ataque, Habilidade
 
 
 class FichaFilter(filters.FilterSet):
@@ -49,3 +49,33 @@ class MonstroFilter(filters.FilterSet):
     class Meta:
         model = Monstro
         fields = ['nome', 'nivel', 'nd', 'tamanho']
+
+
+class AtaqueFilter(filters.FilterSet):
+    """
+    Filtro para o modelo Ataque.
+    """
+    nome = filters.CharFilter(lookup_expr='icontains')
+    tipo_dano = filters.CharFilter(lookup_expr='exact')
+    homebrew = filters.BooleanFilter()
+    
+    class Meta:
+        model = Ataque
+        fields = ['nome', 'tipo_dano', 'homebrew']
+
+
+class HabilidadeFilter(filters.FilterSet):
+    """
+    Filtro para o modelo Habilidade.
+    """
+    nome = filters.CharFilter(lookup_expr='icontains')
+    origem = filters.CharFilter(lookup_expr='exact')
+    nivel_habilidade = filters.NumberFilter()
+    nivel_habilidade_min = filters.NumberFilter(field_name='nivel_habilidade', lookup_expr='gte')
+    nivel_habilidade_max = filters.NumberFilter(field_name='nivel_habilidade', lookup_expr='lte')
+    ativo = filters.BooleanFilter()
+    homebrew = filters.BooleanFilter()
+    
+    class Meta:
+        model = Habilidade
+        fields = ['nome', 'origem', 'nivel_habilidade', 'ativo', 'homebrew']

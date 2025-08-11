@@ -33,13 +33,61 @@ from .serializers import (
     # Aqui importaria outros serializers se criar ViewSets para eles no futuro
     # MonstroSerializer, MesaSerializer, MesaCombateSerializer
 )
-from .filters import FichaFilter
+from .filters import FichaFilter, AtaqueFilter, HabilidadeFilter
 
 
 class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+
+class AtaqueViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    API endpoint para visualizar ataques.
+    """
+    queryset = Ataque.objects.all()
+    serializer_class = AtaqueSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    filterset_class = AtaqueFilter
+    search_fields = ['nome', 'descricao']
+    ordering_fields = ['nome']
+    ordering = ['nome']
+
+    def get_queryset(self):
+        # Filtrar entre todos os ataques ou apenas homebrew
+        queryset = self.queryset
+        
+        # Filtra por homebrew se o parâmetro estiver presente
+        homebrew = self.request.query_params.get('homebrew', None)
+        if homebrew is not None:
+            queryset = queryset.filter(homebrew=homebrew.lower() == 'true')
+            
+        return queryset
+
+
+class HabilidadeViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    API endpoint para visualizar habilidades.
+    """
+    queryset = Habilidade.objects.all()
+    serializer_class = HabilidadeSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    filterset_class = HabilidadeFilter
+    search_fields = ['nome', 'descricao']
+    ordering_fields = ['nome', 'nivel_habilidade']
+    ordering = ['nome']
+
+    def get_queryset(self):
+        # Filtrar entre todas as habilidades ou apenas homebrew
+        queryset = self.queryset
+        
+        # Filtra por homebrew se o parâmetro estiver presente
+        homebrew = self.request.query_params.get('homebrew', None)
+        if homebrew is not None:
+            queryset = queryset.filter(homebrew=homebrew.lower() == 'true')
+            
+        return queryset
 
 
 class FichaViewSet(viewsets.ModelViewSet):
@@ -226,6 +274,54 @@ class FichaViewSet(viewsets.ModelViewSet):
             "valor": pericia_treinada.calcularValor(),
             "data": serializer.data
         }, status=status.HTTP_200_OK)
+        
+    @action(detail=True, methods=['get'], url_path='ataques-filtrados')
+    def ataques_filtrados(self, request, pk=None):
+        """
+        Endpoint para filtrar ataques da ficha.
+        Permite filtrar por nome e homebrew.
+        """
+        ficha = self.get_object()
+        
+        # Obtém ataques da ficha
+        ataques = ficha.ataques.all()
+        
+        # Filtragem por nome
+        nome = request.query_params.get('nome', None)
+        if nome:
+            ataques = ataques.filter(nome__icontains=nome)
+            
+        # Filtragem por homebrew
+        incluir_homebrew = request.query_params.get('homebrew', 'false')
+        if incluir_homebrew.lower() != 'true':
+            ataques = ataques.filter(homebrew=False)
+            
+        serializer = AtaqueSerializer(ataques, many=True)
+        return Response(serializer.data)
+        
+    @action(detail=True, methods=['get'], url_path='habilidades-filtradas')
+    def habilidades_filtradas(self, request, pk=None):
+        """
+        Endpoint para filtrar habilidades da ficha.
+        Permite filtrar por nome e homebrew.
+        """
+        ficha = self.get_object()
+        
+        # Obtém habilidades da ficha
+        habilidades = ficha.habilidades.all()
+        
+        # Filtragem por nome
+        nome = request.query_params.get('nome', None)
+        if nome:
+            habilidades = habilidades.filter(nome__icontains=nome)
+            
+        # Filtragem por homebrew
+        incluir_homebrew = request.query_params.get('homebrew', 'false')
+        if incluir_homebrew.lower() != 'true':
+            habilidades = habilidades.filter(homebrew=False)
+            
+        serializer = HabilidadeSerializer(habilidades, many=True)
+        return Response(serializer.data)
 
     # --- Ações para Subir de Nível ---
     # Esta ação simula a lógica de subir de nível para uma ficha.
