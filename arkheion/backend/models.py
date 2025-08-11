@@ -381,3 +381,126 @@ class MesaCombate(models.Model):
 
     def __str__(self):
         return f"Combate na mesa {self.mesa.nome} - Turno {self.turno_atual}"
+
+
+# Padrão Composite para Itens
+class Item(models.Model):
+    """
+    Classe base para itens usando padrão Composite.
+    Pode ser um item simples ou um kit que contém outros itens.
+    """
+    nome = models.CharField(max_length=200, verbose_name="Nome do Item")
+    descricao = models.TextField(verbose_name="Descrição", blank=True, null=True)
+    peso = models.DecimalField(max_digits=8, decimal_places=2, default=0.0, verbose_name="Peso (kg)")
+    valor = models.DecimalField(max_digits=10, decimal_places=2, default=0.0, verbose_name="Valor (T$)")
+    
+    # Indica se é um kit ou item
+    eh_kit = models.BooleanField(default=False, verbose_name="É um Kit?")
+    
+    # Categoria do item
+    CATEGORIA_CHOICES = [
+        ('arma', 'Arma'),
+        ('armadura', 'Armadura'),
+        ('acessorio', 'Acessório'),
+        ('pocao', 'Poção'),
+        ('material', 'Material'),
+        ('kit', 'Kit'),
+        ('outros', 'Outros')
+    ]
+    categoria = models.CharField(max_length=20, choices=CATEGORIA_CHOICES, default='outros', verbose_name="Categoria")
+    
+    # Para kits: itens que este kit contém
+    itens_do_kit = models.ManyToManyField('self', through='ItemKit', symmetrical=False, blank=True)
+    
+    def __str__(self):
+        prefixo = "Kit: " if self.eh_kit else ""
+        return f"{prefixo}{self.nome}"
+    
+    def calcular_peso_total(self):
+        """Calcula o peso total do item ou kit"""
+        if not self.eh_kit:
+            return self.peso
+        
+        # Para kits, soma o peso próprio + peso dos itens
+        peso_total = self.peso
+        for item_kit in self.itemkit_pai.all():
+            peso_total += item_kit.item.calcular_peso_total() * item_kit.quantidade
+        return peso_total
+    
+    def calcular_valor_total(self):
+        """Calcula o valor total do item ou kit"""
+        if not self.eh_kit:
+            return self.valor
+        
+        # Para kits, soma o valor próprio + valor dos itens
+        valor_total = self.valor
+        for item_kit in self.itemkit_pai.all():
+            valor_total += item_kit.item.calcular_valor_total() * item_kit.quantidade
+        return valor_total
+    
+    def listar_itens(self):
+        """Lista todos os itens (recursivamente se for kit)"""
+        if not self.eh_kit:
+            return [self]
+        
+        todos_itens = []
+        for item_kit in self.itemkit_pai.all():
+            for _ in range(item_kit.quantidade):
+                todos_itens.extend(item_kit.item.listar_itens())
+        return todos_itens
+
+
+class ItemKit(models.Model):
+    """
+    Modelo intermediário para relacionar kits com itens.
+    """
+    kit = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='itemkit_pai')
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='itemkit_filho')
+    quantidade = models.PositiveIntegerField(default=1, verbose_name="Quantidade")
+    
+    class Meta:
+        unique_together = ('kit', 'item')
+        verbose_name = "Item do Kit"
+        verbose_name_plural = "Itens do Kit"
+    
+    def __str__(self):
+        return f"{self.quantidade}x {self.item.nome} em {self.kit.nome}"
+        unique_together = ('kit_pai', 'sub_kit')
+        verbose_name = "Sub-kit"
+        verbose_name_plural = "Sub-kits"
+    
+    def __str__(self):
+        return f"{self.quantidade}x {self.sub_kit.nome} em {self.kit_pai.nome}"
+    
+    def clean(self):
+        """Validação para evitar referências circulares"""
+        from django.core.exceptions import ValidationError
+        if self.kit_pai == self.sub_kit:
+            raise ValidationError("Um kit não pode conter a si mesmo.")
+
+
+class InventarioFicha(models.Model):
+    """
+    Modelo para representar o inventário de uma ficha.
+    Contém itens (simples ou kits) com quantidade.
+    """
+    ficha = models.ForeignKey(Ficha, on_delete=models.CASCADE, related_name='inventario')
+    item = models.ForeignKey(Item, on_delete=models.CASCADE)
+    quantidade = models.PositiveIntegerField(default=1, verbose_name="Quantidade")
+    equipado = models.BooleanField(default=False, verbose_name="Equipado?")
+    
+    class Meta:
+        verbose_name = "Item do Inventário"
+        verbose_name_plural = "Itens do Inventário"
+        unique_together = ('ficha', 'item')  # Evita duplicatas
+    
+    def __str__(self):
+        return f"{self.quantidade}x {self.item.nome} - {self.ficha.nome}"
+    
+    def calcular_peso_total(self):
+        """Calcula o peso total considerando a quantidade"""
+        return self.item.calcular_peso_total() * self.quantidade
+    
+    def calcular_valor_total(self):
+        """Calcula o valor total considerando a quantidade"""
+        return self.item.calcular_valor_total() * self.quantidade
