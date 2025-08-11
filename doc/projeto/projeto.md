@@ -3,13 +3,13 @@
 ```mermaid
 classDiagram
     class Pericia {
-        +CharField nome
+        +CharField nome (choices)
         +BooleanField requer_treino
         +__str__()
     }
 
     class Atributo {
-        +CharField nome
+        +CharField nome (choices)
         +IntegerField ordem
         +__str__()
     }
@@ -37,7 +37,7 @@ classDiagram
         +CharField nome
         +TextField descricao
         +CharField dano
-        +CharField tipo_dano
+        +CharField tipo_dano (choices)
         +ForeignKey pericia
         +CharField resistencia
         +BooleanField homebrew
@@ -82,7 +82,7 @@ classDiagram
     class Habilidade {
         +CharField nome
         +TextField descricao
-        +CharField origem
+        +CharField origem (choices)
         +BooleanField ativo
         +IntegerField nivel_habilidade
         +ForeignKey raca_pers
@@ -175,7 +175,7 @@ classDiagram
     class MesaParticipante {
         +ForeignKey mesa
         +ForeignKey jogador
-        +CharField tipo
+        +CharField tipo (choices)
         +DateTimeField data_entrada
         +DateTimeField data_saida
         +IntegerField iniciativa

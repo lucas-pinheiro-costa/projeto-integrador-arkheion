@@ -8,10 +8,11 @@
 
 | Termo | Definição | Observação complementar |
 | ----- | --------- | ------------------------ |
-| Atributo | Valor numérico que representa características essenciais de um personagem, como Força, Destreza, Constituição, Inteligência, Sabedoria e Carisma. | Esses atributos influenciam diversas ações e resultados no jogo. |
-| Aventura | Um arco narrativo com início, meio e fim, podendo durar uma ou mais sessões. | Parte integrante de uma campanha. |
-| Arma (Divindade) | A arma preferida de uma divindade, frequentemente associada a simbolismos ou usos sagrados. | Pode influenciar habilidades ou deveres religiosos. |
-| Ativo/Passivo | Algo é considerado "ativo" quando depende de uma escolha ou ação do jogador para ser utilizado; é "passivo" quando está sempre em efeito, sem exigir ação direta. | Aplica-se especialmente a habilidades e efeitos contínuos. |
+| **Alcance** | Distância máxima que um ataque ou efeito pode atingir. | Pode ser corpo a corpo, curto, médio, longo ou extremo. |
+| **Alinhamento** | Orientação moral e ética do personagem (Leal, Neutro, Caótico; Bom, Neutro, Mau). | Influencia comportamento e algumas magias/habilidades. |
+| **Arma (Divindade)** | A arma preferida de uma divindade, frequentemente associada a simbolismos ou usos sagrados. | Pode influenciar habilidades ou deveres religiosos. |
+| **Ataque** | Define os ataques do personagem, incluindo seu nome, dano, tipo de dano e propriedades especiais. | Pode ser corpo a corpo, à distância ou mágico. |
+| **Ativo/Passivo** | Algo é considerado "ativo" quando depende de uma escolha ou ação do jogador para ser utilizado; é "passivo" quando está sempre em efeito, sem exigir ação direta. | Aplica-se especialmente a habilidades e efeitos contínuos. |
 | Campanha | Série contínua de aventuras interligadas que compõem uma grande narrativa. | Pode durar meses ou anos. |
 | Classe | A “profissão” ou “função” do personagem no jogo, definindo habilidades, estilo de jogo e progressão. | Ex.: guerreiro, mago, ladino. |
 | Deveres e Restrições | Conjunto de dogmas, códigos ou limitações (geralmente religiosas) que um personagem segue. | Podem influenciar o comportamento e as escolhas do personagem. |
@@ -30,3 +31,6 @@
 | RPG | Jogo de interpretação de personagens em que os participantes constroem narrativas colaborativas. | Sigla de *Role-Playing Game*. |
 | Sessão | Encontro de jogo com duração variável (geralmente horas). | É uma parte da aventura ou campanha. |
 | Sistema de Jogo | Conjunto de regras e mecânicas que define como o RPG é jogado. | Exemplos: Tormenta20, D&D, Pathfinder. |
+| **Tamanho** | Categoria que define o espaço ocupado por uma criatura (Minúsculo, Pequeno, Médio, Grande, Enorme, Colossal). | Afeta alcance, combate e movimentação. |
+| **Turno** | Período de tempo durante o qual um personagem pode realizar suas ações em combate. | Parte de uma rodada de combate. |
+| **User** | Representa o usuário no sistema, que pode criar e gerenciar fichas de personagens e participar de mesas. | Classe base do sistema de autenticação. |
