@@ -1,4 +1,5 @@
 import { Classe, Ficha, Mesa, Monstro } from '@/models';
+import type { FiltrosBuscaAvancada } from '@/models/filtros.model';
 import axios from 'axios';
 
 const apiClient = axios.create({
@@ -105,6 +106,36 @@ export const fichaService = {
 
   async listarTodas(): Promise<Ficha[]> {
     const response = await apiClient.get('/personagem/');
+    return response.data.map((fichaData: any) => new Ficha(fichaData));
+  },
+
+  async buscarAvancada(filtros: FiltrosBuscaAvancada): Promise<Ficha[]> {
+    // Criamos os parâmetros de busca
+    const params = new URLSearchParams();
+    
+    // Adicionamos cada filtro que estiver definido
+    if (filtros.nome) params.append('nome', filtros.nome);
+    if (filtros.nivel_min !== undefined) params.append('nivel_min', filtros.nivel_min.toString());
+    if (filtros.nivel_max !== undefined) params.append('nivel_max', filtros.nivel_max.toString());
+    
+    // Para filtros de array, adicionamos múltiplos parâmetros com o mesmo nome
+    if (filtros.classe && filtros.classe.length > 0) {
+      filtros.classe.forEach(id => params.append('classe', id.toString()));
+    }
+    
+    if (filtros.raca && filtros.raca.length > 0) {
+      filtros.raca.forEach(id => params.append('raca', id.toString()));
+    }
+    
+    if (filtros.origem && filtros.origem.length > 0) {
+      filtros.origem.forEach(id => params.append('origem', id.toString()));
+    }
+    
+    // Divindade é um filtro único
+    if (filtros.divindade) params.append('divindade', filtros.divindade.toString());
+    
+    // Chamamos o endpoint de busca avançada com os parâmetros
+    const response = await apiClient.get('/personagem/busca-avancada/', { params });
     return response.data.map((fichaData: any) => new Ficha(fichaData));
   },
 
@@ -448,11 +479,54 @@ export const fichaService = {
         return [];
       }
       
-      // Log do erro para debug
       console.error('Erro ao buscar habilidades disponíveis:', error);
+      return [];
+    }
+  },
+  
+  async buscarAtaquesFiltrados(fichaId: number, filtros: { nome?: string, incluirHomebrew?: boolean } = {}) {
+    try {
+      // Construir a URL com parâmetros de query
+      const url = `/personagem/${fichaId}/ataques-filtrados/`;
+      const params = new URLSearchParams();
       
-      // Propaga o erro para tratamento superior
-      throw new Error(`Falha ao buscar habilidades: ${error.message || 'Erro desconhecido'}`);
+      if (filtros.nome) {
+        params.append('nome', filtros.nome);
+      }
+      
+      if (filtros.incluirHomebrew !== undefined) {
+        params.append('homebrew', filtros.incluirHomebrew.toString());
+      }
+      
+      // Fazer a requisição com os parâmetros
+      const response = await apiClient.get(url, { params });
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar ataques filtrados:', error);
+      throw error;
+    }
+  },
+  
+  async buscarHabilidadesFiltradas(fichaId: number, filtros: { nome?: string, incluirHomebrew?: boolean } = {}) {
+    try {
+      // Construir a URL com parâmetros de query
+      const url = `/personagem/${fichaId}/habilidades-filtradas/`;
+      const params = new URLSearchParams();
+      
+      if (filtros.nome) {
+        params.append('nome', filtros.nome);
+      }
+      
+      if (filtros.incluirHomebrew !== undefined) {
+        params.append('homebrew', filtros.incluirHomebrew.toString());
+      }
+      
+      // Fazer a requisição com os parâmetros
+      const response = await apiClient.get(url, { params });
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar habilidades filtradas:', error);
+      throw error;
     }
   },
 

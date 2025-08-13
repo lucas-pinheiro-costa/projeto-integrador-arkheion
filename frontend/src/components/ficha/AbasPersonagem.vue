@@ -156,7 +156,7 @@
 <script setup lang="ts">
 import { fichaService } from '@/services/api.service'
 import { useFichaStore } from '@/stores/ficha.store'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { AtaqueItem, HabilidadeItem } from './elementos'
 import { HabilidadesModal } from './index'
 
@@ -185,6 +185,41 @@ const incluirHomebrewAtaques = ref(false)
 const incluirHomebrewHabilidades = ref(false)
 const descricoesVisiveis = ref<{[key: number]: boolean}>({})
 const descricoesVisiveisHabilidades = ref<{[key: number]: boolean}>({})
+
+// Estados para armazenar resultados de filtragem do servidor (para uso futuro)
+const ataquesFiltradosServidor = ref<any[]>([])
+const habilidadesFiltradosServidor = ref<any[]>([])
+
+// Watchers para realizar buscas no servidor (para uso futuro)
+watch([filtroAtaque, incluirHomebrewAtaques], async () => {
+  if (props.ficha?.id) {
+    try {
+      // Comentado por enquanto para manter a filtragem no cliente
+      // const resultado = await fichaService.buscarAtaquesFiltrados(props.ficha.id, {
+      //   nome: filtroAtaque.value,
+      //   incluirHomebrew: incluirHomebrewAtaques.value
+      // });
+      // ataquesFiltradosServidor.value = resultado;
+    } catch (error) {
+      console.error('Erro ao buscar ataques filtrados:', error);
+    }
+  }
+});
+
+watch([filtroHabilidade, incluirHomebrewHabilidades], async () => {
+  if (props.ficha?.id) {
+    try {
+      // Comentado por enquanto para manter a filtragem no cliente
+      // const resultado = await fichaService.buscarHabilidadesFiltradas(props.ficha.id, {
+      //   nome: filtroHabilidade.value,
+      //   incluirHomebrew: incluirHomebrewHabilidades.value
+      // });
+      // habilidadesFiltradosServidor.value = resultado;
+    } catch (error) {
+      console.error('Erro ao buscar habilidades filtradas:', error);
+    }
+  }
+});
 
 const ataquesFilterados = computed(() => {
   if (!props.ficha.ataques) return []
