@@ -49,6 +49,11 @@ export interface RegisterData {
   last_name?: string;
 }
 
+export interface GoogleLoginData {
+  code: string;
+  redirect_uri?: string;
+}
+
 export interface LoginResponse {
   access: string;
   refresh: string;
@@ -111,6 +116,30 @@ const authService = {
     } catch (error: any) {
       console.error('❌ Erro no registro:', error.response?.data || error.message);
       throw new Error(error.response?.data?.detail || 'Erro ao registrar usuário');
+    }
+  },
+
+  /**
+   * Login com Google OAuth2 usando código de autorização
+   */
+  async loginWithGoogle(googleData: GoogleLoginData): Promise<LoginResponse> {
+    try {
+      console.log('🔑 Fazendo login com Google...');
+      
+      // Usar axios diretamente para o endpoint do Google OAuth (não JWT)
+      const response = await axios.post('/arkheion_api/auth/google/', googleData);
+      const authData = response.data;
+      
+      // Salvar tokens e informações do usuário
+      localStorage.setItem('access_token', authData.access);
+      localStorage.setItem('refresh_token', authData.refresh);
+      localStorage.setItem('userInfo', JSON.stringify(authData.user));
+      
+      console.log('✅ Login com Google realizado com sucesso!');
+      return authData;
+    } catch (error: any) {
+      console.error('❌ Erro no login com Google:', error.response?.data || error.message);
+      throw new Error(error.response?.data?.detail || 'Erro ao fazer login com Google');
     }
   },
 

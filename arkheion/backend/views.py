@@ -10,14 +10,17 @@ from rest_framework.views import APIView
 from rest_framework.generics import CreateAPIView
 from django_filters.rest_framework import DjangoFilterBackend
 from django.shortcuts import get_object_or_404, render, redirect
+from django.conf import settings # Para pegar as credenciais do Google OAuth
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import authenticate
+from django.contrib.auth import authenticate #, login, logout
 from django.contrib import messages
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.db import transaction
 from django.db.models import Q
+import requests
+
 
 from .models import (
     Ficha, Pericia, Atributo, PericiaTreinada, AtributoFicha,
@@ -29,7 +32,7 @@ from .serializers import (
     PericiaTreinadaSerializer, AtributoFichaSerializer,
     RacaSerializer, OrigemSerializer, ClasseSerializer, AtributoSerializer,
     PericiaSerializer, DivindadeSerializer, HabilidadeSerializer, AtaqueSerializer,
-    CustomTokenObtainPairSerializer, UserRegistrationSerializer
+    CustomTokenObtainPairSerializer, UserRegistrationSerializer, GoogleOAuthSerializer
     # Aqui importaria outros serializers se criar ViewSets para eles no futuro
     # MonstroSerializer, MesaSerializer, MesaCombateSerializer
 )
@@ -1372,3 +1375,63 @@ class VerifyTokenAPIView(APIView):
                 {"valid": False, "detail": f"Erro ao verificar token: {str(e)}"}, 
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+
+class GoogleOAuthLoginView(APIView):
+    """
+    View para autenticação via Google OAuth2 usando código de autorização
+    Endpoint: POST /arkheion_api/auth/google/
+    Recebe um código de autorização e retorna tokens JWT do Arkheion
+    """
+    permission_classes = [permissions.AllowAny]
+    
+    def post(self, request):
+        # Recebe o código de autorização do frontend
+        import logging
+        from .serializers import GoogleOAuthSerializer
+        from rest_framework_simplejwt.tokens import RefreshToken
+        
+        logger = logging.getLogger(__name__)
+        
+        try:
+            logger.info("Iniciando autenticação Google OAuth2")
+            serializer = GoogleOAuthSerializer(data=request.data)
+            
+            if serializer.is_valid():
+                # O serializer já validou o código e criou/recuperou o usuário
+                user = serializer.save()
+                
+                # Gerar tokens JWT para o usuário
+                refresh = RefreshToken.for_user(user)
+                access_token = refresh.access_token
+                
+                # Atualizar last_login
+                from django.utils import timezone
+                user.last_login = timezone.now()
+                user.save(update_fields=['last_login'])
+                
+                logger.info(f"Autenticação Google bem-sucedida para: {user.email}")
+                
+                return Response({
+                    'access': str(access_token),
+                    'refresh': str(refresh),
+                    'user': {
+                        'id': user.id,
+                        'username': user.username,
+                        'email': user.email,
+                        'first_name': user.first_name,
+                        'last_name': user.last_name,
+                        'date_joined': user.date_joined,
+                        'last_login': user.last_login,
+                    }
+                }, status=status.HTTP_200_OK)
+            
+            logger.warning(f"Erro de validação na autenticação Google: {serializer.errors}")
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            
+        except Exception as e:
+            logger.error(f"Erro inesperado na autenticação Google: {str(e)}")
+            return Response({
+                'error': 'Erro interno do servidor',
+                'detail': 'Ocorreu um erro durante a autenticação com Google'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

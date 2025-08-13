@@ -55,6 +55,22 @@ export const useAuthStore = defineStore('auth', () => {
       throw error
     }
   }
+
+  async function loginWithGoogle(googleData: { code: string; redirect_uri?: string }) {
+    try {
+      console.log('🔑 Store: Iniciando login com Google...')
+      
+      const authData = await authService.loginWithGoogle(googleData)
+      user.value = authData.user
+      
+      console.log('✅ Store: Login com Google realizado com sucesso!')
+      
+      return authData
+    } catch (error: any) {
+      console.error('❌ Store: Erro no login com Google:', error.message)
+      throw error
+    }
+  }
   
   async function logout() {
     try {
@@ -110,6 +126,7 @@ export const useAuthStore = defineStore('auth', () => {
     // Actions
     login,
     register,
+    loginWithGoogle,
     logout,
     refreshUserData,
     initializeStore

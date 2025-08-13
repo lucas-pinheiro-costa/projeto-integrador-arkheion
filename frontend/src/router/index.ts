@@ -28,6 +28,11 @@ const router = createRouter({
       component: () => import('../views/FichaView.vue'),
       meta: { requiresAuth: true },
     },
+    {
+      path: '/auth/google/callback',
+      component: () => import('../components/GoogleCallback.vue'),
+      name: 'GoogleCallback'
+    }
   ],
 })
 
@@ -36,8 +41,8 @@ router.beforeEach(async (to) => {
   console.log('🛡️ Router: Verificando acesso à rota:', to.path)
   
   // Páginas públicas (não precisam de autenticação)
-  const publicPages = ['/']
-  const authRequired = !publicPages.includes(to.path) || to.meta.requiresAuth
+  const publicPages = ['/', '/auth/google/callback']
+  const authRequired = !publicPages.includes(to.path) && to.meta.requiresAuth
   
   if (authRequired) {
     const authStore = useAuthStore()
