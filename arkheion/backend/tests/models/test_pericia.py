@@ -1,54 +1,145 @@
 # As especificações dos casos de teste para o modelo Pericia estão no arquivo 'CT-CDU014.md' na pasta de documentação "/workspaces/Arkheion/doc/testes/CT-CDU014.md" e "/workspaces/Arkheion/doc/testes/detalhamento-testes/Detalhamento_CT-CDU014.md".
 
+import sys
 from django.test import TestCase
-# Testar as condições de sucesso e de falha para o modelo Pericia
-# método Assert -> AssertionException (se a comparação falhar)
-# Forneça mensagens significativas para que seja mais fácil a depuração
-
-# void assertEquals(booleanexpected, booleanactual) => assertEquals(a, b) => a == b
-#  Verifica se dois objetos são iguais
-# void assertNotEquals(booleanexpected, booleanactual) => assertEquals(a, b) => a != b
-#  Verifica se dois objetos são diferentes
-# void assertTrue(booleancondition) => assertTrue(a) => bool(a) == true
-#  Verifica que uma condição é verdadeira
-# void assertFalse(booleancondition) => assertFalse(a) => bool(a) == false
-#  Verifica que uma condição é falsa
-# void assertNotNull(Object object) => assertNotNull(a) => a != null
-#  Verifica que um objeto não é nulo
-# void assertNull(Object object) => assertNull(a) => a == null
-#  Verifica que um objeto é nulo
-# void assertIs(Object a, Object b) => assertIs(a, b) => a is b
-#  Verifica que um objeto é o mesmo que outro
-# void assertIsNot(Object a, Object b) => assertIs(a, b) => a is not b
-#  Verifica que um objeto é diferente de outro
-# void assertIsNone(Object x) => assertIsNone(x) => x is None
-#  Verifica que um objeto é None
-# void assertIsNotNone(Object x) => assertIsNotNone(x) => x is not None
-#  Verifica que um objeto não é None
-# void assertIn(Object a, Object b) => assertIn(a, b) => a in b
-#  Verifica que um objeto está contido em outro
-# void assertNotIn(Object a, Object b) => assertNotIn(a, b) => a not in b
-#  Verifica que um objeto não está contido em outro
-# void assertIsInstance(Object a, Object b) => assertIsInstance(a, b) => isinstance(a, b)
-#  Verifica que um objeto é uma instância de outro
-# void assertNotIsInstance(Object a, Object b) => assertNotIsInstance(a, b) => not isinstance(a, b)
-#  Verifica que um objeto não é uma instância de outro
-#  void fail()
-#  Falha um teste com nenhuma mensagem.
-
-
-# chamado automaticamente antes de cada método de testes. (alocação de recursos, inicialização de objetos)
-class setUp():
-    pass
-
-# chamado automaticamente ao final de cada método de testes (liberação de recursos)
-class tearDown():
-    pass
-
-# DICAS GERAIS: Como escrever um teste que é bem sucedido quando uma exceção é gerada: ◦ Capture a exceção dentro do método de teste. ◦ Se a exceção não for gerada chame o método fail()
-    # Como escrever um teste que falha quando uma exceção é gerada? ◦ Não capture a exceção dentro do método. ◦ Método que lançam exceções “falham”.
+from django.core.exceptions import ValidationError
+from django.db.utils import IntegrityError
+from backend.models import Pericia
 
 
 class PericiaModelTest(TestCase):
-    def test_pericia_model(self):
-        self.assertTrue(True, "A condição esperada não foi atendida.")
+    # Suite de testes unitários para o modelo Pericia, o queal testa as condições de sucesso e falha da entidade.
+
+    # Método 'setUp' chamado automaticamente antes de cada método de testes. (alocação de recursos, inicialização de objetos)
+    def setUp(self):
+        self.pericia_atletismo = Pericia.objects.create(
+            nome='atl',  # Atletismo
+            requer_treino=False
+        )
+        self.pericia_ladinagem = Pericia.objects.create(
+            nome='lad',  # Ladinagem
+            requer_treino=True
+        )
+
+    # Método 'tearDown' chamado automaticamente ao final de cada método de testes (liberação de recursos)
+    def tearDown(self):
+        """
+        (Nota: O TestCase do Django já faz o rollback do banco de dados
+        automaticamente, mas este método foi mantido conforme solicitado em tarefa).
+        """
+        Pericia.objects.all().delete()
+
+
+    # --- Testes de Sucesso ---
+    def test_criacao_sucesso_pericia(self):
+        """
+        Testa a criação bem-sucedida de uma perícia e a verificação
+        de seus atributos.
+        """
+        msg_erro = "O valor recuperado do banco de dados não corresponde ao esperado."
+
+        # Recupera os objetos criados no setUp
+        atletismo = Pericia.objects.get(nome='atl')
+        ladinagem = Pericia.objects.get(nome='lad')
+
+        # Assertions com mensagens significativas
+        self.assertEqual(atletismo.nome, 'atl', msg_erro)
+        self.assertFalse(atletismo.requer_treino,
+                         "O valor de 'requer_treino' para Atletismo deveria ser False.")
+        self.assertEqual(ladinagem.nome, 'lad', msg_erro)
+        self.assertTrue(ladinagem.requer_treino,
+                        "O valor de 'requer_treino' para Ladinagem deveria ser True.")
+
+    def test_default_requer_treino(self):
+        """
+        Testa se o campo 'requer_treino' assume 'False' por padrão,
+        conforme definido no models.py.
+        """
+        # Cria uma perícia sem especificar 'requer_treino'
+        pericia_cura = Pericia.objects.create(nome='cur')  # Cura
+
+        self.assertFalse(pericia_cura.requer_treino,
+                         "O campo 'requer_treino' deveria ser 'False' por padrão.")
+
+    def test_str_method(self):
+        """
+        Testa se o método __str__ retorna o nome de exibição (get_nome_display)
+        corretamente, conforme definido no models.py.
+        """
+        # Usa os objetos criados no setUp
+        atletismo = self.pericia_atletismo
+        ladinagem = self.pericia_ladinagem
+
+        # O método get_nome_display() busca o valor legível das 'choices'
+        self.assertEqual(str(atletismo), 'Atletismo',
+                         "O método __str__ não retornou 'Atletismo' para 'atl'.")
+        self.assertEqual(str(ladinagem), 'Ladinagem',
+                         "O método __str__ não retornou 'Ladinagem' para 'lad'.")
+
+    # --- Testes de Falha (Capturando Exceções) ---
+
+    def test_falha_nome_nulo(self):
+        """
+        Testa se um IntegrityError é levantado ao tentar criar uma
+        perícia com 'nome' nulo (NOT NULL constraint).
+        """
+        try:
+            # Tenta criar uma perícia com nome=None
+            Pericia.objects.create(nome=None, requer_treino=False)
+            
+            # Se a linha acima não levantar a exceção, o teste deve falhar
+            self.fail("A exceção IntegrityError não foi levantada, mas era esperada "
+                      "ao criar uma Pericia com nome=None.")
+        except IntegrityError:
+            # Sucesso, a exceção esperada foi capturada.
+            pass
+        except Exception as e:
+            # Falha se uma exceção diferente de IntegrityError for levantada
+            self.fail(f"Uma exceção inesperada foi levantada: {type(e).__name__} ({e})")
+
+    def test_falha_nome_fora_das_choices(self):
+        """
+        Testa se um ValidationError é levantado ao usar um 'nome'
+        que não está na lista de 'choices' do modelo.
+        """
+        try:
+            # Cria a instância, mas não salva
+            pericia_invalida = Pericia(nome='xyz', requer_treino=False)
+            
+            # Força a execução dos validadores do modelo (incluindo 'choices')
+            pericia_invalida.full_clean()
+            
+            # Se full_clean() não levantar a exceção, o teste deve falhar
+            self.fail("A exceção ValidationError não foi levantada, mas era esperada "
+                      "para um 'nome' que não está nas 'choices'.")
+        except ValidationError as e:
+            # Sucesso, a exceção foi capturada.
+            # Verificamos se o erro foi especificamente no campo 'nome'
+            self.assertIn('nome', e.message_dict,
+                          "A chave 'nome' não está no dicionário de erros de validação.")
+        except Exception as e:
+            # Falha se outra exceção for levantada
+            self.fail(f"Uma exceção inesperada foi levantada: {type(e).__name__} ({e})")
+
+    def test_falha_nome_excede_max_length(self):
+        """
+        Testa se um ValidationError é levantado se 'nome' excede o max_length
+        definido no modelo (max_length=3).
+        """
+        try:
+            # Tenta criar uma instância com nome='abcde'
+            pericia_longa = Pericia(nome='abcde', requer_treino=False)
+            
+            # Força a execução dos validadores (incluindo 'max_length')
+            pericia_longa.full_clean()
+            
+            # Se full_clean() não levantar a exceção, o teste deve falhar
+            self.fail("A exceção ValidationError não foi levantada, mas era esperada "
+                      "para um 'nome' que excede max_length=3.")
+        except ValidationError as e:
+            # Sucesso, a exceção foi capturada.
+            self.assertIn('nome', e.message_dict,
+                          "A chave 'nome' não está no dicionário de erros de validação.")
+        except Exception as e:
+            # Falha se outra exceção for levantada
+            self.fail(f"Uma exceção inesperada foi levantada: {type(e).__name__} ({e})")
