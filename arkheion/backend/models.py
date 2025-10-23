@@ -465,18 +465,6 @@ class ItemKit(models.Model):
     
     def __str__(self):
         return f"{self.quantidade}x {self.item.nome} em {self.kit.nome}"
-        unique_together = ('kit_pai', 'sub_kit')
-        verbose_name = "Sub-kit"
-        verbose_name_plural = "Sub-kits"
-    
-    def __str__(self):
-        return f"{self.quantidade}x {self.sub_kit.nome} em {self.kit_pai.nome}"
-    
-    def clean(self):
-        """Validação para evitar referências circulares"""
-        from django.core.exceptions import ValidationError
-        if self.kit_pai == self.sub_kit:
-            raise ValidationError("Um kit não pode conter a si mesmo.")
 
 
 class InventarioFicha(models.Model):
