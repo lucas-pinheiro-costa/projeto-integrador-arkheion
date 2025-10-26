@@ -78,6 +78,7 @@ A avaliação foi realizada com base nos passos da técnica Eureca (Matos et al.
 ### 3.2 Personagens
 
 ![Personagens](telas/personagens.png)
+![Personagens-2](telas/personagens-2.png)
 
 #### Problema T2-001
 
