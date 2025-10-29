@@ -89,6 +89,7 @@ Melhorar a interface do sistema e implantar a aplicação em ambiente de produç
 | **Papel**                             | **Nome / Responsável**                                                                                             |
 | :------------------------------------ | :----------------------------------------------------------------------------------------------------------------- |
 | **Patrocinador / Product Owner**      | Alan Glei Gomes da Silva                                                                                           |
+| **Professores Orientadores**      | Alan Glei Gomes da Silva                                                                                           |
 | **Gerente de Projeto / Scrum Master** | Agnes Gonçalves Barbosa                                                                                            |
 | **Equipe de Desenvolvimento**         | Nathan Cavalcante de Lima, Lucas Pinheiro da Costa, João Victor da Fonseca Dionísio, Walber Ranniere da Silva Maia |
 | **Usuários Finais**                   | Mestres e jogadores de RPG de mesa                                                                                 |
