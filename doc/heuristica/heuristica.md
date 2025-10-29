@@ -14,7 +14,7 @@ A avaliação foi realizada com base nos passos da técnica Eureca (Matos et al.
 
 - **Sistema:** Arkheion
 - **Data da avaliação:** 26/10/25
-- **Avaliadores:** Agnes Gonçalves Barbosa e Nathan Cavalcante de Lima
+- **Avaliadores:** Equipe Arkheion
 - **Versão avaliada:** v1 (API) / 0.0.0 (Frontend) - Em desenvolvimento
 
 ## 2. Resumo Executivo
@@ -457,6 +457,6 @@ Diversos problemas afetam a **experiência do usuário**:
 
 ---
 
-**Data do relatório:** 26 de outubro de 2025
+**Data do relatório:** 29 de outubro de 2025
 **Versão do documento:** 1.0
-**Avaliadores:** Agnes Gonçalves Barbosa e Nathan Cavalcante de Lima
+**Avaliadores:** Equipe Arkheion
