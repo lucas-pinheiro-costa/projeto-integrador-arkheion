@@ -8,10 +8,7 @@ A estrutura de testes foi organizada em módulos separados por funcionalidade:
 backend/tests/
 ├── __init__.py
 ├── test_models_basicos.py    # Testes para Atributo, Pericia, Classe, Origem, Raça, etc.
-├── test_models_ficha.py       # Testes para Ficha e models relacionados
-├── test_models_monstro.py     # Testes para Monstro e models relacionados
-├── test_models_mesa.py        # Testes para Mesa, MesaParticipante e MesaCombate
-└── test_models_item.py        # Testes para Item, ItemKit e InventarioFicha
+└── test_models_ficha.py       # Testes para Ficha e models relacionados
 ```
 
 ## Módulos de Teste
@@ -45,43 +42,6 @@ Testa o model Ficha (personagem do jogador) e relacionados:
 - Sistema de treino de perícias por nível
 - Perícias que requerem treino
 
-### test_models_monstro.py
-
-Testa o model Monstro (NPCs e criaturas):
-
-- **Monstro**: Criação de monstros diversos
-- **AtributoMonstro**: Atributos de monstros (incluindo valores negativos)
-- **MonstroPericia**: Perícias de monstros
-
-### test_models_mesa.py
-
-Testa os models relacionados a mesas de jogo:
-
-- **Mesa**: Criação de mesas de RPG
-- **MesaParticipante**: Jogadores, mestres e observadores
-- **MesaCombate**: Sistema de combate e turnos
-
-**Testes importantes:**
-
-- Tipos de participantes (Jogador, Mestre, Observador)
-- Sistema de iniciativa
-- Gestão de combates e turnos
-
-### test_models_item.py
-
-Testa o sistema de itens usando padrão Composite:
-
-- **Item**: Itens simples e kits
-- **ItemKit**: Kits contendo múltiplos itens
-- **InventarioFicha**: Inventário de personagens
-
-**Testes importantes:**
-
-- Cálculo recursivo de peso e valor em kits
-- Kits aninhados (kits dentro de kits)
-- Sistema de equipar/desequipar
-- Quantidade de itens
-
 ## Executar os Testes
 
 ### Executar todos os testes
@@ -101,16 +61,12 @@ python manage.py test backend.tests -v 2
 ```bash
 python manage.py test backend.tests.test_models_basicos
 python manage.py test backend.tests.test_models_ficha
-python manage.py test backend.tests.test_models_monstro
-python manage.py test backend.tests.test_models_mesa
-python manage.py test backend.tests.test_models_item
 ```
 
 ### Executar uma classe de teste específica
 
 ```bash
 python manage.py test backend.tests.test_models_ficha.FichaModelTest
-python manage.py test backend.tests.test_models_item.ItemKitAninhado
 ```
 
 ### Executar um teste específico
@@ -121,15 +77,12 @@ python manage.py test backend.tests.test_models_ficha.FichaModelTest.test_calcul
 
 ## Cobertura de Testes
 
-Total de testes: **116 testes**
+Total de testes: **52 testes**
 
 ### Distribuição por módulo:
 
 - **test_models_basicos.py**: 29 testes
 - **test_models_ficha.py**: 23 testes
-- **test_models_monstro.py**: 13 testes
-- **test_models_mesa.py**: 21 testes
-- **test_models_item.py**: 30 testes
 
 ## Boas Práticas
 
@@ -139,10 +92,21 @@ Total de testes: **116 testes**
 4. **Organização**: Testes agrupados por model em classes TestCase
 5. **Assertions**: Uso de assertions específicas do Django TestCase
 
-## Próximos Passos
+## Testes de Serializers
 
-- [ ] Adicionar testes de integração
-- [ ] Adicionar testes para views e serializers
-- [ ] Implementar testes de performance
-- [ ] Adicionar cobertura de código (coverage)
-- [ ] Testes de validação e constraints do banco
+Além dos testes de models, também há testes básicos para serializers:
+
+```
+backend/tests/
+├── test_serializers_auth.py       # Testes para UserSerializer e autenticação
+├── test_serializers_basicos.py    # Testes para serializers básicos
+└── test_serializers_ficha.py      # Testes para FichaSerializer
+```
+
+### Executar testes de serializers
+
+```bash
+python manage.py test backend.tests.test_serializers_auth
+python manage.py test backend.tests.test_serializers_basicos
+python manage.py test backend.tests.test_serializers_ficha
+```
