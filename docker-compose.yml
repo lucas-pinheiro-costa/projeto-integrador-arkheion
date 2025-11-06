@@ -1,0 +1,58 @@
+# A 'version' é opcional em versões modernas do Compose
+version: '3.8'
+
+services:
+  # Serviço do Backend (Django)
+  backend:
+    build:
+      # O Compose entende que deve construir a imagem a partir da pasta ./arkheion
+      context: ./arkheion
+      dockerfile: Dockerfile.backend
+    image: lucaspinheirocosta/arkheion-backend:latest
+    ports:
+      # Mapeia a porta da VM para a porta do contêiner
+      - "8000:8000"
+    environment:
+      # Define as variáveis de ambiente necessárias
+      - DJANGO_SETTINGS_MODULE=arkheion.settings
+      - PYTHONPATH=/app
+      - SQLITE_DB_PATH=/app/data/db.sqlite3
+    restart: unless-stopped # Garante que o contêiner sempre reinicie se falhar 
+    volumes:
+      - db_data:/app/data # Montagem do volume nomeado para persistir o banco de dados
+    # NOTA: Se remover a seção 'volumes' é possível testar a imagem de produção (com o código copiado).
+    # volumes:
+    #   - ./arkheion:/app
+    # NOTA: Remoção de 'depends_on' pois o serviço 'db' era desnecessário.
+    # depends_on:
+    #   - db
+    healthcheck: # Testa se o servidor está respondendo
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - arkheion-net # Conecta à rede personalizada
+
+  # Serviço do Frontend (Nginx)
+  frontend:
+    build:
+      # Constrói a imagem a partir da pasta ./frontend
+      context: ./frontend
+      dockerfile: Dockerfile.frontend
+    image: lucaspinheirocosta/arkheion-frontend:latest
+    ports:
+      - "80:80" # Mapeia a porta 80 da VM para a porta 80 do Nginx
+    restart: unless-stopped # Garante que o contêiner sempre reinicie se falhar
+    depends_on:
+      - backend # Por segurança: garante que o frontend só inicie depois do backend
+    networks:
+      - arkheion-net # Conecta à rede personalizada
+
+# Declaração global do volume nomeado 
+volumes:
+  db_data:
+
+# Declaração global da rede personalizada
+networks:
+  arkheion-net:
