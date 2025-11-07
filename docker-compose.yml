@@ -1,5 +1,5 @@
-# A 'version' é opcional em versões modernas do Compose
-version: '3.8'
+# Evitar a declaração da 'version' porque especificar uma versão legada pode, às vezes, causar erros ou impedir o uso de recursos mais recentes do Docker. A melhor prática atual é simplesmente omitir a linha version. 
+# version: '3.8'
 
 services:
   # Serviço do Backend (Django)
@@ -17,6 +17,7 @@ services:
       - DJANGO_SETTINGS_MODULE=arkheion.settings
       - PYTHONPATH=/app
       - SQLITE_DB_PATH=/app/data/db.sqlite3
+      - AZURE_VM_IP=${AZURE_VM_IP:-*}  # IP público da VM Azure (use * como fallback)
     restart: unless-stopped # Garante que o contêiner sempre reinicie se falhar 
     volumes:
       - db_data:/app/data # Montagem do volume nomeado para persistir o banco de dados
