@@ -2,13 +2,34 @@
 # version: '3.8'
 
 services:
+  # Serviço do Banco de Dados (PostgreSQL)
+  db:
+    image: postgres:16-alpine
+    container_name: arkheion-db
+    environment:
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_arkheion:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - arkheion-net
+
   # Serviço do Backend (Django)
   backend:
     build:
       # O Compose entende que deve construir a imagem a partir da pasta ./arkheion
       context: ./arkheion
-      dockerfile: Dockerfile.backend
-    image: lucaspinheirocosta/arkheion-backend:latest
+      dockerfile: Dockerfile.backend.dev
+    # Para o ambiente de dev não é necessário uma imagem publicada.
+    # image: lucaspinheirocosta/arkheion-backend:latest
     ports:
       # Mapeia a porta da VM para a porta do contêiner
       - "8000:8000"
@@ -16,44 +37,45 @@ services:
       # Define as variáveis de ambiente necessárias
       - DJANGO_SETTINGS_MODULE=arkheion.settings
       - PYTHONPATH=/app
-      - SQLITE_DB_PATH=/app/data/db.sqlite3
-      - AZURE_VM_IP=${AZURE_VM_IP:-*}  # IP público da VM Azure (use * como fallback)
-    restart: unless-stopped # Garante que o contêiner sempre reinicie se falhar 
+      - DEBUG=True # Manter DEBUG=True para desenvolvimento
+      - ALLOWED_HOSTS=*
+      - DB_ENGINE=${DB_ENGINE}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT} # Monta o código-fonte da VM para dentro do contêiner
+      # Isso permite o live-reload.
     volumes:
-      - db_data:/app/data # Montagem do volume nomeado para persistir o banco de dados
-    # NOTA: Se remover a seção 'volumes' é possível testar a imagem de produção (com o código copiado).
-    # volumes:
-    #   - ./arkheion:/app
-    # NOTA: Remoção de 'depends_on' pois o serviço 'db' era desnecessário.
-    # depends_on:
-    #   - db
-    healthcheck: # Testa se o servidor está respondendo
-      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
+      - ./arkheion:/app
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
       - arkheion-net # Conecta à rede personalizada
 
-  # Serviço do Frontend (Nginx)
+  # Serviço do Frontend (Vue)
   frontend:
     build:
-      # Constrói a imagem a partir da pasta ./frontend
       context: ./frontend
-      dockerfile: Dockerfile.frontend
-    image: lucaspinheirocosta/arkheion-frontend:latest
+      dockerfile: Dockerfile.frontend.dev
+    # Para o ambiente de dev não é necessário uma imagem publicada.
     ports:
-      - "80:80" # Mapeia a porta 80 da VM para a porta 80 do Nginx
-    restart: unless-stopped # Garante que o contêiner sempre reinicie se falhar
+      - "5173:5173" # Usando a porta 5173 do 'npm run dev'
+    volumes:
+      - ./frontend:/app
+    # Monta o código-fonte da VM para live-reload.
     depends_on:
-      - backend # Por segurança: garante que o frontend só inicie depois do backend
+      - backend # Serve para especificar que o frontend só inicie depois do backend
     networks:
       - arkheion-net # Conecta à rede personalizada
 
-# Declaração global do volume nomeado 
-volumes:
-  db_data:
+# NOTA: Enquanto o sistema usar um BD simples como o arquivo 'db.sqlite3', o mesmo deve estar dentro da pasta 'arkheion' para o correto funcionamento do backend.
 
 # Declaração global da rede personalizada
 networks:
   arkheion-net:
+
+# Declaração de volumes persistentes
+volumes:
+  postgres_data_arkheion:
