@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-ar!$t3v9ju8pccw$darxbtxx2$64=8!gfv&!6+3&^aga)%p-(l
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.app.github.dev']
+ALLOWED_HOSTS = os.environ.get('SERVERNAMES').split(' ') + ['localhost', '127.0.0.1', '.app.github.dev']
 
 
 # Application definition
