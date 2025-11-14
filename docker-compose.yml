@@ -62,9 +62,10 @@ services:
     # Para o ambiente de dev não é necessário uma imagem publicada.
     ports:
       - "5173:5173" # Usando a porta 5173 do 'npm run dev'
-    volumes:
-      - ./frontend:/app
-    # Monta o código-fonte da VM para live-reload.
+    # Com a remoção de 'volumes', o live-reload não funcionará, mas evita conflitos dados e comandos, permitindo que a máquina virtual consiga executar o frontend corretamente.
+    # volumes:
+    #   - ./frontend:/app
+    #   - /app/node_modules # Evita conflitos com node_modules entre host e contêiner
     depends_on:
       - backend # Serve para especificar que o frontend só inicie depois do backend
     networks:
