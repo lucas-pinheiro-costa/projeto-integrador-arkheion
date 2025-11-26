@@ -89,9 +89,8 @@ class PericiaTreinada(models.Model):
         valor = ((self.ficha.nivel) // 2) + atributo_total + self.verificarTreino() + self.bonus_adicional
         return valor
 
-    def adicionarBonus(self, int):
-        self.bonus_pericia = int
-        return self.calcularValor() + int
+    def adicionarBonus(self, bonus):
+        return self.calcularValor() + bonus
 
 class AtributoFicha(models.Model):
     atributo = models.ForeignKey("Atributo", on_delete=models.SET_NULL, null=True,blank=True)

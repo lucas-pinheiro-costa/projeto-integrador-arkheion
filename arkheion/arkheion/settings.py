@@ -12,21 +12,55 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 import os
 from pathlib import Path
+import os
+from datetime import timedelta
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# =========================
+# Variáveis de ambiente
+# =========================
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+# SECRET_KEY
+SECRET_KEY = os.getenv(
+    "SECRET_KEY",
+    "dev-secret-key-nao-usar-em-producao"
+)
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ar!$t3v9ju8pccw$darxbtxx2$64=8!gfv&!6+3&^aga)%p-(l'
+# DEBUG
+DEBUG = os.getenv("DEBUG", "True") == "True"
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# ALLOWED_HOSTS como lista separada por vírgula
+ALLOWED_HOSTS = os.getenv(
+    "ALLOWED_HOSTS",
+    "localhost,127.0.0.1"
+).split(",")
 
-ALLOWED_HOSTS = os.environ.get('SERVERNAMES').split(' ') + ['localhost', '127.0.0.1', '.app.github.dev']
+# =========================
+# Banco de dados
+# =========================
+# Se DB_ENGINE=postgres → usa Postgres
+# Senão → usa SQLite (dev)
+if os.getenv("DB_ENGINE", "sqlite") == "postgres":
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.getenv('POSTGRES_DB', 'arkheion_db'),
+            'USER': os.getenv('POSTGRES_USER', 'arkheion'),
+            'PASSWORD': os.getenv('POSTGRES_PASSWORD', 'arkheion'),
+            'HOST': os.getenv('POSTGRES_HOST', 'db'),  # nome do serviço no docker-compose
+            'PORT': os.getenv('POSTGRES_PORT', '5432'),
+        }
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+
 
 
 # Application definition
@@ -133,7 +167,12 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
+# Media files
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -172,25 +211,19 @@ SIMPLE_JWT = {
     'TOKEN_TYPE_CLAIM': 'token_type',
 }
 
-CORS_ALLOWED_ORIGINS = [
-    "https://localhost:4200", # Permitindo porta padrão do Angular
-    "https://localhost:5173", # Permitindo porta padrão do Vue.js
-    "https://fluffy-halibut-wqwv4g5wq7p3v5xv-5173.app.github.dev", # Codespaces Vue.js
-    "https://glorious-guacamole-vxjvq66jq94fpw5j-5173.app.github.dev", # Codespaces Vue.js de Lucas Pinheiro
-    "https://refactored-yodel-wwq7grrqxqw25pwj-5173.app.github.dev", # Codespaces Vue.js de Lucas Pinheiro
-]
-
-CORS_ALLOW_ALL_ORIGINS = True  # Para desenvolvimento
-
-CSRF_TRUSTED_ORIGINS=[
-    'https://localhost:8000',
-    'https://fluffy-halibut-wqwv4g5wq7p3v5xv-8000.app.github.dev',
-    'https://glorious-guacamole-vxjvq66jq94fpw5j-8000.app.github.dev', # Codespaces Django Rest (Backend) de Lucas Pinheiro
-    'https://refactored-yodel-wwq7grrqxqw25pwj-8000.app.github.dev', # Codespaces Django Rest (Backend) de Lucas Pinheiro
-]
-
 # Configuração do Google OAuth2
-GOOGLE_OAUTH2_CLIENT_ID = '275673449727-psjm101pfgjda3opri2pdt980ejunj8e.apps.googleusercontent.com'
-GOOGLE_OAUTH2_CLIENT_SECRET = 'REDACTED_OAUTH_SECRET'
-# GOOGLE_OAUTH2_REDIRECT_URI = 'http://localhost:5173/auth/google/callback'
-GOOGLE_OAUTH2_REDIRECT_URI = 'https://refactored-yodel-wwq7grrqxqw25pwj-5173.app.github.dev/auth/google/callback'  # URI de redirecionamento para o frontend
+GOOGLE_OAUTH2_CLIENT_ID = os.getenv("GOOGLE_OAUTH2_CLIENT_ID", "")
+GOOGLE_OAUTH2_CLIENT_SECRET = os.getenv("GOOGLE_OAUTH2_CLIENT_SECRET", "")
+GOOGLE_OAUTH2_REDIRECT_URI = os.getenv(
+    "GOOGLE_OAUTH2_REDIRECT_URI",
+    "http://localhost:5173/auth/google/callback",
+)
+
+# CORS / CSRF – em dev, CORS_ALLOW_ALL_ORIGINS pode ficar True
+CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "True") == "True"
+
+CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "").split(",") if not CORS_ALLOW_ALL_ORIGINS else []
+
+# Django 4.0+ requer esquema (http:// ou https://) em CSRF_TRUSTED_ORIGINS
+csrf_origins = os.getenv("CSRF_TRUSTED_ORIGINS", "")
+CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in csrf_origins.split(",") if origin.strip()]
