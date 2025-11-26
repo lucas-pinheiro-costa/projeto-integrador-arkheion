@@ -6,6 +6,7 @@
 
 import sys
 from django.test import TestCase
+from django.db import transaction
 from django.core.exceptions import ValidationError
 from django.db.utils import IntegrityError
 from backend.models import Pericia
@@ -13,7 +14,6 @@ from backend.models import Pericia
 
 class PericiaModelTest(TestCase):
     # Suite de testes unitários para o modelo Pericia, o qual testa as condições de sucesso e falha da entidade.
-
     # Método 'setUp' chamado automaticamente antes de cada método de testes. (alocação de recursos, inicialização de objetos)
     def setUp(self):
         self.pericia_atletismo = Pericia.objects.create(
@@ -24,9 +24,6 @@ class PericiaModelTest(TestCase):
             nome='lad',  # Ladinagem
             requer_treino=True
         )
-        """
-        QUESTÕES: Duas perícias, uma com treinamento e outra sem, são suficientes para cobrir os testes necessários?
-        """
 
     # Método 'tearDown' chamado automaticamente ao final de cada método de testes (liberação de recursos)
     def tearDown(self):
@@ -47,9 +44,6 @@ class PericiaModelTest(TestCase):
 
         # Recupera os objetos criados no setUp
         atletismo = Pericia.objects.get(nome='atl')
-        """
-        QUESTÕES: A abreviação 'atl' para 'Atletismo' e 'lad' para 'Ladinagem' estão corretamente designadas? 
-        """
         ladinagem = Pericia.objects.get(nome='lad')
 
         # Assertions com mensagens significativas
@@ -61,9 +55,7 @@ class PericiaModelTest(TestCase):
                         "O valor de 'requer_treino' para Ladinagem deveria ser True.")
 
     def test_default_requer_treino(self):
-        """
-        Testa se o campo 'requer_treino' assume 'False' por padrão, conforme definido no models.py.
-        """
+        # Testa se o campo 'requer_treino' assume 'False' por padrão, conforme definido no models.py.
         # Cria uma perícia sem especificar 'requer_treino'
         pericia_cura = Pericia.objects.create(nome='cur')  # Cura
 
@@ -71,11 +63,7 @@ class PericiaModelTest(TestCase):
                          "O campo 'requer_treino' deveria ser 'False' por padrão.")
 
     def test_str_method(self):
-        """
-        Testa se o método __str__ retorna o nome de exibição (get_nome_display) corretamente, conforme definido no models.py.
-        QUESTÕES: O método __str__ é necessário de ser testado por ser um dado de importância para os devs? Além disso, esse método deve retornar o nome de exibição (get_nome_display) ou a abreviação (nome)?
-        """
-        
+        # Testa se o método __str__ retorna o nome de exibição (get_nome_display) corretamente, conforme definido no models.py.
         atletismo = self.pericia_atletismo
         ladinagem = self.pericia_ladinagem
 
@@ -94,7 +82,9 @@ class PericiaModelTest(TestCase):
         """
         try:
             # Tenta criar uma perícia com nome=None
-            Pericia.objects.create(nome=None, requer_treino=False)
+            # Envolve a operação que vai falhar em um bloco atômico
+            with transaction.atomic():
+                Pericia.objects.create(nome=None, requer_treino=False)
             """
             QUESTÕES: Devemos levar em consideração que campos como 'Pericia' são criados normalmente via interface administrativa ou scripts de migração. Já nos casos de serem criados através da funcionalidade Homebrew, é provável que o sistema aceite valores nulos, dependendo da implementação.
             """
@@ -110,9 +100,7 @@ class PericiaModelTest(TestCase):
             self.fail(f"Uma exceção inesperada foi levantada: {type(e).__name__} ({e})")
 
     def test_falha_nome_fora_das_choices(self):
-        """
-        Testa se um ValidationError é levantado ao usar um 'nome' que não está na lista de 'choices' do modelo.
-        """
+        # Testa se um ValidationError é levantado ao usar um 'nome' que não está na lista de 'choices' do modelo.
         try:
             # Cria a instância, mas não salva
             pericia_invalida = Pericia(nome='xyz', requer_treino=False)
@@ -132,9 +120,7 @@ class PericiaModelTest(TestCase):
             self.fail(f"Uma exceção inesperada foi levantada: {type(e).__name__} ({e})")
 
     def test_falha_nome_excede_max_length(self):
-        """
-        Testa se um ValidationError é levantado se 'nome' excede o max_length definido no modelo (max_length=3).
-        """
+        # Testa se um ValidationError é levantado se 'nome' excede o max_length definido no modelo (max_length=3).
         try:
             # Tenta criar uma instância com nome='abcde'
             pericia_longa = Pericia(nome='abcde', requer_treino=False)
