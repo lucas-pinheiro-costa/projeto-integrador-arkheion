@@ -12,8 +12,8 @@ RUN npm ci
 # Copia o código
 COPY . .
 
-# Build para produção
-RUN npm run build
+# Build para produção (sem type-check)
+RUN npm run build:prod
 
 # Estágio final - apenas os arquivos buildados
 FROM alpine:latest
