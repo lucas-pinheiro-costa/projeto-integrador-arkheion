@@ -51,13 +51,11 @@ services:
     image: nginx:alpine
     ports:
       - "80:80"
-      - "443:443"
     volumes:
-      - ./nginx/prod.conf:/etc/nginx/nginx.conf
+      - ./nginx/prod.simple.conf:/etc/nginx/nginx.conf
       - static_volume:/app/staticfiles
       - media_volume:/app/media
       - frontend_build:/app/frontend
-      - ssl_certs:/etc/nginx/ssl
     depends_on:
       - backend
       - frontend
@@ -70,7 +68,6 @@ volumes:
   static_volume:
   media_volume:
   frontend_build:
-  ssl_certs:
 
 networks:
   arkheion_network:
