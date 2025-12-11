@@ -1,7 +1,7 @@
 # 🛡️ Plano de Gerenciamento dos Riscos: Projeto Arkheion
 
 **Disciplina:** Gerência de Projetos
-**Entrega:** 12 de Dezembro (Aula 13)
+**Entrega:** 12 de Dezembro
 **Cenário:** Melhoria de Interface e Implantação na Nuvem Azure
 
 Esse documento atende aos seguintes requisitos:
