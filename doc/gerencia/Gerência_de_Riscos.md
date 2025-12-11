@@ -1,7 +1,9 @@
 # 🛡️ Plano de Gerenciamento dos Riscos: Projeto Arkheion
 
 **Disciplina:** Gerência de Projetos
+
 **Entrega:** 12 de Dezembro
+
 **Foco:** Gerenciar Riscos da Fase 2 (DevOps e Validação Empírica)
 
 ---
@@ -13,12 +15,14 @@
 | **Reserva de Contingência** | **R$ 3.000,00** | Alocada para cobrir custos de tempo, retrabalho ou migrações (como a Azure -> AWS). |
 | **Linha de Base de Custos (BAC)** | R$ 144.000,00 | Orçamento total simulado (conforme o Exercício de EVM). |
 
+---
+
 ### **2. Lista de Riscos (Requisito 1 - Consolidado com Histórico)**
 *Registro de Riscos, incluindo Status (transferido para esta tabela) e referência à Reserva de Custos.*
 
 | ID | Risco Identificado | Área | Impacto Potencial | Status Atual |
 | :--- | :--- | :--- | :--- | :--- |
-| **R01** | **Compressão da Fase de Correção** (Prazos) | Cronograma | Atraso na entrega final e necessidade de *overtime* (uso da Reserva). | 🔥 **Ativo / Crítico** |
+| **R01** | **Compressão da Fase de Correção** (Prazos) | Cronograma | Atraso na entrega final e necessidade de *overtime* (uso da Reserva). | 👁️ **Monitorado** |
 | **R02** | **Rejeição Subjetiva da Interface** (Qualidade) | Escopo | Retrabalho extenso e não planejado (uso da Reserva). | 👁️ **Monitorado** |
 | **R03** | **Falha Crítica na Configuração Azure** | Técnico | Tempo e recursos desperdiçados na migração (custo já absorvido). | **✅ Encerrado** |
 | **R04** | **Vazamento de Escopo (Scope Creep)** | Escopo | Adição de funcionalidades não previstas (uso da Reserva). | 💤 **Dormante** |
@@ -49,7 +53,56 @@
 | **R02** | **Prevenir** | Formalizar o uso das **10 Heurísticas de Nielsen** no Plano de Qualidade como padrão de aceite técnico, removendo a subjetividade do critério. | Apresentar o **Relatório Técnico Heurístico** como prova da qualidade, e escalar a decisão de aprovação ao patrocinador/professores avaliadores. |
 | **R04** | **Aceitar** | Reforçar o limite do **"Desenvolvimento de Novas Funcionalidades Core"** em todas as reuniões de *Sprint Review*. | **Utilizar a Reserva de Contingência (R$ 3.000)** para absorver o custo de tempo do retrabalho em caso de vazamento de escopo inevitável. |
 
+
+O projeto **NÃO** inclui:
+
+* **Desenvolvimento de Novas Funcionalidades Core:** Foco estrito em UX/UI e implantação.
+* **Suporte e Manutenção Contínua:** O projeto encerra-se com a Aprovação Final.
+* **Teste de Carga e Desempenho Extensivos:** Limitado a testes básicos de validação da implantação.
+* **Implantação em Outras Plataformas:** Estritamente no ambiente **Azure/AWS** (após a migração).
+
 ---
 
-### **5. Situação (Status) dos Riscos (Requisito 4)**
-*O Status dos riscos foi integrado à Lista de Riscos (Requisito 1), conforme solicitado.*
+### 5. Critérios de Aceitação do Projeto
+
+O projeto será encerrado formalmente quando todos os seguintes critérios forem atendidos:
+
+1.  A **Interface do Usuário** for aprovada pelo Orientador e Product Owner após o ciclo de **Revisão e Ajuste da Interface**.
+2.  O **Relatório Técnico de Resultados** dos testes confirmar a correção das falhas nos módulos críticos, e o **Relatório Final Eureca** atestar as melhorias de usabilidade.
+3.  A **Implantação na Nuvem (AWS/Azure)** for concluída e os **Testes de Fumaça** forem aprovados.
+4.  A **Aprovação Formal das Entregas** for obtida com as partes interessadas.
+
+---
+
+## 6. 🎲 Plano de Gerenciamento de Partes Interessadas (Finalizado)
+
+### Matriz Poder-Interesse
+
+| Quadrante | Estratégia de Engajamento | Stakeholder(s) |
+| :--- | :--- | :--- |
+| **Alto Poder / Alto Interesse** | **Gerenciar de perto** | Cliente / Product Owner |
+| **Alto Poder / Baixo Interesse** | **Manter satisfeito** | Professores avaliadores |
+| **Baixo Poder / Alto Interesse** | **Manter informado** | Usuários finais, Equipe de Desenvolvimento |
+| **Baixo Poder / Baixo Interesse** | **Monitorar** | Nenhum stakeholder crítico. |
+
+---
+
+### Estratégias de Engajamento
+
+| Stakeholder | Estratégia de Engajamento | Como Manter Informado (O quê, Quando, Como) |
+| :--- | :--- | :--- |
+| **Cliente / PO** | Apresentar Progresso Tangível (Sprint Review). | Demonstração do incremento do produto, discussão e re-priorização do backlog. **Quando:** Ao final de cada ciclo de desenvolvimento. |
+| **Professores** | Demonstrar Aplicação do Conhecimento e Cumprir Prazos. | Entregas de artefatos nos prazos estabelecidos. **Quando:** Conforme a frequência de acompanhamento definida pela disciplina. |
+
+---
+
+### 7. 📝 Termo de Abertura do Projeto (TAP) – Marcos
+
+Os marcos foram consolidados em Sprints para o semestre avaliativo:
+
+| Data | Marco |
+| :--- | :--- |
+| **19/09/2025** | Kick-off do Projeto e aprovação do TAP. |
+| **30/10/2025** | Fim da Sprint 1 – Entrega dos artefatos cobrados para o 1º bimestre. |
+| **29/01/2026** | Fim da Sprint 2 – Entrega dos artefatos cobrados para o 2º bimestre. |
+| **05/02/2026** | Conclusão da fase de testes integrados, homologação e **Entrega Final**. |
