@@ -24,10 +24,21 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **R01** | **Compressão da Fase de Correção** (Prazos) | Cronograma | Atraso na entrega final e necessidade de *overtime* (uso da Reserva). | 👁️ **Monitorado** |
 | **R02** | **Rejeição Subjetiva da Interface** (Qualidade) | Escopo | Retrabalho extenso e não planejado (uso da Reserva). | 👁️ **Monitorado** |
-| **R03** | **Falha Crítica na Configuração Azure** | Técnico | Tempo e recursos desperdiçados na migração (custo já absorvido). | **✅ Encerrado** |
-| **R04** | **Vazamento de Escopo (Scope Creep)** | Escopo | Adição de funcionalidades não previstas (uso da Reserva). | 💤 **Dormante** |
-| **R05** | **Dificuldades na integração Frontend/Backend** (Histórico - Etapa 1) | Técnico | Atraso no desenvolvimento. | **Encerrado** |
-| **R06** | **Indisponibilidade de um membro da equipe** (Histórico - Etapa 1) | Recursos | Sobrecarga do time. | **Encerrado** |
+| **R03** | **Falha Crítica na Configuração Azure** | Técnico | Tempo e recursos desperdiçados na migração (custo já absorvido). | **Resolvido** |
+| **R04** | **Vazamento de Escopo (Scope Creep)** | Escopo | Adição de funcionalidades não previstas (uso da Reserva). | 💤 **Dormente** |
+| **R05** | **Dificuldades na integração Frontend/Backend** (Histórico - Etapa 1) | Técnico | Atraso no desenvolvimento. | **Resolvido** |
+| **R06** | **Indisponibilidade de um membro da equipe** (Histórico - Etapa 1) | Recursos | Sobrecarga do time. | **Não ocorrido** |
+
+<!-- REVISÕES PARA SE FAZER NO GERENCIAMENTO DE RISCOS
+1. Planos de mitigação e contigência para os riscos mais altos
+2. Definir que os riscos médios estão sendo monitorados, recebem atenção para o caso de subirem de gravidade
+3. Definir que os riscos baixos estão 'no radar' mas não recebem tanta atenção
+-->
+
+<!-- >[!NOTE] -->
+<!-- > Legenda dos Status: **PREENCHER** -->
+
+
 
 ---
 
@@ -40,6 +51,7 @@
 | **R03** | 2 (Médio) | 3 (Alto) | **6** | **MÉDIA** | **Faixa dos 60%** |
 | **R02** | 2 (Médio) | 2 (Médio) | **4** | **MÉDIA** | **Faixa dos 60%** |
 | **R04** | 1 (Baixo) | 1 (Baixo) | **1** | **BAIXA** | **Bottom 20% (Observável)** |
+<!-- Adicionar os riscos que faltam? R05 e R06 -->
 
 ---
 
@@ -52,8 +64,10 @@
 | **R03** | **Aceitar/Contornar** | **Registro Histórico:** O plano de **"Deploy de Teste" na Azure foi ignorado** devido à falha percebida. O tempo de planejamento foi realocado para a configuração da nova nuvem. | **Ação Executada:** Foi realizada a **migração imediata** para a AWS (ou outra plataforma) e a implantação foi bem-sucedida, **encerrando o risco**. |
 | **R02** | **Prevenir** | Formalizar o uso das **10 Heurísticas de Nielsen** no Plano de Qualidade como padrão de aceite técnico, removendo a subjetividade do critério. | Apresentar o **Relatório Técnico Heurístico** como prova da qualidade, e escalar a decisão de aprovação ao patrocinador/professores avaliadores. |
 | **R04** | **Aceitar** | Reforçar o limite do **"Desenvolvimento de Novas Funcionalidades Core"** em todas as reuniões de *Sprint Review*. | **Utilizar a Reserva de Contingência (R$ 3.000)** para absorver o custo de tempo do retrabalho em caso de vazamento de escopo inevitável. |
+<!-- Adicionar Prevenção e Contingência que falta? Para os riscos R05 e R06 -->
 
 
+<!-- Não compreendi os textos abaixos dentro do Gerenciamento de Riscos -->
 O projeto **NÃO** inclui:
 
 * **Desenvolvimento de Novas Funcionalidades Core:** Foco estrito em UX/UI e implantação.
