@@ -147,26 +147,45 @@ F3b --> F3c[Identificacao de Problemas]
 F3c --> F3d[Recomendacoes de Melhorias]
 F3d --> F3e[Relatorio de Usabilidade]
 
-G[7 - Encerramento da Fase 2]
-G --> G1[Documentacao Final]
-G1 --> G1a[Compilacao de Todos os Artefatos]
-G1a --> G1b[Atualizacao da Documentacao Tecnica]
-G1b --> G1c[Manual de Deploy e Operacao]
-G1c --> G1d[Consolidacao de Metricas]
+G[7 - Avaliacao Empirica]
+G --> G1[Planejamento do Estudo]
+G1 --> G1a[Definicao do Metodo Cientifico]
+G1a --> G1b[Planejamento da Coleta de Dados]
+G1b --> G1c[Aprovacao Etica]
 
-G --> G2[Aprovacao e Entrega]
-G2 --> G2a[Revisao com Product Owner]
-G2a --> G2b[Validacao com Orientadores]
-G2b --> G2c[Aprovacao Final das Entregas]
-G2c --> G2d[Apresentacao Final]
+G --> G2[Preparacao do Experimento]
+G2 --> G2a[Selecao de Participantes]
+G2a --> G2b[Preparacao de Instrumentos de Coleta]
+G2b --> G2c[Configuracao do Ambiente]
 
-G --> G3[Licoes Aprendidas]
-G3 --> G3a[Retrospectiva da Fase 2]
-G3a --> G3b[Registro de Desafios e Solucoes]
-G3b --> G3c[Recomendacoes para Fases Futuras]
-G3c --> G3d[Arquivamento do Projeto]
+G --> G3[Execucao do Estudo]
+G3 --> G3a[Aplicacao do Experimento Controlado]
+G3a --> G3b[Coleta de Dados Quantitativos]
+G3b --> G3c[Coleta de Dados Qualitativos]
+G3c --> G3d[Registro de Observacoes]
 
-A0 --> G
+G --> G4[Analise e Validacao]
+G4 --> G4a[Analise Qualitativa de Respostas]
+G4a --> G4b[Discussao dos Resultados]
+G4b --> G4c[Relatorio de Avaliacao Empirica]
+
+H[8 - Encerramento da Fase 2]
+H --> H1[Documentacao Final]
+H1 --> H1a[Compilacao de Todos os Artefatos]
+H1a --> H1b[Atualizacao da Documentacao Tecnica]
+H1b --> H1c[Manual de Deploy e Operacao]
+
+H --> H2[Aprovacao e Entrega]
+H2 --> H2a[Revisao com Product Owner]
+H2a --> H2b[Validacao com Orientadores]
+H2b --> H2c[Aprovacao Final das Entregas]
+H2c --> H2d[Apresentacao Final]
+
+H --> H3[Licoes Aprendidas]
+H3 --> H3a[Registro de Desafios e Solucoes]
+H3b --> H3c[Arquivamento do Projeto]
+
+A0 --> H
 
 
 ```
@@ -310,21 +329,40 @@ A0 --> G
 | 6.3.4              | Recomendações de melhorias                     | Propor melhorias específicas baseadas nos achados.                                                         |
 | 6.3.5              | Relatório de usabilidade                       | Produzir relatório formal com metodologia, resultados e recomendações.                                     |
 | ================== | ============================================== |
-| **7**              | **ENCERRAMENTO DA FASE 2**                     | Formalização da conclusão e entrega dos artefatos da Fase 2.                                               |
-| 7.1                | Documentação final                             | Consolidar toda a documentação gerada durante a Fase 2.                                                    |
-| 7.1.1              | Compilação de todos os artefatos               | Reunir TAP, EAP, Gantt, matriz de riscos, orçamento e todos os relatórios.                                 |
-| 7.1.2              | Atualização da documentação técnica            | Atualizar diagramas, documentação de arquitetura e código.                                                 |
-| 7.1.3              | Manual de deploy e operação                    | Criar guia completo de deploy, operação e manutenção do sistema em Kubernetes.                             |
-| 7.1.4              | Consolidação de métricas                       | Compilar todas as métricas de qualidade, performance e usabilidade coletadas.                              |
+| **7**              | **AVALIAÇÃO EMPÍRICA**                         | Conduzir estudo científico formal para validar a eficácia do sistema.                                      |
+| 7.1                | Planejamento do estudo                         | Desenhar o experimento ou estudo de caso seguindo rigor científico.                                        |
+| 7.1.1              | Definição do método científico                 | Escolher método (ex. experimento controlado, estudo de caso, survey) e justificar.                         |
+| 7.1.2              | Planejamento da coleta de dados                | Definir instrumentos (questionários, logs, observação) e procedimentos de coleta.                          |
+| 7.1.3              | Aprovação ética                                | Obter aprovação ética se necessário e preparar termos de consentimento.                                    |
 |                    |                                                |
-| 7.2                | Aprovação e entrega                            | Obter aprovação formal e realizar apresentação final.                                                      |
-| 7.2.1              | Revisão com Product Owner                      | Apresentar resultados e obter aprovação do Product Owner.                                                  |
-| 7.2.2              | Validação com orientadores                     | Apresentar artefatos e resultados aos professores orientadores.                                            |
-| 7.2.3              | Aprovação final das entregas                   | Obter aprovação formal de que todos os objetivos foram alcançados.                                         |
-| 7.2.4              | Apresentação final                             | Realizar apresentação final do projeto para avaliação acadêmica.                                           |
+| 7.2                | Preparação do experimento                      | Preparar todos os materiais e participantes para o estudo.                                                 |
+| 7.2.1              | Seleção de participantes                       | Recrutar e selecionar participantes conforme critérios definidos.                                          |
+| 7.2.2              | Preparação de instrumentos de coleta           | Criar formulários, questionários e configurar ferramentas de coleta de dados.                              |
+| 7.2.3              | Configuração do ambiente                       | Preparar ambiente controlado para execução do experimento.                                                 |
 |                    |                                                |
-| 7.3                | Lições aprendidas                              | Registrar aprendizados e recomendações para o futuro.                                                      |
-| 7.3.1              | Retrospectiva da Fase 2                        | Conduzir retrospectiva final com toda a equipe.                                                            |
-| 7.3.2              | Registro de desafios e soluções                | Documentar principais desafios enfrentados e como foram superados.                                         |
-| 7.3.3              | Recomendações para fases futuras               | Propor melhorias e próximos passos para evolução contínua do sistema.                                      |
-| 7.3.4              | Arquivamento do projeto                        | Garantir que todos os documentos e artefatos estejam devidamente armazenados e versionados.                |
+| 7.3                | Execução do estudo                             | Conduzir o experimento ou estudo de caso com participantes.                                                |
+| 7.3.1              | Aplicação do experimento controlado            | Executar o protocolo experimental com grupos de controle e tratamento se aplicável.                        |
+| 7.3.2              | Coleta de dados quantitativos                  | Coletar métricas objetivas (tempos, taxas de erro, etc.).                                                  |
+| 7.3.3              | Coleta de dados qualitativos                   | Coletar percepções, opiniões e feedback dos participantes.                                                 |
+| 7.3.4              | Registro de observações                        | Documentar observações relevantes durante a execução do estudo.                                            |
+|                    |                                                |
+| 7.4                | Análise e validação                            | Analisar dados coletados e validar hipóteses.                                                              |
+| 7.4.1              | Análise qualitativa de respostas               | Analisar respostas abertas usando análise de conteúdo ou técnicas similares.                               |
+| 7.4.2              | Discussão dos resultados                       | Interpretar resultados e discutir implicações, limitações e trabalhos futuros.                             |
+| 7.4.3              | Relatório de avaliação empírica                | Produzir relatório científico formal com toda a metodologia e resultados do estudo.                        |
+| ================== | ============================================== |
+| **8**              | **ENCERRAMENTO DA FASE 2**                     | Formalização da conclusão e entrega dos artefatos da Fase 2.                                               |
+| 8.1                | Documentação final                             | Consolidar toda a documentação gerada durante a Fase 2.                                                    |
+| 8.1.1              | Compilação de todos os artefatos               | Reunir TAP, EAP, Gantt, matriz de riscos, orçamento e todos os relatórios.                                 |
+| 8.1.2              | Atualização da documentação técnica            | Atualizar diagramas, documentação de arquitetura e código.                                                 |
+| 8.1.3              | Manual de deploy e operação                    | Criar guia completo de deploy, operação e manutenção do sistema em Kubernetes.                             |
+|                    |                                                |
+| 8.2                | Aprovação e entrega                            | Obter aprovação formal e realizar apresentação final.                                                      |
+| 8.2.1              | Revisão com Product Owner                      | Apresentar resultados e obter aprovação do Product Owner.                                                  |
+| 8.2.2              | Validação com orientadores                     | Apresentar artefatos e resultados aos professores orientadores.                                            |
+| 8.2.3              | Aprovação final das entregas                   | Obter aprovação formal de que todos os objetivos foram alcançados.                                         |
+| 8.2.4              | Apresentação final                             | Realizar apresentação final do projeto para avaliação acadêmica.                                           |
+|                    |                                                |
+| 8.3                | Lições aprendidas                              | Registrar aprendizados e recomendações para o futuro.                                                      |
+| 8.3.1              | Registro de desafios e soluções                | Documentar principais desafios enfrentados e como foram superados.                                         |
+| 8.3.2              | Arquivamento do projeto                        | Garantir que todos os documentos e artefatos estejam devidamente armazenados e versionados.                |
