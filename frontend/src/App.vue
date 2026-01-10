@@ -1,14 +1,32 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
-import { RouterLink, RouterView } from 'vue-router'
-import UserMenu from './components/UserMenu.vue'
+import { computed, onMounted, ref, provide } from 'vue'
+import { RouterView } from 'vue-router'
 import { useAuthStore } from './stores/auth.store'
+
+// Componentes shared (Tailwind/shadcn)
+import Header from './components/shared/Header.vue'
+import Footer from './components/shared/Footer.vue'
+import AuthModal from './components/AuthModal.vue'
 
 const authStore = useAuthStore()
 
 // Estado reativo baseado na store
 const usuario = computed(() => authStore.user)
 const isLoggedIn = computed(() => authStore.isLoggedIn)
+
+// Controle do modal de autenticação (centralizado no App)
+const authModalAberto = ref(false)
+
+function abrirAuthModal() {
+  authModalAberto.value = true
+}
+
+function fecharAuthModal() {
+  authModalAberto.value = false
+}
+
+// Provide para componentes filhos poderem abrir o modal
+provide('openAuthModal', abrirAuthModal)
 
 onMounted(() => {
   console.log('🚀 App: Inicializando aplicação...')
@@ -29,7 +47,7 @@ onMounted(() => {
 
 function onLoginSuccess() {
   console.log('✅ App: Login/registro realizado com sucesso!')
-  // Atualizar dados do usuário se necessário
+  fecharAuthModal()
   authStore.refreshUserData()
 }
 
@@ -40,50 +58,34 @@ async function onLogout() {
 
 function onUserUpdated() {
   console.log('🔄 App: Dados do usuário atualizados')
-  // Atualizar dados na store
   authStore.refreshUserData()
 }
 </script>
 
 <template>
-  <!-- Navbar fixa no topo -->
-  <nav class="navbar is-light is-fixed-top" role="navigation" aria-label="main navigation">
-    <div class="container">
-      <div class="navbar-brand">
-        <RouterLink to="/" class="navbar-item">
-          <strong>Arkheion</strong>
-        </RouterLink>
-      </div>
+  <div class="flex flex-col min-h-screen">
+    <!-- Header novo (Tailwind/shadcn) -->
+    <Header
+      :isLoggedIn="isLoggedIn"
+      @logout="onLogout"
+      @userUpdated="onUserUpdated"
+      @loginSuccess="onLoginSuccess"
+      @openAuthModal="abrirAuthModal"
+    />
 
-      <div class="navbar-menu">
-        <div class="navbar-start">
-          <RouterLink v-if="isLoggedIn" to="/homebrew" class="navbar-item">Homebrew</RouterLink>
-          <RouterLink v-if="isLoggedIn" to="/personagens" class="navbar-item">
-            Personagens
-          </RouterLink>
-        </div>
+    <!-- Conteúdo principal -->
+    <main class="flex-1">
+      <RouterView />
+    </main>
 
-        <div class="navbar-end">
-          <div class="navbar-item">
-            <UserMenu
-              @logout="onLogout"
-              @userUpdated="onUserUpdated"
-              @loginSuccess="onLoginSuccess"
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-  </nav>
+    <!-- Footer novo (Tailwind/shadcn) -->
+    <Footer />
 
-  <main class="main-content">
-    <RouterView />
-  </main>
+    <!-- Modal de Autenticação (fora do Header para sobrepor corretamente) -->
+    <AuthModal 
+      :isOpen="authModalAberto" 
+      @close="fecharAuthModal" 
+      @loginSuccess="onLoginSuccess" 
+    />
+  </div>
 </template>
-
-<style scoped>
-.main-content {
-  margin-top: 3.25rem; /* Altura da navbar fixa */
-  min-height: calc(100vh - 3.25rem);
-}
-</style>
