@@ -7,7 +7,23 @@ export default {
   ],
   theme: {
   	extend: {
+      fontFamily: {
+        sans: ['Lora', 'serif'],
+        title: ['Cinzel', 'serif'],
+      },
   		colors: {
+        // Cores da Paleta Arkheion
+        'dark-brown': 'hsl(var(--dark-brown))',
+        'wine-red': 'hsl(var(--wine-red))',
+        'muted-rose': 'hsl(var(--muted-rose))',
+        'light-pink': 'hsl(var(--light-pink))',
+        'off-white': 'hsl(var(--off-white))',
+        'bright-red': 'hsl(var(--bright-red))',
+        'moss-green': 'hsl(var(--moss-green))',
+        'mustard': 'hsl(var(--mustard))',
+        'cyan': 'hsl(var(--cyan))',
+
+        // Cores Shadcn (semânticas)
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',

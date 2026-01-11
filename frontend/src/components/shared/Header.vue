@@ -73,27 +73,34 @@ const closeMobileMenu = () => { mobileMenuOpen.value = false }
             <DropdownMenuTrigger as-child>
               <Button variant="ghost" class="gap-2">
                 {{ nomeUsuario }}
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                <font-awesome-icon :icon="['fas', 'chevron-down']" class="text-xs" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" class="w-48">
               <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem @click="emit('userUpdated')">👤 Editar Perfil</DropdownMenuItem>
+              <DropdownMenuItem @click="emit('userUpdated')" class="gap-2">
+                <font-awesome-icon :icon="['fas', 'user']" />
+                Editar Perfil
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem @click="emit('logout')" class="text-destructive">🚪 Sair</DropdownMenuItem>
+              <DropdownMenuItem @click="emit('logout')" class="text-destructive gap-2">
+                <font-awesome-icon :icon="['fas', 'right-from-bracket']" />
+                Sair
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button v-else @click="emit('openAuthModal')">Entrar</Button>
+          <Button v-else @click="emit('openAuthModal')">
+            <font-awesome-icon icon="fa-solid fa-right-to-bracket" />
+            Entrar
+          </Button>
         </div>
 
         <!-- Mobile Menu -->
         <Sheet v-model:open="mobileMenuOpen" class="md:hidden">
           <SheetTrigger as-child>
             <Button variant="ghost" size="icon" class="md:hidden">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>
-              </svg>
+              <font-awesome-icon :icon="['fas', 'bars']" class="text-xl" />
             </Button>
           </SheetTrigger>
 
@@ -128,8 +135,14 @@ const closeMobileMenu = () => { mobileMenuOpen.value = false }
 
               <div class="flex flex-col gap-1">
                 <template v-if="isLoggedIn">
-                  <Button variant="ghost" class="justify-start" @click="emit('userUpdated'); closeMobileMenu()">👤 Editar Perfil</Button>
-                  <Button variant="ghost" class="justify-start text-destructive" @click="emit('logout'); closeMobileMenu()">🚪 Sair</Button>
+                  <Button variant="ghost" class="justify-start gap-2" @click="emit('userUpdated'); closeMobileMenu()">
+                    <font-awesome-icon :icon="['fas', 'user']" />
+                    Editar Perfil
+                  </Button>
+                  <Button variant="ghost" class="justify-start gap-2 text-destructive" @click="emit('logout'); closeMobileMenu()">
+                    <font-awesome-icon :icon="['fas', 'right-from-bracket']" />
+                    Sair
+                  </Button>
                 </template>
                 <Button v-else @click="emit('openAuthModal'); closeMobileMenu()" class="w-full">Entrar</Button>
               </div>

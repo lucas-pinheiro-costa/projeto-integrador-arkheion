@@ -1,20 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 
 @layer base {
   :root {
     /* ========================================
        🎨 PALETA ARKHEION - Tema Claro
        ======================================== */
-    
+
     /* --- Cores Base da Paleta --- */
     --dark-brown: 15 40% 10%;      /* Marrom Escuro */
     --wine-red: 348 75% 20%;       /* Vinho */
     --muted-rose: 345 35% 45%;     /* Rosa Queimado / Antigo */
     --light-pink: 350 90% 88%;     /* Rosa Claro */
     --off-white: 30 10% 96%;       /* Branco Creme */
-    
+
     /* --- Cores de Destaque --- */
     --bright-red: 356 78% 42%;     /* Vermelho Vivo */
     --moss-green: 95 45% 45%;      /* Verde Musgo */
@@ -24,41 +27,41 @@
     /* --- Mapeamento para Tokens Shadcn --- */
     --background: var(--off-white);              /* Fundo principal: Branco Creme */
     --foreground: var(--dark-brown);             /* Texto principal: Marrom Escuro */
-    
+
     --card: 0 0% 100%;                           /* Cards: Branco puro */
     --card-foreground: var(--dark-brown);        /* Texto em cards */
-    
+
     --popover: 0 0% 100%;                        /* Popovers: Branco */
     --popover-foreground: var(--dark-brown);     /* Texto em popovers */
-    
+
     --primary: var(--wine-red);                  /* Cor primária: Vinho */
     --primary-foreground: var(--off-white);      /* Texto sobre primário */
-    
+
     --secondary: var(--light-pink);              /* Cor secundária: Rosa Claro */
     --secondary-foreground: var(--wine-red);     /* Texto sobre secundário */
-    
+
     --muted: 350 20% 92%;                        /* Elementos discretos */
     --muted-foreground: var(--muted-rose);       /* Texto discreto: Rosa Queimado */
-    
+
     --accent: var(--light-pink);                 /* Destaque: Rosa Claro */
     --accent-foreground: var(--wine-red);        /* Texto sobre destaque */
-    
+
     --destructive: var(--bright-red);            /* Ações destrutivas: Vermelho Vivo */
     --destructive-foreground: var(--off-white);  /* Texto sobre destrutivo */
-    
+
     --border: 350 20% 85%;                       /* Bordas sutis */
     --input: 350 20% 90%;                        /* Fundo de inputs */
     --ring: var(--wine-red);                     /* Anel de foco: Vinho */
-    
+
     --radius: 0.5rem;
-    
+
     /* --- Cores para Gráficos (usando a paleta) --- */
     --chart-1: var(--bright-red);    /* Vermelho Vivo */
     --chart-2: var(--moss-green);    /* Verde Musgo */
     --chart-3: var(--mustard);       /* Amarelo Mostarda */
     --chart-4: var(--cyan);          /* Azul Ciano */
     --chart-5: var(--muted-rose);    /* Rosa Queimado */
-    
+
     /* --- Cores Extras Úteis --- */
     --success: var(--moss-green);
     --success-foreground: var(--off-white);
@@ -72,35 +75,35 @@
     /* ========================================
        🌙 PALETA ARKHEION - Tema Escuro
        ======================================== */
-    
+
     --background: var(--dark-brown);             /* Fundo: Marrom Escuro */
     --foreground: var(--off-white);              /* Texto: Branco Creme */
-    
+
     --card: 15 35% 14%;                          /* Cards: Marrom um pouco mais claro */
     --card-foreground: var(--off-white);         /* Texto em cards */
-    
+
     --popover: 15 35% 14%;                       /* Popovers */
     --popover-foreground: var(--off-white);      /* Texto em popovers */
-    
+
     --primary: var(--muted-rose);                /* Primário: Rosa Queimado (mais visível no escuro) */
     --primary-foreground: var(--off-white);      /* Texto sobre primário */
-    
+
     --secondary: var(--wine-red);                /* Secundário: Vinho */
     --secondary-foreground: var(--light-pink);   /* Texto sobre secundário */
-    
+
     --muted: 15 30% 18%;                         /* Elementos discretos */
     --muted-foreground: 345 25% 60%;             /* Texto discreto */
-    
+
     --accent: var(--wine-red);                   /* Destaque: Vinho */
     --accent-foreground: var(--light-pink);      /* Texto sobre destaque */
-    
+
     --destructive: var(--bright-red);            /* Ações destrutivas */
     --destructive-foreground: var(--off-white);  /* Texto sobre destrutivo */
-    
+
     --border: 15 25% 20%;                        /* Bordas */
     --input: 15 25% 18%;                         /* Fundo de inputs */
     --ring: var(--muted-rose);                   /* Anel de foco */
-    
+
     /* --- Cores para Gráficos (tema escuro) --- */
     --chart-1: 356 78% 55%;          /* Vermelho mais claro */
     --chart-2: 95 45% 55%;           /* Verde mais claro */
@@ -116,5 +119,9 @@
   }
   body {
     @apply bg-background text-foreground;
+    @apply font-sans;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-title font-bold;
   }
 }

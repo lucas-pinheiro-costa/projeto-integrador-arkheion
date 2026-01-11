@@ -1,35 +1,51 @@
 <script setup lang="ts">
+import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { RouterLink } from 'vue-router'
+import { useAuthStore } from '@/stores/auth.store'
+import type { Ficha } from '@/models/ficha.model'
+
+// Logos
+import logomarca from '@/assets/logomarca.svg'
+import logomarcaEscuro from '@/assets/logomarca_escuro.svg'
+
+// Componentes do Projeto
 import CriarFichaModal from '@/components/CriarFichaModal.vue'
 import AuthModal from '@/components/AuthModal.vue'
-import type { Ficha } from '@/models/ficha.model'
-import { useAuthStore } from '@/stores/auth.store'
-import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+
+// Componentes Shadcn UI
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
 
 const authStore = useAuthStore()
 const isLoggedIn = computed(() => authStore.isLoggedIn)
 const usuario = computed(() => authStore.user)
 
-// Modal de criação de ficha
+// Controle de Modais
 const modalCriacaoAberto = ref(false)
-// Modal de autenticação
 const authModalAberto = ref(false)
+const isDark = ref(false)
 
-function abrirModalLogin() {
-  authModalAberto.value = true
-}
+// Observar mudanças de tema
+let observer: MutationObserver | null = null
 
-function fecharAuthModal() {
-  authModalAberto.value = false
-}
+onMounted(() => {
+  isDark.value = document.documentElement.classList.contains('dark')
+  observer = new MutationObserver(() => {
+    isDark.value = document.documentElement.classList.contains('dark')
+  })
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+})
 
-function abrirModalCriacao() {
-  modalCriacaoAberto.value = true
-}
+onUnmounted(() => observer?.disconnect())
 
-function fecharModalCriacao() {
-  modalCriacaoAberto.value = false
-}
+const currentLogo = computed(() => isDark.value ? logomarcaEscuro : logomarca)
+
+function abrirModalLogin() { authModalAberto.value = true }
+function fecharAuthModal() { authModalAberto.value = false }
+function abrirModalCriacao() { modalCriacaoAberto.value = true }
+function fecharModalCriacao() { modalCriacaoAberto.value = false }
 
 function fichasCriada(novaFicha: Ficha) {
   console.log('Nova ficha criada:', novaFicha)
@@ -44,338 +60,224 @@ function onLoginSuccess() {
 </script>
 
 <template>
-  <div class="hero is-danger is-medium">
-    <div class="hero-body">
-      <div class="container has-text-centered">
-        <h1 class="title is-1">
-          <strong>Arkheion</strong>
-        </h1>
-        <p class="subtitle is-3">
-          Olá! Aqui você gerencia suas fichas de Tormenta 20!
+  <div class="flex flex-col min-h-screen bg-background text-foreground">
+
+    <div
+      class="relative overflow-hidden py-24 text-center shadow-lg"
+      :class="isDark ? 'bg-wine-red' : 'bg-off-white'"
+    >
+      <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+
+      <div class="relative z-10 container mx-auto px-4">
+        <img
+          :src="currentLogo"
+          alt="Arkheion"
+          class="h-20 sm:h-28 mx-auto drop-shadow-md"
+        />
+        <p class="mt-6 text-xl font-bold sm:text-2xl max-w-2xl mx-auto"
+           :class="isDark ? 'text-off-white' : 'text-wine-red'">
+          Nunca foi tão fácil jogar Tormenta20!
         </p>
       </div>
     </div>
-  </div>
 
-  <section class="section">
-    <div class="container">
-      <div class="columns is-vcentered">
-        <div class="column is-half">
-          <div class="content">
-            <h2 class="title is-3">O que é Tormenta 20?</h2>
-            <p class="is-size-5">
-              <strong>Tormenta 20</strong> é o mais popular sistema de RPG nacional, criado pela 
-              <strong>Jambô Editora</strong>. Baseado no universo fantástico de <strong>Arton</strong>, 
-              é conhecido por suas regras balanceadas, diversidade de classes e raças, e uma rica mitologia própria.
-            </p>
-            <p>
-              O sistema utiliza dados de 20 lados (d20) e oferece uma experiência completa de RPG 
-              medieval fantástico, com elementos únicos como os <strong>Deuses do Panteão</strong>, as diferentes 
-              regiões de Arton e criaturas exclusivas do cenário como os temidos <strong>Lefou</strong>.
-            </p>
-            <div class="notification is-danger is-light">
-              <strong>Ideal para:</strong> Iniciantes e veteranos que buscam aventuras épicas 
-              em um universo brasileiro rico em detalhes e possibilidades!
-            </div>
+    <section class="py-20 bg-muted/50 border-y border-border">
+      <div class="container mx-auto px-4 text-center">
+
+        <div v-if="!isLoggedIn" class="space-y-8 animate-in slide-in-from-bottom-4 duration-700">
+          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl text-foreground">
+            Comece sua Jornada em Arton!
+          </h2>
+          <p class="text-lg text-muted-foreground max-w-xl mx-auto">
+            Crie sua conta gratuitamente e monte sua ficha em minutos.
+          </p>
+
+          <Button
+            size="lg"
+            @click="abrirModalLogin"
+            class="h-14 px-8 text-lg shadow-lg transition-transform hover:scale-105 gap-2"
+          >
+            <font-awesome-icon icon="fa-solid fa-right-to-bracket" />
+            Entrar / Criar Conta
+          </Button>
+
+          <div class="flex justify-center gap-6 text-sm font-medium text-muted-foreground mt-4">
+            <span class="flex items-center gap-1">
+              <font-awesome-icon icon="fa-solid fa-check" class="text-bright-red"/> 100% Gratuito
+            </span>
+            <span class="flex items-center gap-1">
+              <font-awesome-icon icon="fa-solid fa-shield-halved" class="text-bright-red"/> Dados Seguros
+            </span>
           </div>
         </div>
-        <div class="column is-half">
-          <div class="box has-background-light">
-            <div class="content has-text-centered">
-              <h3 class="title is-4">Principais Características</h3>
-              <div class="columns is-multiline is-mobile">
-                <div class="column is-half">
-                  <div class="has-text-centered mb-3">
-                    <span class="icon is-large has-text-danger">
-                      <i class="fas fa-users fa-2x"></i>
-                    </span>
-                    <p><strong>20+ Classes</strong><br><small>únicas e balanceadas</small></p>
-                  </div>
+
+        <div v-else class="space-y-8 animate-in slide-in-from-bottom-4 duration-700">
+          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl text-wine-red dark:text-off-white">
+            Bem-vindo de volta, {{ usuario?.username || 'Aventureiro' }}!
+          </h2>
+          <p class="text-lg text-muted-foreground">
+            Sua lenda continua. O que vamos fazer hoje?
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <RouterLink to="/personagens">
+              <Button
+                size="lg"
+                class="w-full sm:w-auto h-14 px-8 text-lg rounded-full bg-bright-red hover:bg-bright-red/90 text-white shadow-md hover:scale-105 transition-transform gap-2"
+              >
+                <font-awesome-icon icon="fa-solid fa-scroll" />
+                Ver Minhas Fichas
+              </Button>
+            </RouterLink>
+
+            <Button
+              variant="outline"
+              size="lg"
+              @click="abrirModalCriacao"
+              class="w-full sm:w-auto h-14 px-8 text-lg rounded-full border-wine-red dark:border-off-white text-wine-red dark:text-off-white hover:bg-wine-red hover:text-white shadow-md hover:scale-105 transition-transform gap-2"
+            >
+              <font-awesome-icon icon="fa-solid fa-plus" />
+              Criar Nova Ficha
+            </Button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="py-16">
+      <div class="container mx-auto px-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+
+          <div class="space-y-6">
+            <div class="space-y-2">
+              <h2 class="text-3xl font-bold tracking-tight text-foreground">O que é Tormenta 20?</h2>
+              <div class="h-1 w-20 bg-bright-red rounded-full"></div>
+            </div>
+
+            <p class="text-lg text-muted-foreground leading-relaxed">
+              <strong>Tormenta 20</strong> é o maior RPG do Brasil, criado pela
+              <span class="font-semibold text-foreground">Jambô Editora</span>. O sistema utiliza dados de 20 lados (d20) e oferece uma experiência completa em <strong>Arton</strong>, um mundo de problemas, heróis e deuses.
+            </p>
+
+            <Alert class="bg-primary/5 border-primary/20 text-primary">
+              <font-awesome-icon icon="fa-solid fa-dragon" class="h-4 w-4" />
+              <AlertTitle class="font-bold ml-2">Ideal para:</AlertTitle>
+              <AlertDescription class="ml-2">
+                Iniciantes e veteranos que buscam aventuras épicas em um universo brasileiro rico em detalhes!
+              </AlertDescription>
+            </Alert>
+          </div>
+
+          <Card class="bg-muted/30 border-none shadow-sm">
+            <CardHeader class="text-center pb-2">
+              <CardTitle class="text-xl">Destaques do Sistema</CardTitle>
+            </CardHeader>
+            <CardContent class="grid grid-cols-2 gap-6 pt-6">
+
+              <div class="flex flex-col items-center text-center space-y-2">
+                <div class="p-3 bg-card rounded-full shadow-sm border border-border text-bright-red dark:text-off-white">
+                  <font-awesome-icon icon="fa-solid fa-users" class="h-6 w-6" />
                 </div>
-                <div class="column is-half">
-                  <div class="has-text-centered mb-3">
-                    <span class="icon is-large has-text-dark">
-                      <i class="fas fa-dragon fa-2x"></i>
-                    </span>
-                    <p><strong>Múltiplas Raças</strong><br><small>com habilidades especiais</small></p>
-                  </div>
-                </div>
-                <div class="column is-half">
-                  <div class="has-text-centered mb-3">
-                    <span class="icon is-large has-text-danger">
-                      <i class="fas fa-magic fa-2x"></i>
-                    </span>
-                    <p><strong>Sistema de Poderes</strong><br><small>flexível e customizável</small></p>
-                  </div>
-                </div>
-                <div class="column is-half">
-                  <div class="has-text-centered mb-3">
-                    <span class="icon is-large has-text-dark">
-                      <i class="fas fa-globe-americas fa-2x"></i>
-                    </span>
-                    <p><strong>Cenário Rico</strong><br><small>com lore profunda</small></p>
-                  </div>
+                <div>
+                  <p class="font-bold text-foreground">Raças & Classes</p>
+                  <Badge variant="outline" class="text-[10px]">Balanceado</Badge>
                 </div>
               </div>
-            </div>
-          </div>
+
+              <div class="flex flex-col items-center text-center space-y-2">
+                <div class="p-3 bg-card rounded-full shadow-sm border border-border text-bright-red dark:text-off-white">
+                  <font-awesome-icon icon="fa-solid fa-wand-magic-sparkles" class="h-6 w-6" />
+                </div>
+                <div>
+                  <p class="font-bold text-foreground">Poderes</p>
+                  <Badge variant="outline" class="text-[10px]">Customizável</Badge>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center text-center space-y-2">
+                <div class="p-3 bg-card rounded-full shadow-sm border border-border text-bright-red dark:text-off-white">
+                  <font-awesome-icon icon="fa-solid fa-dice-d20" class="h-6 w-6" />
+                </div>
+                <div>
+                  <p class="font-bold text-foreground">Sistema d20</p>
+                  <Badge variant="outline" class="text-[10px]">Clássico</Badge>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center text-center space-y-2">
+                <div class="p-3 bg-card rounded-full shadow-sm border border-border text-bright-red dark:text-off-white">
+                  <font-awesome-icon icon="fa-solid fa-globe-americas" class="h-6 w-6" />
+                </div>
+                <div>
+                  <p class="font-bold text-foreground">Lore Rica</p>
+                  <Badge variant="outline" class="text-[10px]">Imersivo</Badge>
+                </div>
+              </div>
+
+            </CardContent>
+          </Card>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section has-background-white-ter">
-    <div class="container">
-      <div class="has-text-centered" v-if="!isLoggedIn">
-        <h2 class="title is-3">Comece sua Jornada em Arton!</h2>
-        <p class="subtitle is-5 mb-5">
-          Para criar e gerenciar suas fichas de personagem, você precisa fazer login primeiro.<br>
-          <small class="has-text-grey">É rápido, gratuito e você pode começar sua aventura em minutos!</small>
-        </p>
-        <div class="buttons is-centered">
-          <button @click="abrirModalLogin" class="button is-danger is-large is-rounded">
-            <span class="icon">
-              <i class="fas fa-sign-in-alt"></i>
-            </span>
-            <span>Entrar / Criar Conta</span>
-          </button>
+    <section class="py-20 bg-background">
+      <div class="container mx-auto px-6">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-bold tracking-tight text-foreground">Ferramentas do Arkheion</h2>
+          <p class="text-muted-foreground mt-2">Tudo o que você precisa para gerenciar seus personagens.</p>
         </div>
-        <div class="content is-size-7 has-text-grey mt-4">
-          <p><strong>100% Gratuito</strong> • <strong>Dados Seguros</strong> • <strong>Interface Intuitiva</strong></p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <Card class="hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg border-t-4 border-t-bright-red">
+            <CardHeader class="text-center">
+              <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-bright-red/10 text-bright-red">
+                <font-awesome-icon icon="fa-solid fa-file-lines" class="h-7 w-7" />
+              </div>
+              <CardTitle>Construtor de Fichas</CardTitle>
+            </CardHeader>
+            <CardContent class="text-center text-muted-foreground text-sm">
+              Crie personagens passo a passo, escolhendo raças, classes e origens conforme o livro oficial.
+            </CardContent>
+          </Card>
+
+          <Card class="hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg border-t-4 border-t-bright-red">
+            <CardHeader class="text-center">
+              <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-bright-red/10 text-bright-red">
+                <font-awesome-icon icon="fa-solid fa-dice-d20" class="h-7 w-7" />
+              </div>
+              <CardTitle>Rolagens Automáticas</CardTitle>
+            </CardHeader>
+            <CardContent class="text-center text-muted-foreground text-sm">
+              Clique em suas perícias e ataques para rolar os dados automaticamente com todos os bônus calculados.
+            </CardContent>
+          </Card>
+
+          <Card class="hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg border-t-4 border-t-bright-red">
+            <CardHeader class="text-center">
+              <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-bright-red/10 text-bright-red">
+                <font-awesome-icon icon="fa-solid fa-box-archive" class="h-7 w-7" />
+              </div>
+              <CardTitle>Inventário & Magias</CardTitle>
+            </CardHeader>
+            <CardContent class="text-center text-muted-foreground text-sm">
+              Gerencie seus itens, tesouros e grimório de magias de forma organizada e fácil de acessar.
+            </CardContent>
+          </Card>
         </div>
       </div>
+    </section>
 
-      <div class="has-text-centered" v-else>
-        <h2 class="title is-3">Bem-vindo de volta, {{ usuario?.username }}!</h2>
-        <p class="subtitle is-5 mb-5">
-          Pronto para continuar suas aventuras em Arton?<br>
-          <small class="has-text-grey">Seus personagens estão esperando por você!</small>
-        </p>
-        <div class="buttons is-centered">
-          <RouterLink to="/personagens" class="button is-success is-large is-rounded">
-            <span class="icon">
-              <i class="fas fa-scroll"></i>
-            </span>
-            <span>Ver Minhas Fichas</span>
-          </RouterLink>
-          <button @click="abrirModalCriacao" class="button is-danger is-large is-outlined is-rounded">
-            <span class="icon">
-              <i class="fas fa-plus"></i>
-            </span>
-            <span>Criar Nova Ficha</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
+    <AuthModal
+      :isOpen="authModalAberto"
+      @close="fecharAuthModal"
+      @loginSuccess="onLoginSuccess"
+    />
 
-  <section class="section">
-    <div class="container">
-      <h2 class="title is-3 has-text-centered mb-6">Funcionalidades do Arkheion</h2>
-      <div class="columns is-multiline">
-        <div class="column is-one-third">
-          <div class="card">
-            <div class="card-content has-text-centered">
-              <span class="icon is-large has-text-danger">
-                <i class="fas fa-user-circle fa-3x"></i>
-              </span>
-              <h4 class="title is-5">Criação de Personagens</h4>
-              <p>Crie personagens completos com todas as classes, raças e poderes de Tormenta 20.</p>
-            </div>
-          </div>
-        </div>
-        <div class="column is-one-third">
-          <div class="card">
-            <div class="card-content has-text-centered">
-              <span class="icon is-large has-text-dark">
-                <i class="fas fa-dice-d20 fa-3x"></i>
-              </span>
-              <h4 class="title is-5">Rolagem de Dados</h4>
-              <p>Sistema integrado de rolagem com modificadores automáticos baseados na ficha.</p>
-            </div>
-          </div>
-        </div>
-        <div class="column is-one-third">
-          <div class="card">
-            <div class="card-content has-text-centered">
-              <span class="icon is-large has-text-danger">
-                <i class="fas fa-save fa-3x"></i>
-              </span>
-              <h4 class="title is-5">Gerenciamento</h4>
-              <p>Salve, edite e organize todas as suas fichas em um só lugar.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Modal de autenticação -->
-  <AuthModal 
-    :isOpen="authModalAberto" 
-    @close="fecharAuthModal" 
-    @loginSuccess="onLoginSuccess" 
-  />
-
-  <!-- Modal de criação de ficha -->
-  <CriarFichaModal
-    :isOpen="modalCriacaoAberto"
-    @close="fecharModalCriacao"
-    @criada="fichasCriada"
-  />
+    <CriarFichaModal
+      :isOpen="modalCriacaoAberto"
+      @close="fecharModalCriacao"
+      @criada="fichasCriada"
+    />
+  </div>
 </template>
-
-<style scoped>
-.card {
-  height: 100%;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-}
-
-.hero {
-  background: linear-gradient(135deg, #dc3545 0%, #6c1a1d 100%);
-  position: relative;
-  overflow: hidden;
-}
-
-.hero::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0 0h100v100H0z" fill="none"/><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="40" r="1.5" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="70" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="70" cy="15" r="1" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
-  opacity: 0.3;
-  animation: float 20s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-20px) rotate(180deg); }
-}
-
-.hero-body {
-  position: relative;
-  z-index: 1;
-}
-
-.title.is-1 {
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-  animation: pulse 2s ease-in-out infinite alternate;
-}
-
-@keyframes pulse {
-  from { opacity: 0.9; }
-  to { opacity: 1; }
-}
-
-.buttons .button {
-  margin: 0.5rem;
-  transition: all 0.3s ease;
-  transform: scale(1);
-}
-
-.buttons .button:hover {
-  transform: scale(1.05);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-}
-
-.buttons .button:active {
-  transform: scale(0.98);
-}
-
-.box {
-  transition: transform 0.2s ease;
-  border-radius: 12px;
-}
-
-.box:hover {
-  transform: scale(1.02);
-}
-
-.icon.is-large i {
-  transition: transform 0.3s ease;
-}
-
-.card:hover .icon.is-large i {
-  transform: scale(1.1);
-}
-
-.section {
-  position: relative;
-}
-
-.section:nth-child(even) {
-  background: linear-gradient(45deg, #f8f9fa 0%, #e8e9ea 100%);
-}
-
-/* Animações suaves para entrada */
-.hero, .section {
-  animation: fadeInUp 0.6s ease-out forwards;
-}
-
-.section:nth-child(2) {
-  animation-delay: 0.1s;
-}
-
-.section:nth-child(3) {
-  animation-delay: 0.2s;
-}
-
-.section:nth-child(4) {
-  animation-delay: 0.3s;
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Responsividade melhorada */
-@media (max-width: 768px) {
-  .hero .title.is-1 {
-    font-size: 2.5rem !important;
-  }
-  
-  .hero .subtitle.is-3 {
-    font-size: 1.5rem !important;
-  }
-  
-  .buttons .button {
-    margin: 0.25rem;
-    width: 100%;
-    max-width: 280px;
-  }
-  
-  .card {
-    margin-bottom: 1rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .hero .title.is-1 {
-    font-size: 2rem !important;
-  }
-  
-  .content .title.is-3 {
-    font-size: 1.5rem !important;
-  }
-  
-  .content .is-size-5 {
-    font-size: 1rem !important;
-  }
-}
-</style>

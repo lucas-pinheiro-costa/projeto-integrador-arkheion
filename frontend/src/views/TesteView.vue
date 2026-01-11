@@ -1,182 +1,279 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { useToast } from '@/components/ui/toast/use-toast'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
+import type { Ficha } from '@/models/ficha.model'
 
-// Importações dos componentes
+// Logos
+import logomarca from '@/assets/logomarca.svg'
+import logomarcaEscuro from '@/assets/logomarca_escuro.svg'
+
+// Componentes do Projeto
+import CriarFichaModal from '@/components/CriarFichaModal.vue'
+import AuthModal from '@/components/AuthModal.vue'
+
+// Componentes Shadcn UI (Baseado na sua lista de arquivos)
 import { Button } from '@/components/ui/button'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Textarea } from '@/components/ui/textarea'
-import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Toaster } from '@/components/ui/toast'
-
-// Componentes shared
-import Header from '@/components/shared/Header.vue'
-import Footer from '@/components/shared/Footer.vue'
+import { Badge } from '@/components/ui/badge'
 
 const authStore = useAuthStore()
 const isLoggedIn = computed(() => authStore.isLoggedIn)
+const usuario = computed(() => authStore.user)
 
-const { toast } = useToast()
-const checkboxValue = ref(false)
+// Controle de Modais
+const modalCriacaoAberto = ref(false)
+const authModalAberto = ref(false)
+const isDark = ref(false)
 
-const showToast = () => {
-  toast({
-    title: "Notificação Ativada",
-    description: "O componente de toast está funcionando corretamente!",
+// Observar mudanças de tema
+let observer: MutationObserver | null = null
+
+onMounted(() => {
+  isDark.value = document.documentElement.classList.contains('dark')
+  observer = new MutationObserver(() => {
+    isDark.value = document.documentElement.classList.contains('dark')
   })
-}
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+})
 
-function onLogout() {
-  authStore.logout()
-}
+onUnmounted(() => observer?.disconnect())
 
-function onUserUpdated() {
-  authStore.refreshUserData()
+const currentLogo = computed(() => isDark.value ? logomarcaEscuro : logomarca)
+
+function abrirModalLogin() { authModalAberto.value = true }
+function fecharAuthModal() { authModalAberto.value = false }
+function abrirModalCriacao() { modalCriacaoAberto.value = true }
+function fecharModalCriacao() { modalCriacaoAberto.value = false }
+
+function fichasCriada(novaFicha: Ficha) {
+  console.log('Nova ficha criada:', novaFicha)
+  fecharModalCriacao()
 }
 
 function onLoginSuccess() {
+  console.log('✅ HomeView: Login/registro realizado com sucesso!')
+  fecharAuthModal()
   authStore.refreshUserData()
 }
 </script>
 
 <template>
-  <div class="flex flex-col min-h-screen">
-    <Toaster />
+  <div class="flex flex-col min-h-screen bg-background text-foreground">
 
-    <!-- Header novo -->
-    <Header
-      :isLoggedIn="isLoggedIn"
-      @logout="onLogout"
-      @userUpdated="onUserUpdated"
+    <div class="relative overflow-hidden bg-bright-red dark:bg-wine-red py-24 text-center shadow-lg">
+      <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+
+      <div class="relative z-10 container mx-auto px-4">
+        <img
+          :src="currentLogo"
+          alt="Arkheion"
+          class="h-20 sm:h-28 mx-auto drop-shadow-md"
+        />
+        <p class="mt-6 text-xl text-off-white/90 font-medium sm:text-2xl max-w-2xl mx-auto">
+          Nunca foi tão fácil jogar Tormenta20!
+        </p>
+      </div>
+    </div>
+
+    <section class="py-16">
+      <div class="container mx-auto px-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+
+          <div class="space-y-6">
+            <div class="space-y-2">
+              <h2 class="text-3xl font-bold tracking-tight text-wine-red">O que é Tormenta 20?</h2>
+              <div class="h-1 w-20 bg-mustard rounded-full"></div>
+            </div>
+
+            <p class="text-lg text-muted-foreground leading-relaxed">
+              <strong>Tormenta 20</strong> é o maior RPG do Brasil, criado pela
+              <span class="font-semibold text-primary">Jambô Editora</span>. O sistema utiliza dados de 20 lados (d20) e oferece uma experiência completa em <strong>Arton</strong>, um mundo de problemas, heróis e deuses.
+            </p>
+
+            <Alert class="bg-primary/5 border-primary/20 text-primary">
+              <font-awesome-icon icon="fa-solid fa-dragon" class="h-4 w-4" />
+              <AlertTitle class="font-bold ml-2">Ideal para:</AlertTitle>
+              <AlertDescription class="ml-2">
+                Iniciantes e veteranos que buscam aventuras épicas em um universo brasileiro rico em detalhes!
+              </AlertDescription>
+            </Alert>
+          </div>
+
+          <Card class="bg-muted/30 border-none shadow-sm">
+            <CardHeader class="text-center pb-2">
+              <CardTitle class="text-xl">Destaques do Sistema</CardTitle>
+            </CardHeader>
+            <CardContent class="grid grid-cols-2 gap-6 pt-6">
+
+              <div class="flex flex-col items-center text-center space-y-2">
+                <div class="p-3 bg-card rounded-full shadow-sm border border-border text-wine-red dark:text-light-pink">
+                  <font-awesome-icon icon="fa-solid fa-users" class="h-6 w-6" />
+                </div>
+                <div>
+                  <p class="font-bold text-foreground">Raças & Classes</p>
+                  <Badge variant="outline" class="text-[10px]">Balanceado</Badge>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center text-center space-y-2">
+                <div class="p-3 bg-card rounded-full shadow-sm border border-border text-dark-brown dark:text-light-pink">
+                  <font-awesome-icon icon="fa-solid fa-wand-magic-sparkles" class="h-6 w-6" />
+                </div>
+                <div>
+                  <p class="font-bold text-foreground">Poderes</p>
+                  <Badge variant="outline" class="text-[10px]">Customizável</Badge>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center text-center space-y-2">
+                <div class="p-3 bg-card rounded-full shadow-sm border border-border text-wine-red dark:text-light-pink">
+                  <font-awesome-icon icon="fa-solid fa-dice-d20" class="h-6 w-6" />
+                </div>
+                <div>
+                  <p class="font-bold text-foreground">Sistema d20</p>
+                  <Badge variant="outline" class="text-[10px]">Clássico</Badge>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center text-center space-y-2">
+                <div class="p-3 bg-card rounded-full shadow-sm border border-border text-dark-brown dark:text-light-pink">
+                  <font-awesome-icon icon="fa-solid fa-globe-americas" class="h-6 w-6" />
+                </div>
+                <div>
+                  <p class="font-bold text-foreground">Lore Rica</p>
+                  <Badge variant="outline" class="text-[10px]">Imersivo</Badge>
+                </div>
+              </div>
+
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20 bg-muted/50 border-y border-border">
+      <div class="container mx-auto px-4 text-center">
+
+        <div v-if="!isLoggedIn" class="space-y-8 animate-in slide-in-from-bottom-4 duration-700">
+          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl text-wine-red">
+            Comece sua Jornada em Arton!
+          </h2>
+          <p class="text-lg text-muted-foreground max-w-xl mx-auto">
+            Crie sua conta gratuitamente e monte sua ficha em minutos.
+          </p>
+
+          <Button
+            size="lg"
+            @click="abrirModalLogin"
+            class="h-14 px-8 text-lg rounded-full shadow-lg transition-transform hover:scale-105 gap-2"
+          >
+            <font-awesome-icon icon="fa-solid fa-right-to-bracket" />
+            Entrar / Criar Conta
+          </Button>
+
+          <div class="flex justify-center gap-6 text-sm font-medium text-muted-foreground mt-4">
+            <span class="flex items-center gap-1">
+              <font-awesome-icon icon="fa-solid fa-check" class="text-moss-green"/> 100% Gratuito
+            </span>
+            <span class="flex items-center gap-1">
+              <font-awesome-icon icon="fa-solid fa-shield-halved" class="text-moss-green"/> Dados Seguros
+            </span>
+          </div>
+        </div>
+
+        <div v-else class="space-y-8 animate-in slide-in-from-bottom-4 duration-700">
+          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl text-wine-red">
+            Bem-vindo de volta, {{ usuario?.username || 'Aventureiro' }}!
+          </h2>
+          <p class="text-lg text-muted-foreground">
+            Sua lenda continua. O que vamos fazer hoje?
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <RouterLink to="/personagens">
+              <Button
+                size="lg"
+                class="w-full sm:w-auto h-14 px-8 text-lg rounded-full bg-moss-green hover:bg-moss-green/90 text-white shadow-md hover:scale-105 transition-transform gap-2"
+              >
+                <font-awesome-icon icon="fa-solid fa-scroll" />
+                Ver Minhas Fichas
+              </Button>
+            </RouterLink>
+
+            <Button
+              variant="outline"
+              size="lg"
+              @click="abrirModalCriacao"
+              class="w-full sm:w-auto h-14 px-8 text-lg rounded-full border-wine-red text-wine-red hover:bg-wine-red hover:text-white shadow-md hover:scale-105 transition-transform gap-2"
+            >
+              <font-awesome-icon icon="fa-solid fa-plus" />
+              Criar Nova Ficha
+            </Button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="py-20 bg-background">
+      <div class="container mx-auto px-6">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-bold tracking-tight text-foreground">Ferramentas do Arkheion</h2>
+          <p class="text-muted-foreground mt-2">Tudo o que você precisa para gerenciar seus personagens.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <Card class="hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg border-t-4 border-t-wine-red">
+            <CardHeader class="text-center">
+              <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <font-awesome-icon icon="fa-solid fa-user-circle" class="h-7 w-7" />
+              </div>
+              <CardTitle>Construtor de Fichas</CardTitle>
+            </CardHeader>
+            <CardContent class="text-center text-muted-foreground text-sm">
+              Crie personagens passo a passo, escolhendo raças, classes e origens conforme o livro oficial.
+            </CardContent>
+          </Card>
+
+          <Card class="hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg border-t-4 border-t-mustard">
+            <CardHeader class="text-center">
+              <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-mustard/20 text-mustard-foreground">
+                <font-awesome-icon icon="fa-solid fa-dice-d20" class="h-7 w-7 text-dark-brown" />
+              </div>
+              <CardTitle>Rolagens Automáticas</CardTitle>
+            </CardHeader>
+            <CardContent class="text-center text-muted-foreground text-sm">
+              Clique em suas perícias e ataques para rolar os dados automaticamente com todos os bônus calculados.
+            </CardContent>
+          </Card>
+
+          <Card class="hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg border-t-4 border-t-moss-green">
+            <CardHeader class="text-center">
+              <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-moss-green/10 text-moss-green">
+                <font-awesome-icon icon="fa-solid fa-box-archive" class="h-7 w-7" />
+              </div>
+              <CardTitle>Inventário & Magias</CardTitle>
+            </CardHeader>
+            <CardContent class="text-center text-muted-foreground text-sm">
+              Gerencie seus itens, tesouros e grimório de magias de forma organizada e fácil de acessar.
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </section>
+
+    <AuthModal
+      :isOpen="authModalAberto"
+      @close="fecharAuthModal"
       @loginSuccess="onLoginSuccess"
     />
 
-    <main class="flex-1 container mx-auto p-10 space-y-10">
-      <header class="space-y-2">
-        <h1 class="text-4xl font-extrabold tracking-tight">UI Preview - Arkheion</h1>
-        <p class="text-muted-foreground">Testando a integração dos componentes Shadcn-Vue com a paleta Tormenta20.</p>
-        <Separator />
-      </header>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <section class="space-y-4">
-          <h2 class="text-2xl font-semibold text-wine-red">Feedback</h2>
-          <Alert>
-            <AlertTitle>Atenção!</AlertTitle>
-            <AlertDescription>Este é um teste do componente de alerta.</AlertDescription>
-          </Alert>
-
-          <div class="flex gap-2">
-            <Badge>Default</Badge>
-            <Badge variant="secondary" class="bg-mustard text-dark-brown">Especial</Badge>
-            <Badge variant="outline" class="border-wine-red text-wine-red">Ficha T20</Badge>
-          </div>
-
-          <Button @click="showToast" variant="outline">Testar Toast</Button>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-2xl font-semibold text-wine-red">Interação</h2>
-          <div class="flex gap-4">
-            <Dialog>
-              <DialogTrigger as-child>
-                <Button>Abrir Dialog</Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Você tem certeza?</DialogTitle>
-                  <DialogDescription>Isso testará a camada de overlay e animação do Dialog.</DialogDescription>
-                </DialogHeader>
-                <DialogFooter>
-                  <Button type="submit">Confirmar</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger as-child>
-                <Button variant="secondary">Menu Dropdown</Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>Perfil</DropdownMenuItem>
-                <DropdownMenuItem class="text-destructive">Sair</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </section>
-
-        <Card class="md:col-span-2 border-wine-red/20">
-          <CardHeader>
-            <CardTitle>Criar Novo Personagem</CardTitle>
-            <CardDescription>Teste de inputs com a paleta do projeto.</CardDescription>
-          </CardHeader>
-          <CardContent class="space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="space-y-2">
-                <Label for="name">Nome</Label>
-                <Input id="name" placeholder="Ex: Lionheart" />
-              </div>
-              <div class="space-y-2">
-                <Label>Classe</Label>
-                <Select>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="guerreiro">Guerreiro</SelectItem>
-                    <SelectItem value="mago">Mago</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div class="space-y-2">
-              <Label for="bio">Biografia</Label>
-              <Textarea id="bio" placeholder="Conte a história..." />
-            </div>
-
-            <div class="flex items-center space-x-2">
-              <Checkbox id="terms" v-model:checked="checkboxValue" />
-              <label for="terms" class="text-sm font-medium leading-none">
-                Aceito os termos e condições
-              </label>
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Button class="w-full bg-wine-red hover:bg-wine-red/90 text-off-white">Salvar Ficha</Button>
-          </CardFooter>
-        </Card>
-
-        <section class="md:col-span-2 space-y-4 pb-10">
-          <h2 class="text-2xl font-semibold text-wine-red">Organização</h2>
-          <Tabs default-value="tab1" class="w-full">
-            <TabsList class="grid w-full grid-cols-2">
-              <TabsTrigger value="tab1">Atributos</TabsTrigger>
-              <TabsTrigger value="tab2">Inventário</TabsTrigger>
-            </TabsList>
-            <TabsContent value="tab1" class="border border-wine-red/10 p-4 rounded-md">
-              Conteúdo dos Atributos.
-            </TabsContent>
-            <TabsContent value="tab2" class="border border-wine-red/10 p-4 rounded-md">
-              Lista de itens.
-            </TabsContent>
-          </Tabs>
-        </section>
-      </div>
-    </main>
-
-    <Footer />
+    <CriarFichaModal
+      :isOpen="modalCriacaoAberto"
+      @close="fecharModalCriacao"
+      @criada="fichasCriada"
+    />
   </div>
 </template>
