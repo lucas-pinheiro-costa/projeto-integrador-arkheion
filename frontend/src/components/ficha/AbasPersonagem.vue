@@ -51,6 +51,55 @@
         </div>
       </div>
       
+      <!-- Filtros Avançados para Ataques -->
+      <div class="columns mt-3">
+        <div class="column">
+          <div class="field">
+            <label class="label is-small">Raça</label>
+            <div class="control">
+              <div class="select is-small is-fullwidth">
+                <select v-model="filtroRacaAtaque">
+                  <option value="">Todas</option>
+                  <option v-for="raca in racasDisponiveis" :key="raca.id" :value="raca.id">
+                    {{ raca.nome }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="column">
+          <div class="field">
+            <label class="label is-small">Origem</label>
+            <div class="control">
+              <div class="select is-small is-fullwidth">
+                <select v-model="filtroOrigemAtaque">
+                  <option value="">Todas</option>
+                  <option v-for="origem in origensDisponiveis" :key="origem.id" :value="origem.id">
+                    {{ origem.nome }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="column">
+          <div class="field">
+            <label class="label is-small">Classe</label>
+            <div class="control">
+              <div class="select is-small is-fullwidth">
+                <select v-model="filtroClasseAtaque">
+                  <option value="">Todas</option>
+                  <option v-for="classe in classesDisponiveis" :key="classe.id" :value="classe.id">
+                    {{ classe.nome }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
       <!-- Toggle Homebrew para Ataques -->
       <div class="field">
         <div class="control">
@@ -63,9 +112,20 @@
 
       <div class="is-flex is-justify-content-flex-end">
         <div class="buttons">
-          <button class="button is-dark is-small" style="margin-top: 20px;">Novo ataque</button>
+          <button @click="abrirModalAtaques" class="button is-dark is-small" style="margin-top: 20px;">
+            Gerenciar Ataques
+          </button>
         </div>
       </div>
+      
+      <!-- Modal de gerenciamento de ataques -->
+      <AtaquesModal 
+        :is-open="modalAtaquesAberto" 
+        :ficha="props.ficha" 
+        @close="fecharModalAtaques"
+        @ataque-adicionado="onAtaqueAdicionado"
+        @ataque-removido="onAtaqueRemovido"
+      />
 
       <h3 class="title is-5">Ataques</h3>
       <div v-if="props.ficha.ataques && props.ficha.ataques.length > 0">
@@ -96,6 +156,55 @@
           <button class="button is-light">
             <span>Buscar</span>
           </button>
+        </div>
+      </div>
+
+      <!-- Filtros Avançados para Habilidades -->
+      <div class="columns mt-3">
+        <div class="column">
+          <div class="field">
+            <label class="label is-small">Raça</label>
+            <div class="control">
+              <div class="select is-small is-fullwidth">
+                <select v-model="filtroRacaHabilidade">
+                  <option value="">Todas</option>
+                  <option v-for="raca in racasDisponiveis" :key="raca.id" :value="raca.id">
+                    {{ raca.nome }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="column">
+          <div class="field">
+            <label class="label is-small">Origem</label>
+            <div class="control">
+              <div class="select is-small is-fullwidth">
+                <select v-model="filtroOrigemHabilidade">
+                  <option value="">Todas</option>
+                  <option v-for="origem in origensDisponiveis" :key="origem.id" :value="origem.id">
+                    {{ origem.nome }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="column">
+          <div class="field">
+            <label class="label is-small">Classe</label>
+            <div class="control">
+              <div class="select is-small is-fullwidth">
+                <select v-model="filtroClasseHabilidade">
+                  <option value="">Todas</option>
+                  <option v-for="classe in classesDisponiveis" :key="classe.id" :value="classe.id">
+                    {{ classe.nome }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -158,7 +267,7 @@ import { fichaService } from '@/services/api.service'
 import { useFichaStore } from '@/stores/ficha.store'
 import { computed, ref, watch } from 'vue'
 import { AtaqueItem, HabilidadeItem } from './elementos'
-import { HabilidadesModal } from './index'
+import { HabilidadesModal, AtaquesModal } from './index'
 
 import type { Ficha } from '@/models'
 
@@ -175,16 +284,39 @@ const props = defineProps({
 
 const emit = defineEmits(['selecionarAba', 'atualizarFicha'])
 
-// Estado para modal de habilidades
+// Estado para modais
 const modalHabilidadesAberto = ref(false)
+const modalAtaquesAberto = ref(false)
 const fichaStore = useFichaStore()
 
 const filtroAtaque = ref('')
 const filtroHabilidade = ref('')
+const filtroRacaAtaque = ref('')
+const filtroOrigemAtaque = ref('')
+const filtroClasseAtaque = ref('')
+const filtroRacaHabilidade = ref('')
+const filtroOrigemHabilidade = ref('')
+const filtroClasseHabilidade = ref('')
 const incluirHomebrewAtaques = ref(false)
 const incluirHomebrewHabilidades = ref(false)
 const descricoesVisiveis = ref<{[key: number]: boolean}>({})
 const descricoesVisiveisHabilidades = ref<{[key: number]: boolean}>({})
+
+// Computed para raças, origens e classes disponíveis
+const racasDisponiveis = computed(() => {
+  if (!props.ficha?.racas) return []
+  return props.ficha.racas
+})
+
+const origensDisponiveis = computed(() => {
+  if (!props.ficha?.origens) return []
+  return props.ficha.origens
+})
+
+const classesDisponiveis = computed(() => {
+  if (!props.ficha?.niveisClasse) return []
+  return props.ficha.niveisClasse.map((nc: any) => nc.classe).filter((c: any) => c)
+})
 
 // Estados para armazenar resultados de filtragem do servidor (para uso futuro)
 const ataquesFiltradosServidor = ref<any[]>([])
@@ -238,6 +370,27 @@ const ataquesFilterados = computed(() => {
     )
   }
   
+  // Filtrar por raça
+  if (filtroRacaAtaque.value) {
+    ataquesFiltrados = ataquesFiltrados.filter((ataque: any) => 
+      ataque.raca_id === Number(filtroRacaAtaque.value)
+    )
+  }
+  
+  // Filtrar por origem
+  if (filtroOrigemAtaque.value) {
+    ataquesFiltrados = ataquesFiltrados.filter((ataque: any) => 
+      ataque.origem_id === Number(filtroOrigemAtaque.value)
+    )
+  }
+  
+  // Filtrar por classe
+  if (filtroClasseAtaque.value) {
+    ataquesFiltrados = ataquesFiltrados.filter((ataque: any) => 
+      ataque.classe_id === Number(filtroClasseAtaque.value)
+    )
+  }
+  
   return ataquesFiltrados
 })
 
@@ -255,6 +408,30 @@ const habilidadesFilteradas = computed(() => {
   if (filtroHabilidade.value) {
     habilidadesFiltradas = habilidadesFiltradas.filter((habilidade: any) => 
       habilidade.nome.toLowerCase().includes(filtroHabilidade.value.toLowerCase())
+    )
+  }
+  
+  // Filtrar por raça
+  if (filtroRacaHabilidade.value) {
+    habilidadesFiltradas = habilidadesFiltradas.filter((habilidade: any) => 
+      habilidade.raca_id === Number(filtroRacaHabilidade.value) ||
+      habilidade.raca_pers?.id === Number(filtroRacaHabilidade.value)
+    )
+  }
+  
+  // Filtrar por origem
+  if (filtroOrigemHabilidade.value) {
+    habilidadesFiltradas = habilidadesFiltradas.filter((habilidade: any) => 
+      habilidade.origem_id === Number(filtroOrigemHabilidade.value) ||
+      habilidade.origem_pers?.id === Number(filtroOrigemHabilidade.value)
+    )
+  }
+  
+  // Filtrar por classe
+  if (filtroClasseHabilidade.value) {
+    habilidadesFiltradas = habilidadesFiltradas.filter((habilidade: any) => 
+      habilidade.classe_id === Number(filtroClasseHabilidade.value) ||
+      habilidade.classe_pers?.id === Number(filtroClasseHabilidade.value)
     )
   }
   
@@ -334,6 +511,15 @@ function fecharModalHabilidades() {
   modalHabilidadesAberto.value = false
 }
 
+// Funções para gerenciar o modal de ataques
+function abrirModalAtaques() {
+  modalAtaquesAberto.value = true
+}
+
+function fecharModalAtaques() {
+  modalAtaquesAberto.value = false
+}
+
 // Função para remover habilidade rapidamente (sem abrir modal)
 async function removerHabilidadeRapido(habilidade: any) {
   if (!props.ficha?.id) return
@@ -363,6 +549,17 @@ async function onHabilidadeAdicionada(habilidadeId: number) {
 async function onHabilidadeRemovida(habilidadeId: number) {
   // Esta função será chamada quando uma habilidade for removida no modal
   // A ficha já será recarregada pelo modal, mas podemos notificar o pai se necessário
+  emit('atualizarFicha')
+}
+
+// Callbacks de eventos do modal de ataques
+async function onAtaqueAdicionado(ataqueId: number) {
+  await fichaStore.carregarFicha(props.ficha.id)
+  emit('atualizarFicha')
+}
+
+async function onAtaqueRemovido(ataqueId: number) {
+  await fichaStore.carregarFicha(props.ficha.id)
   emit('atualizarFicha')
 }
 

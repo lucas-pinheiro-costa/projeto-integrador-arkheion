@@ -63,9 +63,15 @@
           v-for="attr in (ficha as any)['atributos_ficha']" 
           :key="attr.id"
         >
-          <div class="box">
+          <div class="box" :title="`Valor do atributo ${attr.atributo?.nome?.toUpperCase()}`">
             <span><strong>{{ attr.atributo?.nome?.toUpperCase() }}</strong></span>
-            <input class="input has-text-centered" type="number" :value="attr.valor" readonly>
+            <input 
+              class="input has-text-centered" 
+              type="number" 
+              :value="attr.valor"
+              @input="atualizarAtributo(attr, ($event.target as HTMLInputElement).value)"
+              :title="`Modificar ${attr.atributo?.nome?.toUpperCase()}`"
+            >
           </div>
         </div>
       </div>
@@ -80,16 +86,17 @@
     
     <!-- Barra de Vida -->
     <div class="column has-text-centered">
-      <strong>Vida</strong>
+      <strong title="Pontos de Vida do personagem">Vida</strong>
       <div class="custom-bar-red">
-        <button @click="alterarValor('vida_atual', -5)">&laquo;</button>
-        <button @click="alterarValor('vida_atual', -1)">&lsaquo;</button>
+        <button @click="alterarValor('vida_atual', -5)" title="Remover 5 pontos de vida">&laquo;</button>
+        <button @click="alterarValor('vida_atual', -1)" title="Remover 1 ponto de vida">&lsaquo;</button>
         
         <input 
           class="input is-transparent" 
           type="number" 
           v-model.number="vida"
           @input="emitSalvarRecursos"
+          title="Vida atual do personagem"
         />
             
         <p class="mx-2">/</p>
@@ -98,24 +105,26 @@
           type="number" 
           :value="vidaMaxima" 
           readonly
+          title="Vida máxima do personagem"
         />
-        <button @click="alterarValor('vida_atual', 1)">&rsaquo;</button>
-        <button @click="alterarValor('vida_atual', 5)">&raquo;</button>
+        <button @click="alterarValor('vida_atual', 1)" title="Adicionar 1 ponto de vida">&rsaquo;</button>
+        <button @click="alterarValor('vida_atual', 5)" title="Adicionar 5 pontos de vida">&raquo;</button>
       </div>
     </div>
     
     <!-- Barra de Mana -->
     <div class="column has-text-centered">
-      <strong>Mana</strong>
+      <strong title="Pontos de Mana do personagem">Mana</strong>
       <div class="custom-bar-blue">
-        <button @click="alterarValor('mana_atual', -5)">&laquo;</button>
-        <button @click="alterarValor('mana_atual', -1)">&lsaquo;</button>
+        <button @click="alterarValor('mana_atual', -5)" title="Remover 5 pontos de mana">&laquo;</button>
+        <button @click="alterarValor('mana_atual', -1)" title="Remover 1 ponto de mana">&lsaquo;</button>
         
         <input 
           class="input is-transparent" 
           type="number" 
           v-model.number="mana"
           @input="emitSalvarRecursos"
+          title="Mana atual do personagem"
         />
             
         <p class="mx-2">/</p>
@@ -124,9 +133,10 @@
           type="number" 
           :value="manaMaxima" 
           readonly
+          title="Mana máxima do personagem"
         />
-        <button @click="alterarValor('mana_atual', 1)">&rsaquo;</button>
-        <button @click="alterarValor('mana_atual', 5)">&raquo;</button>
+        <button @click="alterarValor('mana_atual', 1)" title="Adicionar 1 ponto de mana">&rsaquo;</button>
+        <button @click="alterarValor('mana_atual', 5)" title="Adicionar 5 pontos de mana">&raquo;</button>
       </div>
     </div>
 
@@ -136,21 +146,23 @@
     <strong class="title is-6">Outros:</strong>
     <div class="columns">
       <div class="column is-half">
-        <strong>Deslocamento</strong>
+        <strong title="Deslocamento do personagem em metros">Deslocamento</strong>
         <input 
           class="input is-small" 
           type="text" 
           :value="ficha.deslocamento" 
           readonly
+          title="Distância que o personagem pode se mover por turno"
         />
       </div>
       <div class="column is-half">
-        <strong>Tamanho</strong>
+        <strong title="Tamanho físico do personagem">Tamanho</strong>
         <input 
           class="input is-small" 
           type="text" 
           :value="ficha.tamanho" 
           readonly
+          title="Categoria de tamanho do personagem (Pequeno, Médio, Grande, etc.)"
         />
       </div>
     </div>
@@ -158,12 +170,13 @@
     <!-- Proficiências -->
     <div class="columns">
       <div class="column is-full">
-        <strong>Proficiências</strong>
+        <strong title="Proficiências de armas, armaduras e ferramentas">Proficiências</strong>
         <textarea 
           class="textarea is-small" 
           type="text" 
           placeholder="Proficiências do personagem..." 
           readonly
+          title="Lista de proficiências adquiridas pelas classes do personagem"
         >{{ classesDoPersonagem.map((c: any) => c.classe?.proficiencia || '').join(', ') }}</textarea>
       </div>
     </div>
@@ -172,23 +185,25 @@
     <div class="columns">
       <div class="column is-half has-text-centered">
         <div class="box">
-          <strong>CA</strong>
+          <strong title="Classe de Armadura">CA</strong>
           <input 
             class="input is-large has-text-centered" 
-            type="text" 
+            type="number" 
             :value="ficha.ca" 
-            readonly
+            @input="atualizarCA(($event.target as HTMLInputElement).value)"
+            title="Modificar Classe de Armadura"
           />
         </div>
       </div>
       <div class="column is-half has-text-centered">
         <div class="box">
-          <strong>CD</strong>
+          <strong title="Classe de Dificuldade">CD</strong>
           <input 
             class="input is-large has-text-centered" 
-            type="text" 
+            type="number" 
             :value="ficha.cd" 
-            readonly
+            @input="atualizarCD(($event.target as HTMLInputElement).value)"
+            title="Modificar Classe de Dificuldade"
           />
         </div>
       </div>
@@ -200,6 +215,7 @@
 import { fichaService } from '@/services/api.service'
 import { computed, onMounted, ref, watch } from 'vue'
 import SubirNivelModal from './SubirNivelModal.vue'
+import { debounce } from '@/utils/debounce'
 
 // Estado para controlar o modal
 const modalNivelAberto = ref(false)
@@ -291,6 +307,50 @@ function alterarValor(campo: string, valor: number) {
 function emitSalvarRecursos() {
   emit('salvarRecursos')
 }
+
+// Função para atualizar atributo com debounce
+const atualizarAtributo = debounce(async (atributo: any, novoValor: string) => {
+  const valor = parseInt(novoValor)
+  if (isNaN(valor)) return
+  
+  try {
+    await fichaService.atualizarAtributoFicha(props.ficha.id, atributo.id, valor)
+    atributo.valor = valor
+    // Emite evento para recarregar a ficha e recalcular perícias
+    emit('salvarRecursos')
+  } catch (error) {
+    console.error('Erro ao atualizar atributo:', error)
+    alert('Erro ao atualizar atributo. Tente novamente.')
+  }
+}, 1000)
+
+// Função para atualizar CA com debounce
+const atualizarCA = debounce(async (novoValor: string) => {
+  const valor = parseInt(novoValor)
+  if (isNaN(valor)) return
+  
+  try {
+    await fichaService.atualizarCampoFicha(props.ficha.id, 'ca', valor)
+    ;(props.ficha as any).ca = valor
+  } catch (error) {
+    console.error('Erro ao atualizar CA:', error)
+    alert('Erro ao atualizar CA. Tente novamente.')
+  }
+}, 1000)
+
+// Função para atualizar CD com debounce
+const atualizarCD = debounce(async (novoValor: string) => {
+  const valor = parseInt(novoValor)
+  if (isNaN(valor)) return
+  
+  try {
+    await fichaService.atualizarCampoFicha(props.ficha.id, 'cd', valor)
+    ;(props.ficha as any).cd = valor
+  } catch (error) {
+    console.error('Erro ao atualizar CD:', error)
+    alert('Erro ao atualizar CD. Tente novamente.')
+  }
+}, 1000)
 
 // Verificar o nível do personagem quando o componente for montado
 onMounted(async () => {

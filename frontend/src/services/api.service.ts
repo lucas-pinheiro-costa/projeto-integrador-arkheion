@@ -185,6 +185,26 @@ export const fichaService = {
     });
   },
 
+  async atualizarPericiaAtributoChave(fichaId: number, periciaId: number, atributoFichaId: number) {
+    return await apiClient.post(`/personagem/${fichaId}/update-pericia-atributo/`, {
+      pericia_id: periciaId,
+      atributo_id: atributoFichaId
+    });
+  },
+
+  async atualizarAtributoFicha(fichaId: number, atributoFichaId: number, valor: number) {
+    return await apiClient.post(`/personagem/${fichaId}/update-atributo/`, {
+      atributo_ficha_id: atributoFichaId,
+      valor: valor
+    });
+  },
+
+  async atualizarCampoFicha(fichaId: number, campo: string, valor: any) {
+    return await apiClient.patch(`/personagem/${fichaId}/`, {
+      [campo]: valor
+    });
+  },
+
   async subirNivel(fichaId: number) {
     return await apiClient.post(`/personagem/${fichaId}/subir-nivel/`);
   },
@@ -394,6 +414,21 @@ export const fichaService = {
   async buscarClasses() {
     const response = await apiClient.get(`/classes/`);
     return response.data.map((classe: any) => new Classe(classe));
+  },
+  
+  async buscarRacas() {
+    const response = await apiClient.get(`/racas/`);
+    return response.data;
+  },
+  
+  async buscarOrigens() {
+    const response = await apiClient.get(`/origens/`);
+    return response.data;
+  },
+  
+  async buscarAtaques(params: any = {}) {
+    const response = await apiClient.get(`/ataques/`, { params });
+    return response.data;
   },
 
   async buscarClassesDisponiveis(fichaId: number) {
