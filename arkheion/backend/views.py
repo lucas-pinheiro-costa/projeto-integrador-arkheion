@@ -1071,39 +1071,75 @@ class FichaViewSet(viewsets.ModelViewSet):
 # === VIEWSETS PARA HOMEBREW CONTENT ===
 
 class RacaViewSet(viewsets.ModelViewSet):
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
     queryset = Raca.objects.all()
     serializer_class = RacaSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):
+        user = self.request.user
+        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+
 
 class OrigemViewSet(viewsets.ModelViewSet):
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
     queryset = Origem.objects.all()
     serializer_class = OrigemSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):
+        user = self.request.user
+        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+
 
 class DivindadeViewSet(viewsets.ModelViewSet):
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
     queryset = Divindade.objects.all()
     serializer_class = DivindadeSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):
+        user = self.request.user
+        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+
 
 class ClasseViewSet(viewsets.ModelViewSet):
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
     queryset = Classe.objects.all()
     serializer_class = ClasseSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):
+        user = self.request.user
+        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+
 
 class HabilidadeViewSet(viewsets.ModelViewSet):
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
     queryset = Habilidade.objects.all()
     serializer_class = HabilidadeSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):
+        user = self.request.user
+        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+
 
 class AtaqueViewSet(viewsets.ModelViewSet):
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
     queryset = Ataque.objects.all()
     serializer_class = AtaqueSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
 
 
 # --- Views de Autenticação ---

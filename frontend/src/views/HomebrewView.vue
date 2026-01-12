@@ -50,7 +50,7 @@ let notificacaoId = 0
 function mostrarNotificacao(tipo: 'success' | 'error' | 'warning', titulo: string, mensagem: string) {
   const id = ++notificacaoId
   notificacoes.value.push({ id, tipo, titulo, mensagem })
-  
+
   // Remove a notificação após 5 segundos
   setTimeout(() => {
     removerNotificacao(id)
@@ -122,7 +122,7 @@ async function salvarItem(tipo: string) {
   try {
     console.log(`🚀 Iniciando salvamento de ${tipo}`)
     let resultado
-    
+
     // Validação básica
     switch(tipo) {
       case 'raca':
@@ -135,7 +135,7 @@ async function salvarItem(tipo: string) {
         console.log('✅ Raça criada com sucesso:', resultado)
         mostrarNotificacao('success', 'Raça Criada!', `A raça "${novaRaca.value.nome}" foi criada com sucesso!`)
         break
-        
+
       case 'origem':
         if (!novaOrigem.value.nome?.trim()) {
           mostrarNotificacao('error', 'Campo Obrigatório', 'O nome da origem é obrigatório!')
@@ -146,7 +146,7 @@ async function salvarItem(tipo: string) {
         console.log('✅ Origem criada com sucesso:', resultado)
         mostrarNotificacao('success', 'Origem Criada!', `A origem "${novaOrigem.value.nome}" foi criada com sucesso!`)
         break
-        
+
       case 'divindade':
         if (!novaDivindade.value.nome?.trim()) {
           mostrarNotificacao('error', 'Campo Obrigatório', 'O nome da divindade é obrigatório!')
@@ -157,7 +157,7 @@ async function salvarItem(tipo: string) {
         console.log('✅ Divindade criada com sucesso:', resultado)
         mostrarNotificacao('success', 'Divindade Criada!', `A divindade "${novaDivindade.value.nome}" foi criada com sucesso!`)
         break
-        
+
       case 'classe':
         if (!novaClasse.value.nome?.trim()) {
           mostrarNotificacao('error', 'Campo Obrigatório', 'O nome da classe é obrigatório!')
@@ -168,7 +168,7 @@ async function salvarItem(tipo: string) {
         console.log('✅ Classe criada com sucesso:', resultado)
         mostrarNotificacao('success', 'Classe Criada!', `A classe "${novaClasse.value.nome}" foi criada com sucesso!`)
         break
-        
+
       case 'habilidade':
         if (!novaHabilidade.value.nome?.trim()) {
           mostrarNotificacao('error', 'Campo Obrigatório', 'O nome da habilidade é obrigatório!')
@@ -178,7 +178,7 @@ async function salvarItem(tipo: string) {
           mostrarNotificacao('error', 'Campo Obrigatório', 'A origem da habilidade é obrigatória!')
           return
         }
-        
+
         // Configurar origem da habilidade baseado na seleção
         switch(origemHabilidade.value) {
           case 'raca':
@@ -221,13 +221,13 @@ async function salvarItem(tipo: string) {
             novaHabilidade.value.origem = OrigemHabilidade.Geral
             break
         }
-        
+
         console.log('🚀 Enviando habilidade para API:', novaHabilidade.value)
         resultado = await fichaService.criarHabilidadeHomebrew(novaHabilidade.value)
         console.log('✅ Habilidade criada com sucesso:', resultado)
         mostrarNotificacao('success', 'Habilidade Criada!', `A habilidade "${novaHabilidade.value.nome}" foi criada com sucesso!`)
         break
-        
+
       case 'ataque':
         if (!novoAtaque.value.nome?.trim()) {
           mostrarNotificacao('error', 'Campo Obrigatório', 'O nome do ataque é obrigatório!')
@@ -238,21 +238,21 @@ async function salvarItem(tipo: string) {
         console.log('✅ Ataque criado com sucesso:', resultado)
         mostrarNotificacao('success', 'Ataque Criado!', `O ataque "${novoAtaque.value.nome}" foi criado com sucesso!`)
         break
-        
+
       default:
         console.error('❌ Tipo de item não reconhecido:', tipo)
         mostrarNotificacao('error', 'Tipo Inválido', 'Tipo de item não reconhecido!')
         return
     }
-    
+
     // Fechar modal após sucesso
     fecharModal(tipo)
-    
+
     // Recarregar dados para atualizar as listas
     console.log('🔄 Recarregando dados...')
     await carregarDados()
     console.log('✅ Dados recarregados!')
-    
+
   } catch (error: any) {
     console.error(`❌ ERRO ao salvar ${tipo}:`, error)
     console.error('📋 Detalhes do erro:', {
@@ -261,10 +261,10 @@ async function salvarItem(tipo: string) {
       statusText: error.response?.statusText,
       data: error.response?.data
     })
-    
+
     let mensagemErro = `Erro ao criar ${tipo}.`
     let tituloErro = `Falha na Criação`
-    
+
     if (error.response?.status === 400) {
       mensagemErro += ' Dados inválidos. Verifique os campos.'
     } else if (error.response?.status === 401) {
@@ -280,7 +280,7 @@ async function salvarItem(tipo: string) {
       mensagemErro += ' Erro de rede. Servidor pode estar offline.'
       tituloErro = 'Erro de Conexão'
     }
-    
+
     mostrarNotificacao('error', tituloErro, mensagemErro)
   }
 }
@@ -289,17 +289,17 @@ async function salvarItem(tipo: string) {
 async function carregarMeusHomebrews() {
   try {
     console.log('HomebrewView: Carregando meus homebrews...')
-    
+
     // Aqui você pode adicionar chamadas específicas para buscar homebrews do usuário
     // Por enquanto, vou usar os dados de criação como exemplo
     const dadosCriacao = await fichaService.obterDadosCriacao()
-    
+
     // Filtrar apenas homebrews (assumindo que têm uma propriedade homebrew: true)
     meusHomebrews.value.racas = dadosCriacao.racas?.filter(r => r.homebrew) || []
     meusHomebrews.value.origens = dadosCriacao.origens?.filter(o => o.homebrew) || []
     meusHomebrews.value.divindades = dadosCriacao.divindades?.filter(d => d.homebrew) || []
     meusHomebrews.value.classes = dadosCriacao.classes?.filter(c => c.homebrew) || []
-    
+
     console.log('HomebrewView: Meus homebrews carregados:', meusHomebrews.value)
   } catch (error) {
     console.error('HomebrewView: Erro ao carregar meus homebrews:', error)
@@ -316,23 +316,23 @@ function obterHomebrewsFiltrados() {
     ...meusHomebrews.value.habilidades.map(item => ({ ...item, tipo: 'Habilidade' })),
     ...meusHomebrews.value.ataques.map(item => ({ ...item, tipo: 'Ataque' }))
   ]
-  
+
   let filtrados = todos
-  
+
   // Filtro por tipo
   if (filtroTipo.value !== 'todos') {
     filtrados = filtrados.filter(item => item.tipo.toLowerCase() === filtroTipo.value)
   }
-  
+
   // Filtro por texto
   if (filtroTexto.value.trim()) {
     const texto = filtroTexto.value.toLowerCase()
-    filtrados = filtrados.filter(item => 
-      item.nome?.toLowerCase().includes(texto) || 
+    filtrados = filtrados.filter(item =>
+      item.nome?.toLowerCase().includes(texto) ||
       item.descricao?.toLowerCase().includes(texto)
     )
   }
-  
+
   return filtrados
 }
 
@@ -340,12 +340,12 @@ async function excluirHomebrew(item: any) {
   if (!confirm(`Tem certeza que deseja excluir "${item.nome}"?`)) {
     return
   }
-  
+
   try {
     // Aqui você implementaria a chamada para excluir o homebrew
     console.log('Excluindo homebrew:', item)
     mostrarNotificacao('success', 'Excluído!', `${item.tipo} "${item.nome}" foi excluído com sucesso.`)
-    
+
     // Recarregar a lista
     await carregarMeusHomebrews()
   } catch (error) {
@@ -358,12 +358,12 @@ async function carregarDados() {
   try {
     console.log('HomebrewView: Carregando dados da API...')
     const dadosCriacao = await fichaService.obterDadosCriacao()
-    
+
     racasDisponiveis.value = dadosCriacao.racas || []
     origensDisponiveis.value = dadosCriacao.origens || []
     divindadesDisponiveis.value = dadosCriacao.divindades || []
     classesDisponiveis.value = dadosCriacao.classes || []
-    
+
     console.log('HomebrewView: Dados carregados com sucesso:', {
       racas: racasDisponiveis.value.length,
       origens: origensDisponiveis.value.length,
@@ -372,7 +372,7 @@ async function carregarDados() {
     })
   } catch (error) {
     console.error('HomebrewView: Erro ao carregar dados da API:', error)
-    
+
     // Fallback para dados vazios em caso de erro
     racasDisponiveis.value = []
     origensDisponiveis.value = []
@@ -395,11 +395,11 @@ onMounted(() => {
   <div class="section">
     <div class="container">
       <h1 class="title is-2 has-text-centered">Homebrew</h1>
-      
+
       <!-- Sistema de Notificações -->
       <div class="notification-container" style="position: fixed; top: 20px; right: 20px; z-index: 1000; width: 350px;">
-        <div 
-          v-for="notificacao in notificacoes" 
+        <div
+          v-for="notificacao in notificacoes"
           :key="notificacao.id"
           :class="[
             'notification',
@@ -416,7 +416,7 @@ onMounted(() => {
           </div>
         </div>
       </div>
-      
+
       <!-- Tabs -->
       <div class="tabs is-boxed is-centered">
         <ul>
@@ -455,16 +455,16 @@ onMounted(() => {
             <div class="column is-half">
               <h2 class="title is-3">O que é Homebrew?</h2>
               <p class="is-size-5">
-                <strong>Homebrew</strong> são conteúdos personalizados criados pela comunidade para expandir 
-                as possibilidades do jogo. No contexto de Tormenta 20, homebrew inclui novas raças, classes, 
+                <strong>Homebrew</strong> são conteúdos personalizados criados pela comunidade para expandir
+                as possibilidades do jogo. No contexto de Tormenta 20, homebrew inclui novas raças, classes,
                 divindades, habilidades, ataques e origens que não estão no livro oficial.
               </p>
               <p>
-                O termo "homebrew" vem do inglês e significa "feito em casa", representando a criatividade 
+                O termo "homebrew" vem do inglês e significa "feito em casa", representando a criatividade
                 dos jogadores em criar conteúdo original que enriquece suas campanhas e aventuras.
               </p>
               <div class="notification is-warning is-light">
-                <strong>Importante:</strong> Conteúdos homebrew devem sempre ser aprovados pelo Mestre 
+                <strong>Importante:</strong> Conteúdos homebrew devem sempre ser aprovados pelo Mestre
                 antes de serem utilizados em uma campanha, pois podem impactar o balanceamento do jogo.
               </div>
             </div>
@@ -489,7 +489,7 @@ onMounted(() => {
         <!-- Aba Criar -->
         <div v-show="activeTab === 'criar'" class="content">
           <h2 class="title is-3 has-text-centered mb-6">Criar Conteúdo Homebrew</h2>
-          
+
           <div class="columns is-multiline">
             <!-- Card Raças -->
             <div class="column is-one-third">
@@ -612,7 +612,7 @@ onMounted(() => {
     <!-- Aba Gerenciar -->
     <div v-show="activeTab === 'gerenciar'" class="content">
       <h2 class="title is-3 has-text-centered mb-6">Meus Homebrews</h2>
-      
+
       <!-- Filtros -->
       <div class="columns">
         <div class="column is-half">
@@ -637,10 +637,10 @@ onMounted(() => {
           <div class="field">
             <label class="label">Buscar por nome:</label>
             <div class="control">
-              <input 
-                v-model="filtroTexto" 
-                class="input" 
-                type="text" 
+              <input
+                v-model="filtroTexto"
+                class="input"
+                type="text"
                 placeholder="Digite o nome do homebrew..."
               >
             </div>
@@ -658,8 +658,8 @@ onMounted(() => {
       </div>
 
       <div v-else class="columns is-multiline">
-        <div 
-          v-for="item in obterHomebrewsFiltrados()" 
+        <div
+          v-for="item in obterHomebrewsFiltrados()"
           :key="`${item.tipo}-${item.id}`"
           class="column is-one-third"
         >
@@ -688,7 +688,7 @@ onMounted(() => {
                 </span>
                 <span>Editar</span>
               </button>
-              <button 
+              <button
                 @click="excluirHomebrew(item)"
                 class="card-footer-item button is-ghost is-small has-text-danger"
               >
@@ -705,7 +705,7 @@ onMounted(() => {
   </div>
 
   <!-- Modals para criação -->
-  
+
   <!-- Modal Raça -->
   <div class="modal" :class="{ 'is-active': modalRacaAberto }">
     <div class="modal-background" @click="fecharModal('raca')"></div>
@@ -897,7 +897,7 @@ onMounted(() => {
             <textarea v-model="novaHabilidade.descricao" class="textarea" placeholder="Descrição da habilidade"></textarea>
           </div>
         </div>
-        
+
         <!-- Seleção de origem da habilidade -->
         <div class="field">
           <label class="label">Origem da Habilidade</label>
@@ -914,7 +914,7 @@ onMounted(() => {
             </div>
           </div>
         </div>
-        
+
         <!-- Seleção específica baseada na origem -->
         <div v-if="origemHabilidade === 'raca'" class="field">
           <label class="label">Raça Específica</label>
@@ -929,7 +929,7 @@ onMounted(() => {
             </div>
           </div>
         </div>
-        
+
         <div v-if="origemHabilidade === 'origem'" class="field">
           <label class="label">Origem Específica</label>
           <div class="control">
@@ -943,7 +943,7 @@ onMounted(() => {
             </div>
           </div>
         </div>
-        
+
         <div v-if="origemHabilidade === 'classe'" class="field">
           <label class="label">Classe Específica</label>
           <div class="control">
@@ -957,7 +957,7 @@ onMounted(() => {
             </div>
           </div>
         </div>
-        
+
         <div v-if="origemHabilidade === 'divindade'" class="field">
           <label class="label">Divindade Específica</label>
           <div class="control">

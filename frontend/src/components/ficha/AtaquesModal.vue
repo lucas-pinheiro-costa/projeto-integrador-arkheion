@@ -1,8 +1,8 @@
 <template>
-  <Modal 
-    :is-open="isOpen" 
-    title="Gerenciar Ataques" 
-    size="large" 
+  <Modal
+    :is-open="isOpen"
+    title="Gerenciar Ataques"
+    size="large"
     @close="fechar"
   >
     <div class="tabs">
@@ -15,7 +15,7 @@
         </li>
       </ul>
     </div>
-        
+
     <!-- Tab de Adicionar Ataques -->
     <div v-if="activeTab === 'adicionar'">
       <div class="field">
@@ -23,7 +23,7 @@
           <input class="input" type="text" v-model="busca" placeholder="Buscar ataques..." />
         </div>
       </div>
-      
+
       <!-- Filtros de busca -->
       <div class="field is-grouped is-grouped-multiline">
         <div class="control">
@@ -57,7 +57,7 @@
             </select>
           </div>
         </div>
-        
+
         <!-- Toggle Homebrew -->
         <div class="control">
           <label class="checkbox">
@@ -65,67 +65,55 @@
             <span class="ml-1">Homebrew</span>
           </label>
         </div>
-        
+
         <!-- Segundo filtro específico -->
         <div class="control" v-if="['rc', 'or', 'cl'].includes(filtros.origem)">
           <div class="select is-small">
             <select v-model="filtros.especifico">
               <option value="">Todos</option>
-              <template v-if="filtros.origem === 'rc'">
-                <option v-for="raca in racasDisponiveis" :key="raca.id" :value="raca.id">
-                  {{ raca.nome }}
-                </option>
-              </template>
-              <template v-if="filtros.origem === 'or'">
-                <option v-for="origem in origensDisponiveis" :key="origem.id" :value="origem.id">
-                  {{ origem.nome }}
-                </option>
-              </template>
-              <template v-if="filtros.origem === 'cl'">
-                <option v-for="classe in classesDisponiveis" :key="classe.id" :value="classe.id">
-                  {{ classe.nome }}
-                </option>
-              </template>
+              <option v-for="opcao in opcoesEspecificas" :key="opcao.id" :value="opcao.id">
+                {{ opcao.nome }}
+              </option>
             </select>
           </div>
         </div>
       </div>
-      
+
       <div v-if="carregando" class="has-text-centered my-4">
         <span class="icon is-large">
           <i class="fas fa-circle-notch fa-spin"></i>
         </span>
         <p>Carregando...</p>
       </div>
-      
+
       <div v-else-if="!ataquesDisponiveis || ataquesDisponiveis.length === 0" class="notification is-info">
         Nenhum ataque disponível encontrado.
       </div>
-      
+
       <div v-else class="ataques-lista">
         <ul>
-          <li 
-            v-for="ataque in ataquesDisponiveisFiltrados" 
+          <li
+            v-for="ataque in ataquesDisponiveisFiltrados"
             :key="ataque.id"
             :class="{'ataque-ja-adicionado': ataquePertenceAoPersonagem(ataque)}"
           >
-            <AtaqueItem 
-              :ataque="ataque" 
+            <AtaqueItem
+              :ataque="ataque"
               :mostrarDescricao="descricoesVisiveis[ataque.id] || false"
               @toggle-descricao="toggleDescricao"
             >
               <template #botao-esquerda>
-                <button 
+                <button
                   v-if="!ataquePertenceAoPersonagem(ataque)"
-                  class="button is-small is-success" 
+                  class="button is-small is-success"
                   @click="adicionarAtaque(ataque)"
                   title="Adicionar este ataque ao personagem"
                 >
                   <span>Adicionar</span>
                 </button>
-                <button 
+                <button
                   v-else
-                  class="button is-small is-success" 
+                  class="button is-small is-success"
                   disabled
                   title="Este ataque já foi adicionado ao personagem"
                 >
@@ -137,7 +125,7 @@
         </ul>
       </div>
     </div>
-    
+
     <!-- Tab de Gerenciar Existentes -->
     <div v-if="activeTab === 'gerenciar'">
       <div class="field">
@@ -145,16 +133,16 @@
           <input class="input" type="text" v-model="buscaExistentes" placeholder="Filtrar ataques existentes..." />
         </div>
       </div>
-      
+
       <div v-if="!ficha.ataques || ficha.ataques.length === 0" class="notification is-warning">
         O personagem não possui ataques para gerenciar.
       </div>
-      
+
       <div v-else class="ataques-lista">
         <ul>
           <li v-for="ataque in ataquesExistentesFiltrados" :key="ataque.id">
-            <AtaqueItem 
-              :ataque="ataque" 
+            <AtaqueItem
+              :ataque="ataque"
               :mostrarDescricao="descricoesVisiveisExistentes[ataque.id] || false"
               @toggle-descricao="toggleDescricaoExistente"
             >
@@ -180,6 +168,7 @@ import Modal from '@/components/shared/Modal.vue';
 import type { Ficha, Ataque } from '@/models';
 import { fichaService } from '@/services/api.service';
 import { computed, onMounted, ref, watch } from 'vue';
+import { useAuthStore } from '@/stores/auth.store';
 import { AtaqueItem } from './elementos';
 
 const props = defineProps({
@@ -216,39 +205,36 @@ const classesDisponiveis = ref<Array<{id: number, nome: string}>>([]);
 
 const ataquesExistentesFiltrados = computed(() => {
   if (!props.ficha.ataques) return [];
-  
+
   let ataquesFiltrados = [...props.ficha.ataques];
-  
+
   if (buscaExistentes.value) {
     const termo = buscaExistentes.value.toLowerCase();
-    ataquesFiltrados = ataquesFiltrados.filter(a => 
-      a.nome?.toLowerCase().includes(termo) || 
+    ataquesFiltrados = ataquesFiltrados.filter(a =>
+      a.nome?.toLowerCase().includes(termo) ||
       a.descricao?.toLowerCase().includes(termo)
     );
   }
-  
+
   return ataquesFiltrados;
 });
 
+const authStore = useAuthStore();
+const userId = computed(() => authStore.user?.id);
 const ataquesDisponiveisFiltrados = computed(() => {
   let resultado = [...ataquesDisponiveis.value];
-  
   if (busca.value) {
     const termo = busca.value.toLowerCase();
-    resultado = resultado.filter(a => 
-      a.nome?.toLowerCase().includes(termo) || 
-      a.descricao?.toLowerCase().includes(termo)
-    );
+    resultado = resultado.filter(a => a.nome?.toLowerCase().includes(termo) || a.descricao?.toLowerCase().includes(termo));
   }
-  
   if (filtros.value.tipoDano) {
     resultado = resultado.filter(a => a.tipo_dano === filtros.value.tipoDano);
   }
-  
   if (!filtros.value.incluirHomebrew) {
     resultado = resultado.filter(a => !a.homebrew);
+  } else {
+    resultado = resultado.filter(a => !a.homebrew || (a.homebrew && (!userId.value || a.dono === userId.value)));
   }
-  
   return resultado;
 });
 
@@ -278,7 +264,7 @@ async function adicionarAtaque(ataque: Ataque) {
 
 async function removerAtaque(ataque: Ataque) {
   if (!confirm(`Tem certeza que deseja remover o ataque "${ataque.nome}"?`)) return;
-  
+
   try {
     await fichaService.removerAtaque(props.ficha.id, ataque.id);
     emit('ataque-removido', ataque);
@@ -296,7 +282,7 @@ async function carregarAtaques() {
     if (!filtros.value.incluirHomebrew) {
       params.homebrew = 'false';
     }
-    
+
     const response = await fichaService.buscarAtaques(params);
     ataquesDisponiveis.value = response;
   } catch (error) {
@@ -314,7 +300,7 @@ async function carregarOpcoesDeFiltragem() {
       fichaService.buscarOrigens(),
       fichaService.buscarClasses()
     ]);
-    
+
     racasDisponiveis.value = racas;
     origensDisponiveis.value = origens;
     classesDisponiveis.value = classes;

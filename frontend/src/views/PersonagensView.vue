@@ -128,9 +128,6 @@ function fichasCriada(novaFicha: Ficha) {
         >
           Meus Personagens
         </h1>
-        <p class="mt-2 text-sm max-w-lg mx-auto" :class="isDark ? 'text-off-white/80' : 'text-wine-red/80'">
-          Gerencie seus personagens de Tormenta 20 na sua taverna pessoal.
-        </p>
       </div>
     </div>
 

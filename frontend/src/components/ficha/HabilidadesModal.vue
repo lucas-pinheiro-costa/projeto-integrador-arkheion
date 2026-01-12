@@ -1,8 +1,8 @@
 <template>
-  <Modal 
-    :is-open="isOpen" 
-    title="Gerenciar Habilidades" 
-    size="large" 
+  <Modal
+    :is-open="isOpen"
+    title="Gerenciar Habilidades"
+    size="large"
     @close="fechar"
   >
     <div class="tabs">
@@ -15,7 +15,7 @@
         </li>
       </ul>
     </div>
-        
+
         <!-- Tab de Adicionar Habilidades -->
         <div v-if="activeTab === 'adicionar'">
           <div class="field">
@@ -23,7 +23,7 @@
               <input class="input" type="text" v-model="busca" placeholder="Buscar habilidades..." />
             </div>
           </div>
-          
+
           <!-- Filtros de busca -->
           <div class="field is-grouped is-grouped-multiline">
             <div class="control">
@@ -40,7 +40,7 @@
                 </select>
               </div>
             </div>
-            
+
             <!-- Toggle Homebrew -->
             <div class="control">
               <label class="checkbox">
@@ -48,7 +48,7 @@
                 <span class="ml-1">Homebrew</span>
               </label>
             </div>
-            
+
             <!-- Segundo filtro específico que aparece apenas para origens raça, classe ou origem -->
             <div class="control" v-if="['rc', 'or', 'cl'].includes(filtros.origem)">
               <div class="select is-small">
@@ -76,45 +76,45 @@
               </div>
             </div>
           </div>
-          
+
           <div v-if="carregando" class="has-text-centered my-4">
             <span class="icon is-large">
               <i class="fas fa-circle-notch fa-spin"></i>
             </span>
             <p>Carregando...</p>
           </div>
-          
+
           <div v-else-if="!habilidadesDisponiveis || habilidadesDisponiveis.length === 0" class="notification is-info">
             Nenhuma habilidade disponível encontrada.
           </div>
-          
+
           <div v-else class="habilidades-lista">
             <ul>
-              <li 
-                v-for="habilidade in habilidadesDisponiveisFiltradas" 
+              <li
+                v-for="habilidade in habilidadesDisponiveisFiltradas"
                 :key="habilidade.id"
                 :class="{'habilidade-ja-adicionada': habilidadePertenceAoPersonagem(habilidade)}"
               >
-                <HabilidadeItem 
-                  :habilidade="habilidade" 
+                <HabilidadeItem
+                  :habilidade="habilidade"
                   :ficha="ficha"
                   :mostrarDescricao="descricoesVisiveis[habilidade.id] || false"
                   :ja-adicionada="habilidadePertenceAoPersonagem(habilidade)"
                   @toggle-descricao="toggleDescricao"
                 >
                   <template #botao-esquerda>
-                    <button 
+                    <button
                       v-if="!habilidadePertenceAoPersonagem(habilidade)"
-                      class="button is-small is-success" 
+                      class="button is-small is-success"
                       @click="adicionarHabilidade(habilidade)"
                       :title="'Adicionar esta habilidade ao personagem'"
                       :data-habilidade-id="habilidade.id"
                     >
                       <span>Adicionar</span>
                     </button>
-                    <button 
+                    <button
                       v-else
-                      class="button is-small is-success" 
+                      class="button is-small is-success"
                       disabled
                       title="Esta habilidade já foi adicionada ao personagem"
                     >
@@ -126,7 +126,7 @@
             </ul>
           </div>
         </div>
-        
+
         <!-- Tab de Gerenciar Existentes -->
         <div v-if="activeTab === 'gerenciar'">
           <div class="field">
@@ -134,7 +134,7 @@
               <input class="input" type="text" v-model="buscaExistentes" placeholder="Filtrar habilidades existentes..." />
             </div>
           </div>
-          
+
           <!-- Filtros de busca para habilidades existentes -->
           <div class="field is-grouped is-grouped-multiline">
             <div class="control">
@@ -151,7 +151,7 @@
                 </select>
               </div>
             </div>
-            
+
             <!-- Segundo filtro específico que aparece apenas para origens raça, classe ou origem -->
             <div class="control" v-if="['rc', 'or', 'cl'].includes(filtrosExistentes.origem)">
               <div class="select is-small">
@@ -179,16 +179,16 @@
               </div>
             </div>
           </div>
-          
+
           <div v-if="!ficha.habilidades || ficha.habilidades.length === 0" class="notification is-warning">
             O personagem não possui habilidades para gerenciar.
           </div>
-          
+
           <div v-else class="habilidades-lista">
             <ul>
               <li v-for="habilidade in habilidadesExistentesFiltradas" :key="habilidade.id">
-                <HabilidadeItem 
-                  :habilidade="habilidade" 
+                <HabilidadeItem
+                  :habilidade="habilidade"
                   :ficha="ficha"
                   :mostrarDescricao="descricoesVisiveisExistentes[habilidade.id] || false"
                   @toggle-descricao="toggleDescricaoExistente"
@@ -216,6 +216,8 @@ import { fichaService } from '@/services/api.service';
 import { useFichaStore } from '@/stores/ficha.store';
 import { computed, onMounted, ref, watch } from 'vue';
 import { HabilidadeItem } from './elementos';
+
+import { useAuthStore } from '@/stores/auth.store';
 
 const props = defineProps({
   isOpen: {
@@ -264,106 +266,91 @@ const classesDisponiveis = ref<Array<{id: number, nome: string}>>([]);
 // Filtrar habilidades existentes com base na busca e filtros
 const habilidadesExistentesFiltradas = computed(() => {
   if (!props.ficha.habilidades) return [];
-  
+
   let habilidadesFiltradas = [...props.ficha.habilidades];
-  
+
   // Aplicar filtro de texto de busca se existir
   if (buscaExistentes.value) {
     const termo = buscaExistentes.value.toLowerCase();
-    habilidadesFiltradas = habilidadesFiltradas.filter(h => 
-      h.nome?.toLowerCase().includes(termo) || 
+    habilidadesFiltradas = habilidadesFiltradas.filter(h =>
+      h.nome?.toLowerCase().includes(termo) ||
       h.descricao?.toLowerCase().includes(termo) ||
       getOrigemText(h)?.toLowerCase().includes(termo)
     );
   }
-  
+
   // Aplicar filtro por origem se selecionado
   if (filtrosExistentes.value.origem) {
-    habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+    habilidadesFiltradas = habilidadesFiltradas.filter(h =>
       h.origem === filtrosExistentes.value.origem
     );
-    
+
     // Aplicar filtro específico se selecionado
     if (filtrosExistentes.value.especifico && ['rc', 'or', 'cl'].includes(filtrosExistentes.value.origem)) {
       const idEspecifico = parseInt(filtrosExistentes.value.especifico);
-      
+
       if (filtrosExistentes.value.origem === 'rc') {
         // Filtrar por raça específica
-        habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+        habilidadesFiltradas = habilidadesFiltradas.filter(h =>
           h.raca_pers && h.raca_pers.id === idEspecifico
         );
       } else if (filtrosExistentes.value.origem === 'or') {
         // Filtrar por origem específica
-        habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+        habilidadesFiltradas = habilidadesFiltradas.filter(h =>
           h.origem_pers && h.origem_pers.id === idEspecifico
         );
       } else if (filtrosExistentes.value.origem === 'cl') {
         // Filtrar por classe específica
-        habilidadesFiltradas = habilidadesFiltradas.filter(h => 
+        habilidadesFiltradas = habilidadesFiltradas.filter(h =>
           h.classe_pers && h.classe_pers.id === idEspecifico
         );
       }
     }
   }
-  
+
   // Aplicar filtro de homebrew se não estiver incluindo homebrew
   if (!filtrosExistentes.value.incluirHomebrew) {
     habilidadesFiltradas = habilidadesFiltradas.filter(h => !h.homebrew);
   }
-  
+
   return habilidadesFiltradas;
 });
 
 // Filtrar habilidades disponíveis com base na busca e filtros
 const habilidadesDisponiveisFiltradas = computed(() => {
   if (!habilidadesDisponiveis.value) return [];
-  
+  const authStore = useAuthStore();
+  const userId = authStore.user?.id;
   let habilidadesFiltradas = [...habilidadesDisponiveis.value];
-  
-  // Aplicar filtro de texto de busca se existir
+  // Filtro de texto
   if (busca.value) {
     const termo = busca.value.toLowerCase();
-    habilidadesFiltradas = habilidadesFiltradas.filter(h => 
-      h.nome?.toLowerCase().includes(termo) || 
+    habilidadesFiltradas = habilidadesFiltradas.filter(h =>
+      h.nome?.toLowerCase().includes(termo) ||
       h.descricao?.toLowerCase().includes(termo) ||
       getOrigemText(h)?.toLowerCase().includes(termo)
     );
   }
-  
-  // Aplicar filtro por origem se selecionado
+  // Filtro por origem
   if (filtros.value.origem) {
-    habilidadesFiltradas = habilidadesFiltradas.filter(h => 
-      h.origem === filtros.value.origem
-    );
-    
-    // Aplicar filtro específico se selecionado
+    habilidadesFiltradas = habilidadesFiltradas.filter(h => h.origem === filtros.value.origem);
     if (filtros.value.especifico && ['rc', 'or', 'cl'].includes(filtros.value.origem)) {
       const idEspecifico = parseInt(filtros.value.especifico);
-      
       if (filtros.value.origem === 'rc') {
-        // Filtrar por raça específica
-        habilidadesFiltradas = habilidadesFiltradas.filter(h => 
-          h.raca_pers && h.raca_pers.id === idEspecifico
-        );
+        habilidadesFiltradas = habilidadesFiltradas.filter(h => h.raca_pers && h.raca_pers.id === idEspecifico);
       } else if (filtros.value.origem === 'or') {
-        // Filtrar por origem específica
-        habilidadesFiltradas = habilidadesFiltradas.filter(h => 
-          h.origem_pers && h.origem_pers.id === idEspecifico
-        );
+        habilidadesFiltradas = habilidadesFiltradas.filter(h => h.origem_pers && h.origem_pers.id === idEspecifico);
       } else if (filtros.value.origem === 'cl') {
-        // Filtrar por classe específica
-        habilidadesFiltradas = habilidadesFiltradas.filter(h => 
-          h.classe_pers && h.classe_pers.id === idEspecifico
-        );
+        habilidadesFiltradas = habilidadesFiltradas.filter(h => h.classe_pers && h.classe_pers.id === idEspecifico);
       }
     }
   }
-
-  // Aplicar filtro de homebrew
+  // Filtro homebrew do usuário
   if (!filtros.value.incluirHomebrew) {
     habilidadesFiltradas = habilidadesFiltradas.filter(h => !h.homebrew);
+  } else {
+    habilidadesFiltradas = habilidadesFiltradas.filter(h => !h.homebrew || (h.homebrew && (!userId || h.dono === userId)));
   }
-  
   return habilidadesFiltradas;
 });
 
@@ -379,9 +366,9 @@ function getOrigemText(habilidade: Habilidade | any): string {
     'to': 'Tormenta',
     'ou': 'Outro'
   };
-  
+
   const origemBasica = origens[habilidade.origem] || '';
-  
+
   // Adicionar detalhes específicos com base no tipo de origem
   if (habilidade.origem === 'rc' && habilidade.raca_pers) {
     return `${origemBasica}: ${habilidade.raca_pers.nome}`;
@@ -390,31 +377,31 @@ function getOrigemText(habilidade: Habilidade | any): string {
   } else if (habilidade.origem === 'cl' && habilidade.classe_pers) {
     return `${origemBasica}: ${habilidade.classe_pers.nome}`;
   }
-  
+
   return origemBasica;
 }
 
 // Verifica se a habilidade já pertence ao personagem
 function habilidadePertenceAoPersonagem(habilidade: Habilidade): boolean {
   if (!props.ficha.habilidades || !props.ficha.habilidades.length) return false;
-  
+
   return props.ficha.habilidades.some(h => h.id === habilidade.id);
 }
 
 // Métodos
 async function buscarHabilidades() {
   if (!props.ficha.id) return;
-  
+
   carregando.value = true;
-  
+
   try {
     // Usamos o parâmetro incluirTodasHabilidades para obter todas as habilidades de uma vez
     const resultado = await fichaService.buscarHabilidadesDisponiveis(
-      props.ficha.id, 
-      "", 
+      props.ficha.id,
+      "",
       { incluirTodasHabilidades: true }
     );
-    
+
     habilidadesDisponiveis.value = resultado;
     console.log(`Encontradas ${habilidadesDisponiveis.value.length} habilidades.`);
   } catch (error) {
@@ -428,28 +415,28 @@ async function buscarHabilidades() {
 
 async function adicionarHabilidade(habilidade: Habilidade | any) {
   if (!props.ficha.id) return;
-  
+
   // Verificar se a habilidade já pertence ao personagem
   if (habilidadePertenceAoPersonagem(habilidade)) {
     alert('Esta habilidade já foi adicionada ao personagem.');
     return;
   }
-  
+
   // Referência ao elemento do botão para animação
   const botaoElement = document.querySelector(`[data-habilidade-id="${habilidade.id}"]`) as HTMLElement;
   if (botaoElement) {
     botaoElement.classList.add('is-loading');
   }
-  
+
   try {
     await fichaService.adicionarHabilidade(props.ficha.id, habilidade.id);
-    
+
     // Recarregar a ficha para obter os dados atualizados
     await fichaStore.carregarFicha(props.ficha.id);
-    
+
     // Notificar o componente pai
     emit('habilidade-adicionada', habilidade.id);
-    
+
     // Feedback visual de sucesso
     if (botaoElement) {
       botaoElement.classList.remove('is-loading');
@@ -462,7 +449,7 @@ async function adicionarHabilidade(habilidade: Habilidade | any) {
   } catch (error) {
     console.error('Erro ao adicionar habilidade:', error);
     alert('Erro ao adicionar habilidade: ' + (error as Error).message);
-    
+
     // Remover indicador de loading em caso de erro
     if (botaoElement) {
       botaoElement.classList.remove('is-loading');
@@ -472,13 +459,13 @@ async function adicionarHabilidade(habilidade: Habilidade | any) {
 
 async function removerHabilidade(habilidade: Habilidade | any) {
   if (!props.ficha.id) return;
-  
+
   try {
     await fichaService.removerHabilidade(props.ficha.id, habilidade.id);
-    
+
     // Recarregar a ficha para obter os dados atualizados
     await fichaStore.carregarFicha(props.ficha.id);
-    
+
     // Notificar o componente pai
     emit('habilidade-removida', habilidade.id);
   } catch (error) {
@@ -568,36 +555,36 @@ watch(() => activeTab.value, (novaAba) => {
 // Função para extrair listas de raças, origens e classes das habilidades
 function extrairListasDeHabilidades() {
   if (!habilidadesDisponiveis.value || habilidadesDisponiveis.value.length === 0) return;
-  
+
   // Extrair raças únicas das habilidades
   const racas = new Map();
   // Extrair origens únicas das habilidades
   const origens = new Map();
   // Extrair classes únicas das habilidades
   const classes = new Map();
-  
+
   habilidadesDisponiveis.value.forEach(h => {
     // Adicionar raça se existir e ainda não estiver na lista
     if (h.origem === 'rc' && h.raca_pers && h.raca_pers.id) {
       racas.set(h.raca_pers.id, { id: h.raca_pers.id, nome: h.raca_pers.nome });
     }
-    
+
     // Adicionar origem se existir e ainda não estiver na lista
     if (h.origem === 'or' && h.origem_pers && h.origem_pers.id) {
       origens.set(h.origem_pers.id, { id: h.origem_pers.id, nome: h.origem_pers.nome });
     }
-    
+
     // Adicionar classe se existir e ainda não estiver na lista
     if (h.origem === 'cl' && h.classe_pers && h.classe_pers.id) {
       classes.set(h.classe_pers.id, { id: h.classe_pers.id, nome: h.classe_pers.nome });
     }
   });
-  
+
   // Converter os Maps para arrays
   racasDisponiveis.value = Array.from(racas.values());
   origensDisponiveis.value = Array.from(origens.values());
   classesDisponiveis.value = Array.from(classes.values());
-  
+
   console.log(`Encontradas ${racasDisponiveis.value.length} raças, ${origensDisponiveis.value.length} origens e ${classesDisponiveis.value.length} classes únicas nas habilidades.`);
 }
 
@@ -625,7 +612,7 @@ watch(() => habilidadesDisponiveis.value, (novoValor) => {
   }
 });
 
-// Não precisamos de um watcher para busca e filtros na aba de adicionar 
+// Não precisamos de um watcher para busca e filtros na aba de adicionar
 // porque estamos usando um computed property (habilidadesDisponiveisFiltradas)
 // que responde automaticamente às mudanças dessas variáveis reativas
 </script>

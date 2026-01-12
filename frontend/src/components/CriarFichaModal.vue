@@ -159,6 +159,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue'
+import { useAuthStore } from '@/stores/auth.store'
 import Modal from './shared/Modal.vue'
 import { fichaService } from '@/services/api.service'
 import type { Ficha } from '@/models/ficha.model'
@@ -182,31 +183,35 @@ const dadosCriacao = ref<any>({
   divindades: [],
 })
 
-// Computed properties para filtrar dados com base no homebrew
+// Obter usuário logado
+const authStore = useAuthStore();
+const userId = computed(() => authStore.user?.id);
+
+// Computed properties para filtrar dados com base no homebrew e usuário
 const racasFiltradas = computed(() => {
   if (incluirHomebrew.value) {
-    return dadosCriacao.value.racas
+    return dadosCriacao.value.racas.filter((raca: any) => !raca.homebrew || (raca.homebrew && (!userId.value || raca.dono === userId.value)))
   }
   return dadosCriacao.value.racas.filter((raca: any) => !raca.homebrew)
 })
 
 const origensFiltradas = computed(() => {
   if (incluirHomebrew.value) {
-    return dadosCriacao.value.origens
+    return dadosCriacao.value.origens.filter((origem: any) => !origem.homebrew || (origem.homebrew && (!userId.value || origem.dono === userId.value)))
   }
   return dadosCriacao.value.origens.filter((origem: any) => !origem.homebrew)
 })
 
 const classesFiltradas = computed(() => {
   if (incluirHomebrew.value) {
-    return dadosCriacao.value.classes
+    return dadosCriacao.value.classes.filter((classe: any) => !classe.homebrew || (classe.homebrew && (!userId.value || classe.dono === userId.value)))
   }
   return dadosCriacao.value.classes.filter((classe: any) => !classe.homebrew)
 })
 
 const divindadesFiltradas = computed(() => {
   if (incluirHomebrew.value) {
-    return dadosCriacao.value.divindades
+    return dadosCriacao.value.divindades.filter((divindade: any) => !divindade.homebrew || (divindade.homebrew && (!userId.value || divindade.dono === userId.value)))
   }
   return dadosCriacao.value.divindades.filter((divindade: any) => !divindade.homebrew)
 })
