@@ -37,6 +37,7 @@ export const useFichaStore = defineStore('ficha', () => {
         const atributos = fichaData['atributos_ficha'] || []
         const niveisClasses = fichaData['niveis_classes'] || []
         
+        // Pega o valor de Constituição
         const atributoConst = atributos.find((af: any) => af.atributo?.nome === 'con')
         const constValor = atributoConst ? atributoConst.valor : 0
         
@@ -44,16 +45,30 @@ export const useFichaStore = defineStore('ficha', () => {
             return 10 + constValor 
         }
         
+        // Primeira classe define a vida base
         const primeiraClasse = niveisClasses[0]?.classe
         if (!primeiraClasse) return 10 + constValor
         
+        // Nível 1: Vida base da primeira classe + CON
         let vidaTotal = (primeiraClasse.vida_base || 0) + constValor
-        niveisClasses.forEach((nivelClasse: any) => {
-            if(nivelClasse.classe) {
-                vidaTotal += (nivelClasse.classe.vida_por_nivel || 0) * (nivelClasse.nivel || 0)
+        
+        // Para cada nível adicional de todas as classes: vida_por_nivel + CON
+        niveisClasses.forEach((nivelClasse: any, index: number) => {
+            if (nivelClasse.classe) {
+                const vidaPorNivel = nivelClasse.classe.vida_por_nivel || 0
+                const nivel = nivelClasse.nivel || 0
+                
+                if (index === 0) {
+                    // Primeira classe: adiciona (vida_por_nivel + CON) × (nivel - 1)
+                    // porque o nível 1 já foi contado com vida_base
+                    vidaTotal += (vidaPorNivel + constValor) * Math.max(0, nivel - 1)
+                } else {
+                    // Outras classes: adiciona (vida_por_nivel + CON) × nivel
+                    vidaTotal += (vidaPorNivel + constValor) * nivel
+                }
             }
         })
-        vidaTotal -= primeiraClasse.vida_por_nivel || 0
+        
         return vidaTotal
     })
 

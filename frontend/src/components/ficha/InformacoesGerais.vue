@@ -139,6 +139,34 @@
         <button @click="alterarValor('mana_atual', 5)" title="Adicionar 5 pontos de mana">&raquo;</button>
       </div>
     </div>
+    
+    <!-- CA e CD -->
+    <div class="columns mt-3">
+      <div class="column is-half has-text-centered">
+        <div class="box">
+          <strong title="Classe de Armadura">CA</strong>
+          <input 
+            class="input is-large has-text-centered" 
+            type="number" 
+            :value="ficha.ca" 
+            @input="atualizarCA(($event.target as HTMLInputElement).value)"
+            title="Modificar Classe de Armadura"
+          />
+        </div>
+      </div>
+      <div class="column is-half has-text-centered">
+        <div class="box">
+          <strong title="Classe de Dificuldade">CD</strong>
+          <input 
+            class="input is-large has-text-centered" 
+            type="number" 
+            :value="ficha.cd" 
+            @input="atualizarCD(($event.target as HTMLInputElement).value)"
+            title="Modificar Classe de Dificuldade"
+          />
+        </div>
+      </div>
+    </div>
 
     <hr>
     
@@ -180,34 +208,6 @@
         >{{ classesDoPersonagem.map((c: any) => c.classe?.proficiencia || '').join(', ') }}</textarea>
       </div>
     </div>
-    
-    <!-- CA e CD -->
-    <div class="columns">
-      <div class="column is-half has-text-centered">
-        <div class="box">
-          <strong title="Classe de Armadura">CA</strong>
-          <input 
-            class="input is-large has-text-centered" 
-            type="number" 
-            :value="ficha.ca" 
-            @input="atualizarCA(($event.target as HTMLInputElement).value)"
-            title="Modificar Classe de Armadura"
-          />
-        </div>
-      </div>
-      <div class="column is-half has-text-centered">
-        <div class="box">
-          <strong title="Classe de Dificuldade">CD</strong>
-          <input 
-            class="input is-large has-text-centered" 
-            type="number" 
-            :value="ficha.cd" 
-            @input="atualizarCD(($event.target as HTMLInputElement).value)"
-            title="Modificar Classe de Dificuldade"
-          />
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -216,9 +216,11 @@ import { fichaService } from '@/services/api.service'
 import { computed, onMounted, ref, watch } from 'vue'
 import SubirNivelModal from './SubirNivelModal.vue'
 import { debounce } from '@/utils/debounce'
+import { useFichaStore } from '@/stores/ficha.store'
 
 // Estado para controlar o modal
 const modalNivelAberto = ref(false)
+const fichaStore = useFichaStore()
 
 interface NivelClasse {
   id: number
@@ -316,7 +318,14 @@ const atualizarAtributo = debounce(async (atributo: any, novoValor: string) => {
   try {
     await fichaService.atualizarAtributoFicha(props.ficha.id, atributo.id, valor)
     atributo.valor = valor
-    // Emite evento para recarregar a ficha e recalcular perícias
+    
+    // Recarrega a ficha completa do backend para atualizar todas as perícias
+    await fichaStore.carregarFicha(props.ficha.id)
+    
+    // Recalcula todas as perícias localmente também
+    fichaStore.recalcularTodasPericias()
+    
+    // Emite evento para notificar componente pai
     emit('salvarRecursos')
   } catch (error) {
     console.error('Erro ao atualizar atributo:', error)
