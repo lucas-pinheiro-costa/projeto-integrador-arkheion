@@ -17,13 +17,13 @@ const isLoggedIn = computed(() => authStore.isLoggedIn)
 // Controle do modal de autenticação
 const authModalAberto = ref(false)
 
+
 function abrirAuthModal() {
-  console.log('🔓 App: Abrindo modal...')
   authModalAberto.value = true
 }
 
+
 function fecharAuthModal() {
-  console.log('🔒 App: Fechando modal...')
   authModalAberto.value = false
 }
 
@@ -31,34 +31,26 @@ function fecharAuthModal() {
 provide('openAuthModal', abrirAuthModal)
 
 onMounted(async () => {
-  console.log('🚀 App: Inicializando aplicação...')
   try {
-    // Se sua store for async, pode ser bom aguardar, mas não é obrigatório se for síncrono
     await authStore.initializeStore()
-
-    if (isLoggedIn.value) {
-      console.log('✅ App: Usuário já logado:', usuario.value?.username)
-    } else {
-      console.log('ℹ️ App: Usuário não logado')
-    }
   } catch (error) {
-    console.error('❌ App: Erro ao inicializar store:', error)
+    // erro ao inicializar store
   }
 })
 
+
 function onLoginSuccess() {
-  console.log('✅ App: Login/registro realizado com sucesso!')
   fecharAuthModal()
   authStore.refreshUserData()
 }
 
+
 async function onLogout() {
-  console.log('🚪 App: Fazendo logout...')
   await authStore.logout()
 }
 
+
 function onUserUpdated() {
-  console.log('🔄 App: Dados do usuário atualizados')
   authStore.refreshUserData()
 }
 </script>

@@ -78,6 +78,7 @@ function irParaPerfil() {
             class="px-4 py-2 rounded-md text-sm font-medium transition-colors"
             :class="isActive(link.to) ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'"
           >
+            <font-awesome-icon :icon="['fas', link.to === '/personagens' ? 'users' : 'flask']" class="w-4 opacity-70" />
             {{ link.label }}
           </RouterLink>
         </nav>
@@ -117,22 +118,23 @@ function irParaPerfil() {
 
               <nav v-if="isLoggedIn" class="flex flex-col gap-1">
                 <RouterLink
-                  to="/homebrew"
-                  @click="closeMobileMenu"
-                  class="px-3 py-3 rounded-lg text-sm font-medium transition-colors flex items-center gap-3 text-foreground"
-                  :class="isActive('/homebrew') ? 'bg-primary/10' : 'hover:bg-accent'"
-                >
-                  <font-awesome-icon :icon="['fas', 'flask']" class="w-4 opacity-70" />
-                  Homebrew
-                </RouterLink>
-                <RouterLink
                   to="/personagens"
                   @click="closeMobileMenu"
                   class="px-3 py-3 rounded-lg text-sm font-medium transition-colors flex items-center gap-3 text-foreground"
                   :class="isActive('/personagens') ? 'bg-primary/10' : 'hover:bg-accent'"
                 >
                   <font-awesome-icon :icon="['fas', 'users']" class="w-4 opacity-70" />
-                  Personagens
+                  Meus Personagens
+                </RouterLink>
+
+                <RouterLink
+                  to="/homebrew"
+                  @click="closeMobileMenu"
+                  class="px-3 py-3 rounded-lg text-sm font-medium transition-colors flex items-center gap-3 text-foreground"
+                  :class="isActive('/homebrew') ? 'bg-primary/10' : 'hover:bg-accent'"
+                >
+                  <font-awesome-icon :icon="['fas', 'flask']" class="w-4 opacity-70" />
+                  Minhas Homebrews
                 </RouterLink>
               </nav>
 

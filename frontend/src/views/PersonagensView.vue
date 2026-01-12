@@ -116,18 +116,21 @@ function fichasCriada(novaFicha: Ficha) {
   <div class="flex flex-col min-h-screen bg-background text-foreground">
 
     <div
-      class="relative overflow-hidden py-6 text-center shadow-md transition-colors duration-300"
+      class="relative overflow-hidden py-12 text-center shadow-md transition-colors duration-300"
       :class="isDark ? 'bg-wine-red' : 'bg-off-white'"
     >
       <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
       <div class="relative z-10 container mx-auto px-4 flex flex-col items-center">
-        <img :src="currentLogo" alt="Arkheion" class="h-10 drop-shadow-md" />
+        <img :src="currentLogo" alt="Arkheion" class="h-12 drop-shadow-md" />
         <h1
-          class="mt-2 text-lg font-bold font-title tracking-wide"
+          class="mt-3 text-2xl font-bold font-title tracking-wide"
           :class="isDark ? 'text-off-white' : 'text-wine-red'"
         >
           Meus Personagens
         </h1>
+        <p class="mt-2 text-sm max-w-lg mx-auto" :class="isDark ? 'text-off-white/80' : 'text-wine-red/80'">
+          Gerencie seus personagens de Tormenta 20 na sua taverna pessoal.
+        </p>
       </div>
     </div>
 

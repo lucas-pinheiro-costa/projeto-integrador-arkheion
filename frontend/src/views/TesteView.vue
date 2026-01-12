@@ -1,32 +1,56 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
-import FichaCard from '@/components/shared/utils/FichaCard.vue'
-import CriarFichaModal from '@/components/CriarFichaModal.vue'
-import BuscaAvancada from '@/components/shared/utils/BuscaAvancada.vue'
+import { ref, onMounted, onUnmounted, computed, reactive } from 'vue'
+import { Raca, Origem, Divindade, Classe, Habilidade, Ataque, OrigemHabilidade } from '@/models/core.model'
 import { fichaService } from '@/services/api.service'
-import type { Ficha } from '@/models/ficha.model'
-import type { FiltrosBuscaAvancada } from '@/models/filtros.model'
 
-// Logos (ajuste os caminhos se necessário)
+// Assets & Componentes
 import logomarca from '@/assets/logomarca.svg'
 import logomarcaEscuro from '@/assets/logomarca_escuro.svg'
+import HomebrewFormModal from '@/components/modais/HomebrewFormModal.vue'
+import HomebrewCreationCard from '@/components/shared/utils/HomebrewCreationCard.vue'
+import HomebrewManageCard from '@/components/shared/utils/HomebrewManageCard.vue'
+import AppButton from '@/components/shared/AppButton.vue'
 
 // Shadcn UI
-import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Card } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 
-const router = useRouter()
-
-const fichas = ref<Ficha[]>([])
-const termoBusca = ref('')
-const carregando = ref(false)
-const modalCriacaoAberto = ref(false)
-const mostrarBuscaAvancada = ref(false)
-const filtrosAtivos = ref<FiltrosBuscaAvancada | null>(null)
+// --- ESTADOS DE UI E TEMA ---
 const isDark = ref(false)
+const currentTab = ref('explicacao')
+const filtroTipo = ref('todos')
+const filtroTexto = ref('')
+const carregando = ref(false)
+const salvando = ref(false)
 
+// Estados do Modal
+const modalAberto = ref(false)
+const tipoModalAtual = ref<string | null>(null)
+const objetoEdicao = ref<any>({})
+
+// --- DADOS ---
+const meusHomebrews = reactive({
+  racas: [] as Raca[],
+  origens: [] as Origem[],
+  divindades: [] as Divindade[],
+  classes: [] as Classe[],
+  habilidades: [] as Habilidade[],
+  ataques: [] as Ataque[]
+})
+
+const dadosAuxiliares = reactive({
+  racas: [] as Raca[],
+  origens: [] as Origem[],
+  divindades: [] as Divindade[],
+  classes: [] as Classe[]
+})
+
+const notificacao = ref<{ tipo: 'success' | 'error', titulo: string, mensagem: string } | null>(null)
+
+// --- CONFIGURAÇÃO TEMA ---
 let observer: MutationObserver | null = null
 onMounted(() => {
   isDark.value = document.documentElement.classList.contains('dark')
@@ -35,179 +59,294 @@ onMounted(() => {
   })
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 
-  carregarFichas()
+  carregarDadosAuxiliares()
+  carregarMeusHomebrews()
 })
 onUnmounted(() => observer?.disconnect())
 
 const currentLogo = computed(() => isDark.value ? logomarcaEscuro : logomarca)
 
-const fichasFiltradas = computed(() => {
-  if (filtrosAtivos.value) return fichas.value
-  if (!termoBusca.value.trim()) return fichas.value
-  const termo = termoBusca.value.toLowerCase()
-  return fichas.value.filter((ficha) => ficha.nome.toLowerCase().includes(termo))
+// --- LÓGICA ---
+
+function mostrarNotificacao(tipo: 'success' | 'error', titulo: string, mensagem: string) {
+  notificacao.value = { tipo, titulo, mensagem }
+  setTimeout(() => { notificacao.value = null }, 5000)
+}
+
+function abrirModalCriacao(tipo: string) {
+  tipoModalAtual.value = tipo
+  // Resetar objeto para criação
+  switch(tipo) {
+    case 'raca': objetoEdicao.value = new Raca({ homebrew: true }); break;
+    case 'origem': objetoEdicao.value = new Origem({ homebrew: true }); break;
+    case 'divindade': objetoEdicao.value = new Divindade({ homebrew: true }); break;
+    case 'classe': objetoEdicao.value = new Classe({ homebrew: true }); break;
+    case 'habilidade': objetoEdicao.value = new Habilidade({ homebrew: true, origem: OrigemHabilidade.Geral }); break;
+    case 'ataque': objetoEdicao.value = new Ataque({ homebrew: true }); break;
+  }
+  modalAberto.value = true
+}
+
+// Função para abrir modal em modo de EDIÇÃO (Futuro)
+function editarHomebrew(item: any) {
+  // Por enquanto apenas reabre o modal de criação com os dados (simplificado)
+  // Idealmente você ajustaria o ID e o fluxo de update no service
+  console.log('Editando:', item)
+  tipoModalAtual.value = item.tipo
+  objetoEdicao.value = { ...item } // Clone simples
+  modalAberto.value = true
+}
+
+async function salvarItem(tipo: string) {
+  salvando.value = true
+  try {
+    const item = objetoEdicao.value
+    if (!item.nome?.trim()) throw new Error('O nome é obrigatório.')
+
+    // Aqui você diferenciaria Create de Update se o item tiver ID
+    let resultado
+    switch(tipo) {
+      case 'raca': resultado = await fichaService.criarRacaHomebrew(item); break;
+      case 'origem': resultado = await fichaService.criarOrigemHomebrew(item); break;
+      case 'divindade': resultado = await fichaService.criarDivindadeHomebrew(item); break;
+      case 'classe': resultado = await fichaService.criarClasseHomebrew(item); break;
+      case 'habilidade': resultado = await fichaService.criarHabilidadeHomebrew(item); break;
+      case 'ataque': resultado = await fichaService.criarAtaqueHomebrew(item); break;
+    }
+
+    mostrarNotificacao('success', 'Sucesso!', `Item "${item.nome}" salvo.`)
+    modalAberto.value = false
+    await carregarMeusHomebrews()
+
+  } catch (error: any) {
+    console.error(`Erro ao salvar ${tipo}:`, error)
+    mostrarNotificacao('error', 'Erro', error.message || 'Falha ao salvar item.')
+  } finally {
+    salvando.value = false
+  }
+}
+
+async function carregarMeusHomebrews() {
+  carregando.value = true
+  try {
+    const dados = await fichaService.obterDadosCriacao()
+    meusHomebrews.racas = dados.racas?.filter(r => r.homebrew) || []
+    meusHomebrews.origens = dados.origens?.filter(o => o.homebrew) || []
+    meusHomebrews.divindades = dados.divindades?.filter(d => d.homebrew) || []
+    meusHomebrews.classes = dados.classes?.filter(c => c.homebrew) || []
+    meusHomebrews.habilidades = []
+    meusHomebrews.ataques = []
+  } catch (e) {
+    console.error(e)
+  } finally {
+    carregando.value = false
+  }
+}
+
+async function carregarDadosAuxiliares() {
+  try {
+    const dados = await fichaService.obterDadosCriacao()
+    dadosAuxiliares.racas = dados.racas || []
+    dadosAuxiliares.origens = dados.origens || []
+    dadosAuxiliares.classes = dados.classes || []
+    dadosAuxiliares.divindades = dados.divindades || []
+  } catch (e) { console.error(e) }
+}
+
+const homebrewsFiltrados = computed(() => {
+  const lista = [
+    ...meusHomebrews.racas.map(i => ({ ...i, tipo: 'raca', label: 'Raça' })),
+    ...meusHomebrews.origens.map(i => ({ ...i, tipo: 'origem', label: 'Origem' })),
+    ...meusHomebrews.divindades.map(i => ({ ...i, tipo: 'divindade', label: 'Divindade' })),
+    ...meusHomebrews.classes.map(i => ({ ...i, tipo: 'classe', label: 'Classe' })),
+    ...meusHomebrews.habilidades.map(i => ({ ...i, tipo: 'habilidade', label: 'Habilidade' })),
+    ...meusHomebrews.ataques.map(i => ({ ...i, tipo: 'ataque', label: 'Ataque' })),
+  ]
+
+  return lista.filter(item => {
+    const matchTipo = filtroTipo.value === 'todos' || item.tipo === filtroTipo.value
+    const matchTexto = !filtroTexto.value ||
+      item.nome?.toLowerCase().includes(filtroTexto.value.toLowerCase()) ||
+      item.descricao?.toLowerCase().includes(filtroTexto.value.toLowerCase())
+    return matchTipo && matchTexto
+  })
 })
 
-async function carregarFichas() {
-  carregando.value = true
-  try {
-    fichas.value = await fichaService.listarTodas()
-  } catch (error) {
-    console.error('Erro ao carregar fichas:', error)
-  } finally {
-    carregando.value = false
-  }
+async function excluirHomebrew(item: any) {
+  if (!confirm(`Excluir "${item.nome}"?`)) return
+  mostrarNotificacao('success', 'Excluído', 'Item removido (simulação).')
 }
 
-function buscarFichas() {
-  filtrosAtivos.value = null
-}
-
-async function realizarBuscaAvancada(filtros: FiltrosBuscaAvancada) {
-  filtrosAtivos.value = filtros
-  carregando.value = true
-  try {
-    const temFiltrosAtivos = Object.values(filtros).some(valor => {
-      if (Array.isArray(valor)) return valor.length > 0
-      return valor !== undefined && valor !== null && valor !== ''
-    })
-
-    if (!temFiltrosAtivos) {
-      fichas.value = await fichaService.listarTodas()
-    } else {
-      fichas.value = await fichaService.buscarAvancada(filtros)
-    }
-  } catch (error) {
-    console.error('Erro ao realizar busca avançada:', error)
-  } finally {
-    carregando.value = false
-  }
-}
-
-async function excluirFicha(fichaId: number) {
-  try {
-    await fichaService.excluir(fichaId)
-    fichas.value = fichas.value.filter((f) => f.id !== fichaId)
-  } catch (error) {
-    console.error('Erro ao excluir ficha:', error)
-  }
-}
-
-function acessarFicha(fichaId: number) {
-  router.push(`/ficha/${fichaId}`)
-}
-
-function abrirModalCriacao() {
-  modalCriacaoAberto.value = true
-}
-
-function fecharModalCriacao() {
-  modalCriacaoAberto.value = false
-}
-
-function fichasCriada(novaFicha: Ficha) {
-  fichas.value.unshift(novaFicha)
-}
+const creationCards = [
+  { type: 'raca', label: 'Raças', icon: 'fa-users', desc: 'Crie novas espécies jogáveis.' },
+  { type: 'origem', label: 'Origens', icon: 'fa-map', desc: 'Novos backgrounds.' },
+  { type: 'divindade', label: 'Divindades', icon: 'fa-hands', desc: 'Novos deuses e crenças.' },
+  { type: 'classe', label: 'Classes', icon: 'fa-shield-alt', desc: 'Novas profissões.' },
+  { type: 'habilidade', label: 'Habilidades', icon: 'fa-magic', desc: 'Poderes customizados.' },
+  { type: 'ataque', label: 'Ataques', icon: 'fa-sword', desc: 'Técnicas de combate.' },
+]
 </script>
 
 <template>
   <div class="flex flex-col min-h-screen bg-background text-foreground">
 
     <div
-      class="relative overflow-hidden py-6 text-center shadow-md transition-colors duration-300"
+      class="relative overflow-hidden py-8 text-center shadow-md transition-colors duration-300"
       :class="isDark ? 'bg-wine-red' : 'bg-off-white'"
     >
       <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
       <div class="relative z-10 container mx-auto px-4 flex flex-col items-center">
         <img :src="currentLogo" alt="Arkheion" class="h-10 drop-shadow-md" />
-        <h1
-          class="mt-2 text-lg font-bold font-title tracking-wide"
-          :class="isDark ? 'text-off-white' : 'text-wine-red'"
-        >
-          Meus Personagens
+        <h1 class="mt-2 text-xl font-bold font-title tracking-wide" :class="isDark ? 'text-off-white' : 'text-wine-red'">
+          Laboratório Homebrew
         </h1>
       </div>
     </div>
 
+    <div v-if="notificacao" class="fixed top-20 right-4 z-50 w-full max-w-sm animate-in slide-in-from-right duration-300">
+      <Alert :variant="notificacao.tipo === 'error' ? 'destructive' : 'default'"
+             :class="notificacao.tipo === 'success' ? 'border-moss-green text-moss-green bg-white dark:bg-zinc-950' : ''">
+        <font-awesome-icon :icon="notificacao.tipo === 'error' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-check-circle'" />
+        <AlertTitle class="ml-2">{{ notificacao.titulo }}</AlertTitle>
+        <AlertDescription class="ml-2">{{ notificacao.mensagem }}</AlertDescription>
+      </Alert>
+    </div>
+
     <section class="flex-1 py-6 px-4 sm:px-6">
-      <div class="container mx-auto max-w-7xl space-y-4">
+      <div class="container mx-auto max-w-7xl">
 
-        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <Tabs v-model="currentTab" class="w-full space-y-6">
 
-          <div class="flex flex-1 gap-2 md:max-w-xl">
-            <Button
-                variant="outline"
-                @click="mostrarBuscaAvancada = !mostrarBuscaAvancada"
-                :class="mostrarBuscaAvancada ? 'bg-muted' : ''"
-                title="Filtros Avançados"
-             >
-                <font-awesome-icon icon="fa-solid fa-filter" />
-                Filtros Avançados
-             </Button>
+          <TabsList class="grid w-full grid-cols-3 max-w-md mx-auto">
+            <TabsTrigger value="explicacao">O que é?</TabsTrigger>
+            <TabsTrigger value="criar">Criar Conteúdo</TabsTrigger>
+            <TabsTrigger value="gerenciar">Gerenciar</TabsTrigger>
+          </TabsList>
 
-            <form @submit.prevent="buscarFichas" class="flex w-full gap-2 relative">
-                <Input
-                  v-model="termoBusca"
-                  type="text"
-                  placeholder="Buscar personagem..."
-                  class="w-full"
-                />
-                <Button type="submit" variant="secondary" class="shrink-0">
-                  <font-awesome-icon icon="fa-solid fa-search" />
-                  Buscar
-                </Button>
-             </form>
-          </div>
+          <TabsContent value="explicacao" class="animate-in fade-in slide-in-from-bottom-2 duration-500">
+            <div class="grid md:grid-cols-5 gap-8 items-start max-w-6xl mx-auto">
+              <div class="md:col-span-3 space-y-6 pt-4">
+                <h2 class="text-2xl font-bold text-wine-red dark:text-off-white">Liberte sua Criatividade</h2>
+                <p class="text-muted-foreground leading-relaxed text-justify">
+                  <strong>Homebrew</strong> é o coração pulsante da comunidade de RPG. O sistema oficial de Tormenta 20 é vasto, mas a sua imaginação é infinita.
+                </p>
+                <p class="text-muted-foreground leading-relaxed text-justify">
+                  Aqui você pode materializar aquela raça exótica da sua lore, criar divindades esquecidas ou inventar estilos de luta únicos.
+                </p>
+                <Alert class="bg-mustard/10 border-mustard text-dark-brown dark:text-off-white shadow-sm mt-4">
+                  <font-awesome-icon icon="fa-solid fa-triangle-exclamation" class="text-mustard" />
+                  <AlertTitle class="ml-2 font-bold text-sm">Atenção, Mestre!</AlertTitle>
+                  <AlertDescription class="ml-2 text-xs">
+                    Conteúdos homebrew podem desbalancear o jogo. Sempre converse com seu mestre antes de usar em campanha.
+                  </AlertDescription>
+                </Alert>
+              </div>
 
-          <Button
-            @click="abrirModalCriacao"
-            class="bg-bright-red hover:bg-bright-red/90 text-white gap-2 shadow-sm"
-          >
-            <font-awesome-icon icon="fa-solid fa-plus" />
-            Criar Novo Personagem
-          </Button>
-        </div>
+              <div class="md:col-span-2">
+                <Card class="bg-muted/30 border-none shadow-sm h-full">
+                  <CardHeader class="pb-2 text-center">
+                    <CardTitle class="text-lg text-wine-red dark:text-off-white">O que você pode criar?</CardTitle>
+                  </CardHeader>
+                  <CardContent class="pt-4">
+                    <ul class="grid grid-cols-2 gap-y-4 gap-x-2 text-sm">
+                      <li v-for="item in creationCards" :key="item.type" class="flex items-center gap-2 text-muted-foreground">
+                        <div class="w-6 text-center">
+                            <font-awesome-icon :icon="['fas', item.icon]" class="text-wine-red dark:text-off-white" />
+                        </div>
+                        {{ item.label }}
+                      </li>
+                    </ul>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </TabsContent>
 
-        <div v-if="mostrarBuscaAvancada" class="animate-in fade-in slide-in-from-top-2 duration-200">
-           <Card class="p-4 border-muted">
-             <BuscaAvancada @busca="realizarBuscaAvancada" />
-           </Card>
-        </div>
+          <TabsContent value="criar" class="animate-in fade-in slide-in-from-bottom-2 duration-500">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              <HomebrewCreationCard
+                v-for="card in creationCards"
+                :key="card.type"
+                :type="card.type"
+                :label="card.label"
+                :icon="card.icon"
+                :description="card.desc"
+                @click="abrirModalCriacao"
+              />
+            </div>
+          </TabsContent>
 
-        <div v-if="carregando" class="flex flex-col items-center justify-center py-20 space-y-4">
-          <font-awesome-icon icon="fa-solid fa-spinner" spin class="h-8 w-8 text-wine-red dark:text-off-white" />
-          <p class="text-sm text-muted-foreground">Consultando os arquivos...</p>
-        </div>
+          <TabsContent value="gerenciar" class="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
 
-        <div v-else-if="fichasFiltradas.length > 0" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 pt-2">
-          <FichaCard
-            v-for="ficha in fichasFiltradas"
-            :key="ficha.id"
-            :ficha="ficha"
-            @excluir="excluirFicha"
-            @acessar="acessarFicha"
-          />
-        </div>
+            <Card class="p-4 bg-muted/20">
+              <div class="flex flex-col md:flex-row gap-4">
+                <div class="w-full md:w-1/3">
+                  <Label class="mb-2 block text-xs font-semibold">Tipo</Label>
+                  <div class="relative">
+                    <select
+                      v-model="filtroTipo"
+                      class="flex h-9 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 appearance-none"
+                    >
+                      <option value="todos">Todos</option>
+                      <option value="raca">Raças</option>
+                      <option value="origem">Origens</option>
+                      <option value="classe">Classes</option>
+                      <option value="divindade">Divindades</option>
+                      <option value="habilidade">Habilidades</option>
+                      <option value="ataque">Ataques</option>
+                    </select>
+                    <font-awesome-icon icon="fa-solid fa-chevron-down" class="absolute right-3 top-3 text-muted-foreground pointer-events-none text-xs"/>
+                  </div>
+                </div>
+                <div class="w-full md:w-2/3">
+                  <Label class="mb-2 block text-xs font-semibold">Buscar</Label>
+                  <Input v-model="filtroTexto" placeholder="Nome do homebrew..." class="h-9" />
+                </div>
+              </div>
+            </Card>
 
-        <div v-else class="flex flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center animate-in fade-in-50 mt-4">
-          <div class="flex h-12 w-12 items-center justify-center rounded-full bg-muted mb-4">
-            <font-awesome-icon icon="fa-solid fa-scroll" class="h-5 w-5 text-muted-foreground" />
-          </div>
-          <h3 class="text-lg font-semibold">Nenhum personagem encontrado</h3>
-          <p class="text-sm text-muted-foreground max-w-sm mx-auto mt-1 mb-4">
-            {{ termoBusca ? `Sem resultados para "${termoBusca}".` : "Sua taverna está vazia." }}
-          </p>
-          <Button v-if="!termoBusca" @click="abrirModalCriacao" variant="outline">
-            Criar Primeiro Personagem
-          </Button>
-        </div>
+            <div v-if="carregando" class="py-12 text-center">
+              <font-awesome-icon icon="fa-solid fa-spinner" spin class="h-6 w-6 text-wine-red dark:text-off-white"/>
+              <p class="text-muted-foreground mt-2 text-sm">Carregando grimório...</p>
+            </div>
 
-        <CriarFichaModal
-          :isOpen="modalCriacaoAberto"
-          @close="fecharModalCriacao"
-          @criada="fichasCriada"
-        />
+            <div v-else-if="homebrewsFiltrados.length === 0" class="flex flex-col items-center justify-center py-16 border border-dashed rounded-lg">
+              <div class="h-12 w-12 rounded-full bg-muted flex items-center justify-center mb-3">
+                <font-awesome-icon icon="fa-solid fa-ghost" class="h-6 w-6 text-muted-foreground"/>
+              </div>
+              <h3 class="text-base font-bold">Nada por aqui</h3>
+              <p class="text-muted-foreground text-sm">Nenhum homebrew encontrado com esses filtros.</p>
+              <AppButton variant="tertiary" class="mt-4" @click="currentTab = 'criar'">Criar Agora</AppButton>
+            </div>
+
+            <div v-else class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              <HomebrewManageCard
+                v-for="item in homebrewsFiltrados"
+                :key="`${item.tipo}-${item.id}`"
+                :item="item"
+                @edit="editarHomebrew"
+                @delete="excluirHomebrew"
+              />
+            </div>
+
+          </TabsContent>
+        </Tabs>
       </div>
     </section>
+
+    <HomebrewFormModal
+      :is-open="modalAberto"
+      :type="tipoModalAtual as any"
+      v-model="objetoEdicao"
+      :loading="salvando"
+      :racas="dadosAuxiliares.racas"
+      :classes="dadosAuxiliares.classes"
+      :origens="dadosAuxiliares.origens"
+      :divindades="dadosAuxiliares.divindades"
+      @update:is-open="modalAberto = $event"
+      @close="modalAberto = false"
+      @save="salvarItem"
+    />
+
   </div>
 </template>
