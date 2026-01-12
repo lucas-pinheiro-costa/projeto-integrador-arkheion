@@ -6,7 +6,7 @@ import { useAuthStore } from './stores/auth.store'
 // Componentes shared (Tailwind/shadcn)
 import Header from './components/shared/Header.vue'
 import Footer from './components/shared/Footer.vue'
-import AuthModal from './components/AuthModal.vue'
+import AuthModal from './components/modais/AuthModal.vue' // Verifique se o caminho está correto
 
 const authStore = useAuthStore()
 
@@ -14,26 +14,27 @@ const authStore = useAuthStore()
 const usuario = computed(() => authStore.user)
 const isLoggedIn = computed(() => authStore.isLoggedIn)
 
-// Controle do modal de autenticação (centralizado no App)
+// Controle do modal de autenticação
 const authModalAberto = ref(false)
 
 function abrirAuthModal() {
+  console.log('🔓 App: Abrindo modal...')
   authModalAberto.value = true
 }
 
 function fecharAuthModal() {
+  console.log('🔒 App: Fechando modal...')
   authModalAberto.value = false
 }
 
-// Provide para componentes filhos poderem abrir o modal
+// Provide para componentes filhos
 provide('openAuthModal', abrirAuthModal)
 
-onMounted(() => {
+onMounted(async () => {
   console.log('🚀 App: Inicializando aplicação...')
-
-  // A store já inicializa automaticamente com dados do localStorage
   try {
-    authStore.initializeStore()
+    // Se sua store for async, pode ser bom aguardar, mas não é obrigatório se for síncrono
+    await authStore.initializeStore()
 
     if (isLoggedIn.value) {
       console.log('✅ App: Usuário já logado:', usuario.value?.username)
@@ -64,7 +65,6 @@ function onUserUpdated() {
 
 <template>
   <div class="flex flex-col min-h-screen">
-    <!-- Header novo (Tailwind/shadcn) -->
     <Header
       :isLoggedIn="isLoggedIn"
       @logout="onLogout"
@@ -73,19 +73,16 @@ function onUserUpdated() {
       @openAuthModal="abrirAuthModal"
     />
 
-    <!-- Conteúdo principal -->
     <main class="flex-1">
       <RouterView />
     </main>
 
-    <!-- Footer novo (Tailwind/shadcn) -->
     <Footer />
 
-    <!-- Modal de Autenticação (fora do Header para sobrepor corretamente) -->
-    <AuthModal 
-      :isOpen="authModalAberto" 
-      @close="fecharAuthModal" 
-      @loginSuccess="onLoginSuccess" 
+    <AuthModal
+      :isOpen="authModalAberto"
+      @close="fecharAuthModal"
+      @loginSuccess="onLoginSuccess"
     />
   </div>
 </template>

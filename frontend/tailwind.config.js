@@ -1,6 +1,9 @@
 /** @type {import('tailwindcss').Config} */
+
+import animate from 'tailwindcss-animate'
+
 export default {
-  darkMode: ['class', 'class'],
+  darkMode: ['class'],
   content: [
     './index.html',
     './src/**/*.{vue,js,ts,jsx,tsx}',
@@ -94,5 +97,5 @@ export default {
   		}
   	}
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [animate],
 }

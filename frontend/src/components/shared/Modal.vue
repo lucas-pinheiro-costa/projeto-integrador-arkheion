@@ -19,6 +19,8 @@
 </template>
 
 <script setup lang="ts">
+// ESSE MODAL É ANTIGO, USAR O MODAL DO SHADCN-VUE PARA NOVOS MODAIS
+
 import { computed, watch } from 'vue';
 
 const props = defineProps({
@@ -51,7 +53,6 @@ const modalSizeClass = computed(() => {
 const emit = defineEmits(['close']);
 
 function close() {
-  console.log('Modal: fechando via botão de fechar');
   emit('close');
 }
 

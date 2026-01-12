@@ -10,7 +10,7 @@ import logomarcaEscuro from '@/assets/logomarca_escuro.svg'
 
 // Componentes do Projeto
 import CriarFichaModal from '@/components/CriarFichaModal.vue'
-import AuthModal from '@/components/AuthModal.vue'
+import AuthModal from '@/components/modais/AuthModal.vue'
 
 // Componentes Shadcn UI
 import { Button } from '@/components/ui/button'
@@ -48,12 +48,10 @@ function abrirModalCriacao() { modalCriacaoAberto.value = true }
 function fecharModalCriacao() { modalCriacaoAberto.value = false }
 
 function fichasCriada(novaFicha: Ficha) {
-  console.log('Nova ficha criada:', novaFicha)
   fecharModalCriacao()
 }
 
 function onLoginSuccess() {
-  console.log('✅ HomeView: Login/registro realizado com sucesso!')
   fecharAuthModal()
   authStore.refreshUserData()
 }
@@ -122,8 +120,9 @@ function onLoginSuccess() {
           <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
             <RouterLink to="/personagens">
               <Button
+                variant="outline"
                 size="lg"
-                class="w-full sm:w-auto h-14 px-8 text-lg rounded-full bg-bright-red hover:bg-bright-red/90 text-white shadow-md hover:scale-105 transition-transform gap-2"
+                class="w-full sm:w-auto h-14 px-8 text-lg border-wine-red dark:border-off-white text-wine-red dark:text-off-white hover:bg-wine-red hover:text-white shadow-md hover:scale-105 transition-transform gap-2"
               >
                 <font-awesome-icon icon="fa-solid fa-scroll" />
                 Ver Minhas Fichas
@@ -131,10 +130,9 @@ function onLoginSuccess() {
             </RouterLink>
 
             <Button
-              variant="outline"
               size="lg"
               @click="abrirModalCriacao"
-              class="w-full sm:w-auto h-14 px-8 text-lg rounded-full border-wine-red dark:border-off-white text-wine-red dark:text-off-white hover:bg-wine-red hover:text-white shadow-md hover:scale-105 transition-transform gap-2"
+              class="w-full sm:w-auto h-14 px-8 text-lg bg-bright-red hover:bg-bright-red/90 text-white shadow-md hover:scale-105 transition-transform gap-2"
             >
               <font-awesome-icon icon="fa-solid fa-plus" />
               Criar Nova Ficha

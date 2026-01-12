@@ -1,279 +1,242 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted } from 'vue'
-import { RouterLink } from 'vue-router'
+import { ref, computed, reactive, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '@/stores/auth.store'
-import type { Ficha } from '@/models/ficha.model'
+import authService from '@/services/auth.service'
 
 // Logos
 import logomarca from '@/assets/logomarca.svg'
 import logomarcaEscuro from '@/assets/logomarca_escuro.svg'
 
-// Componentes do Projeto
-import CriarFichaModal from '@/components/CriarFichaModal.vue'
-import AuthModal from '@/components/AuthModal.vue'
-
-// Componentes Shadcn UI (Baseado na sua lista de arquivos)
+// Shadcn UI
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
+import { Separator } from '@/components/ui/separator'
 
 const authStore = useAuthStore()
-const isLoggedIn = computed(() => authStore.isLoggedIn)
 const usuario = computed(() => authStore.user)
 
-// Controle de Modais
-const modalCriacaoAberto = ref(false)
-const authModalAberto = ref(false)
+// Estados
+const isEditing = ref(false)
+const salvando = ref(false)
+const erro = ref('')
+const sucesso = ref('')
 const isDark = ref(false)
 
-// Observar mudanças de tema
-let observer: MutationObserver | null = null
+// Formulário
+const form = reactive({
+  first_name: '',
+  last_name: '',
+  username: '',
+  email: ''
+})
 
+// --- Configuração de Tema ---
+let observer: MutationObserver | null = null
 onMounted(() => {
   isDark.value = document.documentElement.classList.contains('dark')
   observer = new MutationObserver(() => {
     isDark.value = document.documentElement.classList.contains('dark')
   })
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-})
 
+  resetForm()
+})
 onUnmounted(() => observer?.disconnect())
 
 const currentLogo = computed(() => isDark.value ? logomarcaEscuro : logomarca)
 
-function abrirModalLogin() { authModalAberto.value = true }
-function fecharAuthModal() { authModalAberto.value = false }
-function abrirModalCriacao() { modalCriacaoAberto.value = true }
-function fecharModalCriacao() { modalCriacaoAberto.value = false }
-
-function fichasCriada(novaFicha: Ficha) {
-  console.log('Nova ficha criada:', novaFicha)
-  fecharModalCriacao()
+// --- Lógica ---
+function resetForm() {
+  if (usuario.value) {
+    form.first_name = usuario.value.first_name || ''
+    form.last_name = usuario.value.last_name || ''
+    form.username = usuario.value.username || ''
+    form.email = usuario.value.email || ''
+  }
 }
 
-function onLoginSuccess() {
-  console.log('✅ HomeView: Login/registro realizado com sucesso!')
-  fecharAuthModal()
-  authStore.refreshUserData()
+function toggleEdit() {
+  if (isEditing.value) {
+    resetForm()
+    erro.value = ''
+    sucesso.value = ''
+  }
+  isEditing.value = !isEditing.value
+}
+
+async function salvarPerfil() {
+  salvando.value = true
+  erro.value = ''
+  sucesso.value = ''
+
+  try {
+    await authService.updateProfile({
+      first_name: form.first_name,
+      last_name: form.last_name,
+      email: form.email
+    })
+    await authStore.refreshUserData()
+
+    sucesso.value = 'Perfil atualizado com sucesso!'
+    isEditing.value = false
+
+  } catch (err: any) {
+    erro.value = err.message || 'Erro ao atualizar perfil.'
+  } finally {
+    salvando.value = false
+  }
 }
 </script>
 
 <template>
   <div class="flex flex-col min-h-screen bg-background text-foreground">
 
-    <div class="relative overflow-hidden bg-bright-red dark:bg-wine-red py-24 text-center shadow-lg">
+    <div
+      class="relative overflow-hidden py-10 text-center shadow-md transition-colors duration-300"
+      :class="isDark ? 'bg-wine-red' : 'bg-off-white'"
+    >
       <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
-
-      <div class="relative z-10 container mx-auto px-4">
-        <img
-          :src="currentLogo"
-          alt="Arkheion"
-          class="h-20 sm:h-28 mx-auto drop-shadow-md"
-        />
-        <p class="mt-6 text-xl text-off-white/90 font-medium sm:text-2xl max-w-2xl mx-auto">
-          Nunca foi tão fácil jogar Tormenta20!
-        </p>
+      <div class="relative z-10 container mx-auto px-4 flex flex-col items-center">
+        <img :src="currentLogo" alt="Arkheion" class="h-12 drop-shadow-md" />
+        <h1
+          class="mt-3 text-xl font-bold font-title tracking-wide"
+          :class="isDark ? 'text-off-white' : 'text-wine-red'"
+        >
+          Minha Guilda Pessoal
+        </h1>
       </div>
     </div>
 
-    <section class="py-16">
-      <div class="container mx-auto px-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+    <section class="flex-1 py-8 px-4 sm:px-6">
+      <div class="container mx-auto max-w-3xl">
 
-          <div class="space-y-6">
-            <div class="space-y-2">
-              <h2 class="text-3xl font-bold tracking-tight text-wine-red">O que é Tormenta 20?</h2>
-              <div class="h-1 w-20 bg-mustard rounded-full"></div>
+        <Card class="border-t-4 border-t-wine-red shadow-lg overflow-hidden">
+
+          <CardHeader class="pb-6 border-b border-border/50 bg-muted/20 px-6 sm:px-8">
+            <div class="flex items-center gap-5">
+              <div class="h-14 w-14 rounded-full bg-wine-red/10 flex-shrink-0 flex items-center justify-center text-wine-red dark:text-off-white text-2xl shadow-sm border border-wine-red/20 dark:border-off-white/20">
+                <font-awesome-icon icon="fa-solid fa-user" />
+              </div>
+              <div class="space-y-1 text-left">
+                <CardTitle class="text-2xl font-bold text-wine-red dark:text-off-white">Perfil do Usuário</CardTitle>
+                <CardDescription class="text-base">Gerencie suas informações de acesso e identidade.</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+
+          <CardContent class="space-y-8 pt-8 px-6 sm:px-10">
+
+            <div v-if="erro" class="animate-in fade-in slide-in-from-top-2">
+              <Alert variant="destructive">
+                <font-awesome-icon icon="fa-solid fa-circle-exclamation" class="h-4 w-4" />
+                <AlertTitle class="ml-2">Erro</AlertTitle>
+                <AlertDescription class="ml-2">{{ erro }}</AlertDescription>
+              </Alert>
+            </div>
+            <div v-if="sucesso" class="animate-in fade-in slide-in-from-top-2">
+              <Alert class="border-moss-green text-moss-green bg-moss-green/10">
+                <font-awesome-icon icon="fa-solid fa-check-circle" class="h-4 w-4" />
+                <AlertTitle class="ml-2">Sucesso</AlertTitle>
+                <AlertDescription class="ml-2">{{ sucesso }}</AlertDescription>
+              </Alert>
             </div>
 
-            <p class="text-lg text-muted-foreground leading-relaxed">
-              <strong>Tormenta 20</strong> é o maior RPG do Brasil, criado pela
-              <span class="font-semibold text-primary">Jambô Editora</span>. O sistema utiliza dados de 20 lados (d20) e oferece uma experiência completa em <strong>Arton</strong>, um mundo de problemas, heróis e deuses.
-            </p>
+            <form @submit.prevent="salvarPerfil">
+              <div class="flex flex-col gap-7">
 
-            <Alert class="bg-primary/5 border-primary/20 text-primary">
-              <font-awesome-icon icon="fa-solid fa-dragon" class="h-4 w-4" />
-              <AlertTitle class="font-bold ml-2">Ideal para:</AlertTitle>
-              <AlertDescription class="ml-2">
-                Iniciantes e veteranos que buscam aventuras épicas em um universo brasileiro rico em detalhes!
-              </AlertDescription>
-            </Alert>
-          </div>
-
-          <Card class="bg-muted/30 border-none shadow-sm">
-            <CardHeader class="text-center pb-2">
-              <CardTitle class="text-xl">Destaques do Sistema</CardTitle>
-            </CardHeader>
-            <CardContent class="grid grid-cols-2 gap-6 pt-6">
-
-              <div class="flex flex-col items-center text-center space-y-2">
-                <div class="p-3 bg-card rounded-full shadow-sm border border-border text-wine-red dark:text-light-pink">
-                  <font-awesome-icon icon="fa-solid fa-users" class="h-6 w-6" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div class="space-y-2">
+                    <Label for="first_name" class="font-semibold text-foreground/90">Nome</Label>
+                    <Input id="first_name" v-model="form.first_name" :disabled="!isEditing" placeholder="Seu nome" class="bg-background h-11" />
+                  </div>
+                  <div class="space-y-2">
+                    <Label for="last_name" class="font-semibold text-foreground/90">Sobrenome</Label>
+                    <Input id="last_name" v-model="form.last_name" :disabled="!isEditing" placeholder="Seu sobrenome" class="bg-background h-11" />
+                  </div>
                 </div>
-                <div>
-                  <p class="font-bold text-foreground">Raças & Classes</p>
-                  <Badge variant="outline" class="text-[10px]">Balanceado</Badge>
+
+                <Separator class="opacity-50" />
+
+                <div class="space-y-2">
+                  <div class="flex items-center gap-2">
+                    <font-awesome-icon icon="fa-solid fa-lock" class="text-wine-red dark:text-off-white h-4 w-4 transition-colors duration-200" />
+                    <Label for="username" class="font-semibold text-foreground/90">Nome de Usuário</Label>
+                  </div>
+
+                  <Input id="username" v-model="form.username" disabled class="bg-muted h-11" />
+
+                  <p v-if="isEditing" class="text-sm text-muted-foreground animate-in fade-in slide-in-from-top-1">
+                    O nome de usuário é sua identidade única e não pode ser alterado.
+                  </p>
                 </div>
+
+                <div class="space-y-2">
+                  <div class="flex items-center gap-2">
+                    <font-awesome-icon icon="fa-solid fa-envelope" class="text-wine-red dark:text-off-white h-4 w-4 transition-colors duration-200" />
+                    <Label for="email" class="font-semibold text-foreground/90">Email</Label>
+                  </div>
+
+                  <Input id="email" v-model="form.email" :disabled="!isEditing" type="email" class="bg-background h-11" placeholder="seu@email.com" />
+                </div>
+
+                <div class="space-y-2">
+                  <div class="flex items-center gap-2">
+                     <font-awesome-icon icon="fa-solid fa-key" class="text-wine-red dark:text-off-white h-4 w-4 transition-colors duration-200" />
+                     <Label class="font-semibold text-foreground/90">Senha</Label>
+                  </div>
+
+                  <Input value="********" disabled class="bg-muted tracking-widest font-bold h-11 text-lg" />
+
+                  <p v-if="isEditing" class="text-sm text-muted-foreground animate-in fade-in slide-in-from-top-1">
+                    Para alterar sua senha, use a opção "Esqueci minha senha" na tela de login.
+                  </p>
+                </div>
+
               </div>
+            </form>
+          </CardContent>
 
-              <div class="flex flex-col items-center text-center space-y-2">
-                <div class="p-3 bg-card rounded-full shadow-sm border border-border text-dark-brown dark:text-light-pink">
-                  <font-awesome-icon icon="fa-solid fa-wand-magic-sparkles" class="h-6 w-6" />
-                </div>
-                <div>
-                  <p class="font-bold text-foreground">Poderes</p>
-                  <Badge variant="outline" class="text-[10px]">Customizável</Badge>
-                </div>
-              </div>
-
-              <div class="flex flex-col items-center text-center space-y-2">
-                <div class="p-3 bg-card rounded-full shadow-sm border border-border text-wine-red dark:text-light-pink">
-                  <font-awesome-icon icon="fa-solid fa-dice-d20" class="h-6 w-6" />
-                </div>
-                <div>
-                  <p class="font-bold text-foreground">Sistema d20</p>
-                  <Badge variant="outline" class="text-[10px]">Clássico</Badge>
-                </div>
-              </div>
-
-              <div class="flex flex-col items-center text-center space-y-2">
-                <div class="p-3 bg-card rounded-full shadow-sm border border-border text-dark-brown dark:text-light-pink">
-                  <font-awesome-icon icon="fa-solid fa-globe-americas" class="h-6 w-6" />
-                </div>
-                <div>
-                  <p class="font-bold text-foreground">Lore Rica</p>
-                  <Badge variant="outline" class="text-[10px]">Imersivo</Badge>
-                </div>
-              </div>
-
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </section>
-
-    <section class="py-20 bg-muted/50 border-y border-border">
-      <div class="container mx-auto px-4 text-center">
-
-        <div v-if="!isLoggedIn" class="space-y-8 animate-in slide-in-from-bottom-4 duration-700">
-          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl text-wine-red">
-            Comece sua Jornada em Arton!
-          </h2>
-          <p class="text-lg text-muted-foreground max-w-xl mx-auto">
-            Crie sua conta gratuitamente e monte sua ficha em minutos.
-          </p>
-
-          <Button
-            size="lg"
-            @click="abrirModalLogin"
-            class="h-14 px-8 text-lg rounded-full shadow-lg transition-transform hover:scale-105 gap-2"
-          >
-            <font-awesome-icon icon="fa-solid fa-right-to-bracket" />
-            Entrar / Criar Conta
-          </Button>
-
-          <div class="flex justify-center gap-6 text-sm font-medium text-muted-foreground mt-4">
-            <span class="flex items-center gap-1">
-              <font-awesome-icon icon="fa-solid fa-check" class="text-moss-green"/> 100% Gratuito
-            </span>
-            <span class="flex items-center gap-1">
-              <font-awesome-icon icon="fa-solid fa-shield-halved" class="text-moss-green"/> Dados Seguros
-            </span>
-          </div>
-        </div>
-
-        <div v-else class="space-y-8 animate-in slide-in-from-bottom-4 duration-700">
-          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl text-wine-red">
-            Bem-vindo de volta, {{ usuario?.username || 'Aventureiro' }}!
-          </h2>
-          <p class="text-lg text-muted-foreground">
-            Sua lenda continua. O que vamos fazer hoje?
-          </p>
-
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <RouterLink to="/personagens">
-              <Button
-                size="lg"
-                class="w-full sm:w-auto h-14 px-8 text-lg rounded-full bg-moss-green hover:bg-moss-green/90 text-white shadow-md hover:scale-105 transition-transform gap-2"
-              >
-                <font-awesome-icon icon="fa-solid fa-scroll" />
-                Ver Minhas Fichas
-              </Button>
-            </RouterLink>
+          <CardFooter class="flex flex-col-reverse sm:flex-row justify-end gap-4 bg-muted/30 border-t border-border py-5 px-6 sm:px-10">
 
             <Button
-              variant="outline"
+              v-if="!isEditing"
+              @click="toggleEdit"
               size="lg"
-              @click="abrirModalCriacao"
-              class="w-full sm:w-auto h-14 px-8 text-lg rounded-full border-wine-red text-wine-red hover:bg-wine-red hover:text-white shadow-md hover:scale-105 transition-transform gap-2"
+              class="w-full sm:w-auto bg-wine-red hover:bg-wine-red/90 text-white gap-3 shadow-sm text-base"
             >
-              <font-awesome-icon icon="fa-solid fa-plus" />
-              Criar Nova Ficha
+              <font-awesome-icon icon="fa-solid fa-pen-to-square" />
+              Editar Informações
             </Button>
-          </div>
-        </div>
+
+            <template v-else>
+              <Button
+                variant="ghost"
+                size="lg"
+                @click="toggleEdit"
+                class="w-full sm:w-auto text-base"
+                :disabled="salvando"
+              >
+                Cancelar
+              </Button>
+              <Button
+                @click="salvarPerfil"
+                size="lg"
+                :disabled="salvando"
+                class="w-full sm:w-auto bg-moss-green hover:bg-moss-green/90 text-white gap-3 shadow-sm text-base"
+              >
+                <font-awesome-icon v-if="salvando" icon="fa-solid fa-spinner" spin />
+                <font-awesome-icon v-else icon="fa-solid fa-floppy-disk" />
+                {{ salvando ? 'Salvando...' : 'Salvar Alterações' }}
+              </Button>
+            </template>
+
+          </CardFooter>
+        </Card>
 
       </div>
     </section>
-
-    <section class="py-20 bg-background">
-      <div class="container mx-auto px-6">
-        <div class="text-center mb-12">
-          <h2 class="text-3xl font-bold tracking-tight text-foreground">Ferramentas do Arkheion</h2>
-          <p class="text-muted-foreground mt-2">Tudo o que você precisa para gerenciar seus personagens.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <Card class="hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg border-t-4 border-t-wine-red">
-            <CardHeader class="text-center">
-              <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <font-awesome-icon icon="fa-solid fa-user-circle" class="h-7 w-7" />
-              </div>
-              <CardTitle>Construtor de Fichas</CardTitle>
-            </CardHeader>
-            <CardContent class="text-center text-muted-foreground text-sm">
-              Crie personagens passo a passo, escolhendo raças, classes e origens conforme o livro oficial.
-            </CardContent>
-          </Card>
-
-          <Card class="hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg border-t-4 border-t-mustard">
-            <CardHeader class="text-center">
-              <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-mustard/20 text-mustard-foreground">
-                <font-awesome-icon icon="fa-solid fa-dice-d20" class="h-7 w-7 text-dark-brown" />
-              </div>
-              <CardTitle>Rolagens Automáticas</CardTitle>
-            </CardHeader>
-            <CardContent class="text-center text-muted-foreground text-sm">
-              Clique em suas perícias e ataques para rolar os dados automaticamente com todos os bônus calculados.
-            </CardContent>
-          </Card>
-
-          <Card class="hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg border-t-4 border-t-moss-green">
-            <CardHeader class="text-center">
-              <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-moss-green/10 text-moss-green">
-                <font-awesome-icon icon="fa-solid fa-box-archive" class="h-7 w-7" />
-              </div>
-              <CardTitle>Inventário & Magias</CardTitle>
-            </CardHeader>
-            <CardContent class="text-center text-muted-foreground text-sm">
-              Gerencie seus itens, tesouros e grimório de magias de forma organizada e fácil de acessar.
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </section>
-
-    <AuthModal
-      :isOpen="authModalAberto"
-      @close="fecharAuthModal"
-      @loginSuccess="onLoginSuccess"
-    />
-
-    <CriarFichaModal
-      :isOpen="modalCriacaoAberto"
-      @close="fecharModalCriacao"
-      @criada="fichasCriada"
-    />
   </div>
 </template>

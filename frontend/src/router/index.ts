@@ -16,6 +16,12 @@ const router = createRouter({
       component: () => import('../views/TesteView.vue'),
     },
     {
+      path: '/perfil',
+      name: 'perfil',
+      component: () => import('../views/ProfileView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/homebrew',
       name: 'homebrew',
       component: () => import('../views/HomebrewView.vue'),

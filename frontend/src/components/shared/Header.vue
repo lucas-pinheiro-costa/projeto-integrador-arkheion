@@ -1,22 +1,37 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth.store'
+
+// Componentes UI
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { useAuthStore } from '@/stores/auth.store'
 
+// Nosso componente UserMenu (Desktop)
+import UserMenu from '@/components/shared/utils/UserMenu.vue'
+
+// Assets
 import logomarca from '@/assets/logomarca.svg'
 import logomarcaEscuro from '@/assets/logomarca_escuro.svg'
 
+// Props e Emits
 defineProps<{ isLoggedIn: boolean }>()
 const emit = defineEmits(['logout', 'userUpdated', 'openAuthModal'])
 
 const authStore = useAuthStore()
 const route = useRoute()
+const router = useRouter()
 const mobileMenuOpen = ref(false)
 const isDark = ref(false)
+
+// --- Lógica do Nome do Usuário (Para o Mobile) ---
+const nomeUsuario = computed(() => {
+  const { first_name, last_name, username } = authStore.user || {}
+  return [first_name, last_name].filter(Boolean).join(' ') || username || 'Viajante'
+})
+
+const emailUsuario = computed(() => authStore.user?.email || '')
 
 // Observar mudanças de tema
 let observer: MutationObserver | null = null
@@ -32,119 +47,117 @@ onMounted(() => {
 onUnmounted(() => observer?.disconnect())
 
 const currentLogo = computed(() => isDark.value ? logomarcaEscuro : logomarca)
-const nomeUsuario = computed(() => {
-  const { first_name, last_name, username } = authStore.user || {}
-  return [first_name, last_name].filter(Boolean).join(' ') || username || 'Usuário'
-})
-
 const isActive = (path: string) => route.path === path
 const closeMobileMenu = () => { mobileMenuOpen.value = false }
+
+// Função para ir ao perfil pelo mobile
+function irParaPerfil() {
+  closeMobileMenu()
+  emit('userUpdated')
+  router.push('/perfil')
+}
 </script>
 
 <template>
   <header
-    class="sticky top-0 z-40 w-full border-b border-border backdrop-blur"
-    :class="isDark ? 'header-bg-dark' : 'header-bg-light'"
+    class="sticky top-0 z-50 w-full border-b border-border backdrop-blur transition-colors duration-300 pr-[var(--removed-body-scroll-bar-size)]"
+    :class="isDark ? 'bg-wine-red/95' : 'bg-light-pink/95'"
   >
     <div class="container mx-auto px-4">
       <div class="flex h-16 items-center justify-between">
 
-        <!-- Logo -->
         <RouterLink to="/" class="hover:opacity-80 transition-opacity">
           <img :src="currentLogo" alt="Arkheion" class="h-8" />
         </RouterLink>
 
-        <!-- Nav Desktop -->
         <nav v-if="isLoggedIn" class="hidden md:flex items-center gap-1">
           <RouterLink
             v-for="link in [{ to: '/homebrew', label: 'Homebrew' }, { to: '/personagens', label: 'Personagens' }]"
             :key="link.to"
             :to="link.to"
             class="px-4 py-2 rounded-md text-sm font-medium transition-colors"
-            :class="isActive(link.to) ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-accent'"
+            :class="isActive(link.to) ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'"
           >
             {{ link.label }}
           </RouterLink>
         </nav>
 
-        <!-- Desktop Actions -->
         <div class="hidden md:flex items-center gap-2">
-          <DropdownMenu v-if="isLoggedIn">
-            <DropdownMenuTrigger as-child>
-              <Button variant="ghost" class="gap-2">
-                {{ nomeUsuario }}
-                <font-awesome-icon :icon="['fas', 'chevron-down']" class="text-xs" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" class="w-48">
-              <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem @click="emit('userUpdated')" class="gap-2">
-                <font-awesome-icon :icon="['fas', 'user']" />
-                Editar Perfil
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem @click="emit('logout')" class="text-destructive gap-2">
-                <font-awesome-icon :icon="['fas', 'right-from-bracket']" />
-                Sair
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button v-else @click="emit('openAuthModal')">
-            <font-awesome-icon icon="fa-solid fa-right-to-bracket" />
-            Entrar
-          </Button>
+          <UserMenu
+            @logout="emit('logout')"
+            @userUpdated="emit('userUpdated')"
+            @openAuthModal="emit('openAuthModal')"
+          />
         </div>
 
-        <!-- Mobile Menu -->
-        <Sheet v-model:open="mobileMenuOpen" class="md:hidden">
+        <Sheet v-model:open="mobileMenuOpen">
           <SheetTrigger as-child>
-            <Button variant="ghost" size="icon" class="md:hidden">
+            <Button variant="ghost" size="icon" class="md:hidden text-foreground">
               <font-awesome-icon :icon="['fas', 'bars']" class="text-xl" />
             </Button>
           </SheetTrigger>
 
-          <SheetContent side="right" class="w-72">
+          <SheetContent side="right" class="w-72 flex flex-col h-full">
             <SheetHeader>
               <SheetTitle class="text-left">
                 <img :src="currentLogo" alt="Arkheion" class="h-6" />
               </SheetTitle>
             </SheetHeader>
 
-            <div class="flex flex-col gap-4 mt-6">
+            <div class="flex flex-col gap-6 mt-6 h-full">
+
+              <Button v-if="!isLoggedIn" @click="emit('openAuthModal'); closeMobileMenu()" class="w-full gap-2" size="lg">
+                <font-awesome-icon :icon="['fas', 'right-to-bracket']" />
+                Entrar
+              </Button>
+
               <nav v-if="isLoggedIn" class="flex flex-col gap-1">
                 <RouterLink
                   to="/homebrew"
                   @click="closeMobileMenu"
-                  class="px-3 py-3 rounded-lg text-sm font-medium transition-colors"
-                  :class="isActive('/homebrew') ? 'bg-primary/10 text-primary' : 'hover:bg-accent'"
+                  class="px-3 py-3 rounded-lg text-sm font-medium transition-colors flex items-center gap-3 text-foreground"
+                  :class="isActive('/homebrew') ? 'bg-primary/10' : 'hover:bg-accent'"
                 >
+                  <font-awesome-icon :icon="['fas', 'flask']" class="w-4 opacity-70" />
                   Homebrew
                 </RouterLink>
                 <RouterLink
                   to="/personagens"
                   @click="closeMobileMenu"
-                  class="px-3 py-3 rounded-lg text-sm font-medium transition-colors"
-                  :class="isActive('/personagens') ? 'bg-primary/10 text-primary' : 'hover:bg-accent'"
+                  class="px-3 py-3 rounded-lg text-sm font-medium transition-colors flex items-center gap-3 text-foreground"
+                  :class="isActive('/personagens') ? 'bg-primary/10' : 'hover:bg-accent'"
                 >
+                  <font-awesome-icon :icon="['fas', 'users']" class="w-4 opacity-70" />
                   Personagens
                 </RouterLink>
               </nav>
 
-              <Separator v-if="isLoggedIn" />
+              <div v-if="isLoggedIn" class="mt-auto mb-6">
+                <Separator class="mb-6" />
 
-              <div class="flex flex-col gap-1">
-                <template v-if="isLoggedIn">
-                  <Button variant="ghost" class="justify-start gap-2" @click="emit('userUpdated'); closeMobileMenu()">
-                    <font-awesome-icon :icon="['fas', 'user']" />
-                    Editar Perfil
-                  </Button>
-                  <Button variant="ghost" class="justify-start gap-2 text-destructive" @click="emit('logout'); closeMobileMenu()">
-                    <font-awesome-icon :icon="['fas', 'right-from-bracket']" />
-                    Sair
-                  </Button>
-                </template>
-                <Button v-else @click="emit('openAuthModal'); closeMobileMenu()" class="w-full">Entrar</Button>
+                <div class="flex flex-col gap-4">
+
+                  <div class="px-2 flex items-center gap-3 mb-2">
+                    <div class="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold border border-primary/20">
+                      <font-awesome-icon :icon="['fas', 'user']" />
+                    </div>
+                    <div class="overflow-hidden">
+                      <p class="font-bold text-sm truncate">{{ nomeUsuario }}</p>
+                      <p class="text-xs text-muted-foreground truncate">{{ emailUsuario }}</p>
+                    </div>
+                  </div>
+
+                  <div class="grid gap-2">
+                    <Button variant="outline" class="w-full justify-start gap-2" @click="irParaPerfil">
+                      <font-awesome-icon :icon="['fas', 'user']" />
+                      Ver Perfil
+                    </Button>
+                    <Button variant="ghost" class="w-full justify-start gap-2 text-destructive hover:text-destructive hover:bg-destructive/10" @click="emit('logout'); closeMobileMenu()">
+                      <font-awesome-icon :icon="['fas', 'right-from-bracket']" />
+                      Sair
+                    </Button>
+                  </div>
+                </div>
               </div>
             </div>
           </SheetContent>
@@ -154,13 +167,3 @@ const closeMobileMenu = () => { mobileMenuOpen.value = false }
     </div>
   </header>
 </template>
-
-<style scoped>
-.header-bg-light {
-  background-color: hsl(var(--light-pink) / 0.95);
-}
-
-.header-bg-dark {
-  background-color: hsl(var(--wine-red) / 0.95);
-}
-</style>
