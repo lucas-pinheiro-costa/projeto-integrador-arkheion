@@ -1,4 +1,5 @@
 <template>
+  <!-- ESTE COMPONENTE É ANTIGO, APAGAR DEPOIS -->
   <Modal
     :isOpen="isOpen"
     :title="modoLogin ? 'Entrar' : 'Criar Conta'"
@@ -67,12 +68,12 @@
           </button>
         </div>
       </div>
-      
+
       <!-- Divider -->
       <div class="has-text-centered my-4">
         <span class="tag is-light">ou</span>
       </div>
-      
+
       <!-- Botão Google -->
       <div class="field">
         <div class="control">
@@ -227,12 +228,12 @@
           </button>
         </div>
       </div>
-      
+
       <!-- Divider -->
       <div class="has-text-centered my-4">
         <span class="tag is-light">ou</span>
       </div>
-      
+
       <!-- Botão Google -->
       <div class="field">
         <div class="control">

@@ -4,7 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 
 // Componentes UI
-import { Button } from '@/components/ui/button'
+import AppButton from '@/components/shared/AppButton.vue'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 
@@ -72,7 +72,7 @@ function irParaPerfil() {
 
         <nav v-if="isLoggedIn" class="hidden md:flex items-center gap-1">
           <RouterLink
-            v-for="link in [{ to: '/homebrew', label: 'Homebrew' }, { to: '/personagens', label: 'Personagens' }]"
+            v-for="link in [{ to: '/personagens', label: 'Meus Personagens' }, { to: '/homebrew', label: 'Minhas Homebrews' }]"
             :key="link.to"
             :to="link.to"
             class="px-4 py-2 rounded-md text-sm font-medium transition-colors"
@@ -92,9 +92,11 @@ function irParaPerfil() {
 
         <Sheet v-model:open="mobileMenuOpen">
           <SheetTrigger as-child>
-            <Button variant="ghost" size="icon" class="md:hidden text-foreground">
-              <font-awesome-icon :icon="['fas', 'bars']" class="text-xl" />
-            </Button>
+            <AppButton variant="ghost" size="icon" class="md:hidden text-foreground">
+              <template #icon-left>
+                <font-awesome-icon :icon="['fas', 'bars']" class="text-xl" />
+              </template>
+            </AppButton>
           </SheetTrigger>
 
           <SheetContent side="right" class="w-72 flex flex-col h-full">
@@ -106,10 +108,12 @@ function irParaPerfil() {
 
             <div class="flex flex-col gap-6 mt-6 h-full">
 
-              <Button v-if="!isLoggedIn" @click="emit('openAuthModal'); closeMobileMenu()" class="w-full gap-2" size="lg">
-                <font-awesome-icon :icon="['fas', 'right-to-bracket']" />
+              <AppButton v-if="!isLoggedIn" @click="emit('openAuthModal'); closeMobileMenu()" class="w-full gap-2" size="lg">
+                <template #icon-left>
+                  <font-awesome-icon :icon="['fas', 'right-to-bracket']" />
+                </template>
                 Entrar
-              </Button>
+              </AppButton>
 
               <nav v-if="isLoggedIn" class="flex flex-col gap-1">
                 <RouterLink
@@ -148,14 +152,18 @@ function irParaPerfil() {
                   </div>
 
                   <div class="grid gap-2">
-                    <Button variant="outline" class="w-full justify-start gap-2" @click="irParaPerfil">
-                      <font-awesome-icon :icon="['fas', 'user']" />
+                    <AppButton variant="tertiary" class="w-full justify-start gap-2" @click="irParaPerfil">
+                      <template #icon-left>
+                        <font-awesome-icon :icon="['fas', 'user']" />
+                      </template>
                       Ver Perfil
-                    </Button>
-                    <Button variant="ghost" class="w-full justify-start gap-2 text-destructive hover:text-destructive hover:bg-destructive/10" @click="emit('logout'); closeMobileMenu()">
-                      <font-awesome-icon :icon="['fas', 'right-from-bracket']" />
+                    </AppButton>
+                    <AppButton variant="ghost" class="w-full justify-start gap-2 text-destructive hover:text-destructive hover:bg-destructive/10" @click="emit('logout'); closeMobileMenu()">
+                      <template #icon-left>
+                        <font-awesome-icon :icon="['fas', 'right-from-bracket']" />
+                      </template>
                       Sair
-                    </Button>
+                    </AppButton>
                   </div>
                 </div>
               </div>

@@ -6,7 +6,7 @@ import type { LoginCredentials, RegisterData } from '@/services/auth.service'
 // Componentes UI
 import Modal from '@/components/modais/Modal.vue'
 import GoogleLogin from '@/components/GoogleLogin.vue'
-import { Button } from '@/components/ui/button'
+import AppButton from '@/components/shared/AppButton.vue'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -43,7 +43,7 @@ const formCadastro = reactive<RegisterData>({
   last_name: '',
 })
 
-// --- VALIDAÇÕES ---
+// --- VALIDAÇÕES (Mantidas iguais) ---
 const validacoes = computed(() => {
   const errors: string[] = []
 
@@ -85,8 +85,7 @@ const podeSubmeterCadastro = computed(() => {
   )
 })
 
-// --- AÇÕES ---
-
+// --- AÇÕES (Mantidas iguais) ---
 function handleUpdateOpen(val: boolean) {
   if (!val) fecharModal()
   emit('update:isOpen', val)
@@ -144,7 +143,6 @@ async function fazerCadastro() {
 }
 
 function fecharModal() {
-  // Resetar formulários
   Object.assign(formLogin, { username: '', password: '' })
   Object.assign(formCadastro, {
     username: '',
@@ -237,11 +235,18 @@ function fecharModal() {
         {{ erro }}
       </div>
 
-      <Button type="submit" class="w-full bg-wine-red hover:bg-wine-red/90 text-white gap-2" :disabled="processando || !podeSubmeterLogin">
-        <font-awesome-icon v-if="processando" icon="fa-solid fa-spinner" spin />
-        <font-awesome-icon v-else icon="fa-solid fa-right-to-bracket" />
+      <AppButton
+        type="submit"
+        variant="secondary"
+        :fullWidth="true"
+        :loading="processando"
+        :disabled="!podeSubmeterLogin"
+      >
+        <template #icon-left>
+          <font-awesome-icon icon="fa-solid fa-right-to-bracket" />
+        </template>
         {{ processando ? 'Entrando...' : 'Entrar' }}
-      </Button>
+      </AppButton>
 
     </form>
 
@@ -340,11 +345,18 @@ function fecharModal() {
         {{ erro }}
       </div>
 
-      <Button type="submit" class="w-full bg-wine-red hover:bg-wine-red/90 text-white gap-2" :disabled="processando || !podeSubmeterCadastro">
-        <font-awesome-icon v-if="processando" icon="fa-solid fa-spinner" spin />
-        <font-awesome-icon v-else icon="fa-solid fa-user-plus" />
+      <AppButton
+        type="submit"
+        variant="secondary"
+        :fullWidth="true"
+        :loading="processando"
+        :disabled="!podeSubmeterCadastro"
+      >
+        <template #icon-left>
+           <font-awesome-icon icon="fa-solid fa-user-plus" />
+        </template>
         {{ processando ? 'Criando conta...' : 'Criar Conta' }}
-      </Button>
+      </AppButton>
 
     </form>
 

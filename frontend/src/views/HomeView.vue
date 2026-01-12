@@ -12,8 +12,10 @@ import logomarcaEscuro from '@/assets/logomarca_escuro.svg'
 import CriarFichaModal from '@/components/CriarFichaModal.vue'
 import AuthModal from '@/components/modais/AuthModal.vue'
 
+// Componentes do Projeto
+import AppButton from '@/components/shared/AppButton.vue'
+
 // Componentes Shadcn UI
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -90,14 +92,16 @@ function onLoginSuccess() {
             Crie sua conta gratuitamente e monte sua ficha em minutos.
           </p>
 
-          <Button
+          <AppButton
             size="lg"
             @click="abrirModalLogin"
-            class="h-14 px-8 text-lg shadow-lg transition-transform hover:scale-105 gap-2"
+            class="shadow-lg hover:scale-105"
           >
-            <font-awesome-icon icon="fa-solid fa-right-to-bracket" />
+            <template #icon-left>
+              <font-awesome-icon icon="fa-solid fa-right-to-bracket" />
+            </template>
             Entrar / Criar Conta
-          </Button>
+          </AppButton>
 
           <div class="flex justify-center gap-6 text-sm font-medium text-muted-foreground mt-4">
             <span class="flex items-center gap-1">
@@ -119,24 +123,28 @@ function onLoginSuccess() {
 
           <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
             <RouterLink to="/personagens">
-              <Button
-                variant="outline"
+              <AppButton
+                variant="tertiary"
                 size="lg"
-                class="w-full sm:w-auto h-14 px-8 text-lg border-wine-red dark:border-off-white text-wine-red dark:text-off-white hover:bg-wine-red hover:text-white shadow-md hover:scale-105 transition-transform gap-2"
+                class="w-full sm:w-auto shadow-md hover:scale-105"
               >
-                <font-awesome-icon icon="fa-solid fa-scroll" />
+                <template #icon-left>
+                  <font-awesome-icon icon="fa-solid fa-scroll" />
+                </template>
                 Ver Minhas Fichas
-              </Button>
+              </AppButton>
             </RouterLink>
 
-            <Button
+            <AppButton
               size="lg"
               @click="abrirModalCriacao"
-              class="w-full sm:w-auto h-14 px-8 text-lg bg-bright-red hover:bg-bright-red/90 text-white shadow-md hover:scale-105 transition-transform gap-2"
+              class="w-full sm:w-auto shadow-md hover:scale-105"
             >
-              <font-awesome-icon icon="fa-solid fa-plus" />
+              <template #icon-left>
+                <font-awesome-icon icon="fa-solid fa-plus" />
+              </template>
               Criar Nova Ficha
-            </Button>
+            </AppButton>
           </div>
         </div>
 

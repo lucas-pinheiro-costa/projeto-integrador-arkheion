@@ -1,4 +1,6 @@
 <template>
+  <!-- ESTE COMPONENTE É ANTIGO, APAGAR DEPOIS -->
+
   <Modal :isOpen="isOpen" :title="'Criar Ficha'" size="large" @close="fecharModal">
     <form @submit.prevent="criarFicha">
       <div class="columns is-multiline">

@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 
 // Shadcn UI
-import { Button } from '@/components/ui/button'
+import AppButton from '@/components/shared/AppButton.vue'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -69,8 +69,10 @@ function handleLogout() {
     </DropdownMenuContent>
   </DropdownMenu>
 
-  <Button v-else @click="emit('openAuthModal')">
-    <font-awesome-icon :icon="['fas', 'right-to-bracket']" class="mr-2" />
+  <AppButton v-else @click="emit('openAuthModal')">
+    <template #icon-left>
+      <font-awesome-icon :icon="['fas', 'right-to-bracket']" class="mr-2" />
+    </template>
     Entrar
-  </Button>
+  </AppButton>
 </template>

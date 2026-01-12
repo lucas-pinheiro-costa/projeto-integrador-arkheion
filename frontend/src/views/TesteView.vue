@@ -1,39 +1,32 @@
 <script setup lang="ts">
-import { ref, computed, reactive, onMounted, onUnmounted } from 'vue'
-import { useAuthStore } from '@/stores/auth.store'
-import authService from '@/services/auth.service'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
+import FichaCard from '@/components/shared/utils/FichaCard.vue'
+import CriarFichaModal from '@/components/CriarFichaModal.vue'
+import BuscaAvancada from '@/components/shared/utils/BuscaAvancada.vue'
+import { fichaService } from '@/services/api.service'
+import type { Ficha } from '@/models/ficha.model'
+import type { FiltrosBuscaAvancada } from '@/models/filtros.model'
 
-// Logos
+// Logos (ajuste os caminhos se necessário)
 import logomarca from '@/assets/logomarca.svg'
 import logomarcaEscuro from '@/assets/logomarca_escuro.svg'
 
 // Shadcn UI
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
-import { Separator } from '@/components/ui/separator'
+import { Card } from '@/components/ui/card'
 
-const authStore = useAuthStore()
-const usuario = computed(() => authStore.user)
+const router = useRouter()
 
-// Estados
-const isEditing = ref(false)
-const salvando = ref(false)
-const erro = ref('')
-const sucesso = ref('')
+const fichas = ref<Ficha[]>([])
+const termoBusca = ref('')
+const carregando = ref(false)
+const modalCriacaoAberto = ref(false)
+const mostrarBuscaAvancada = ref(false)
+const filtrosAtivos = ref<FiltrosBuscaAvancada | null>(null)
 const isDark = ref(false)
 
-// Formulário
-const form = reactive({
-  first_name: '',
-  last_name: '',
-  username: '',
-  email: ''
-})
-
-// --- Configuração de Tema ---
 let observer: MutationObserver | null = null
 onMounted(() => {
   isDark.value = document.documentElement.classList.contains('dark')
@@ -42,52 +35,78 @@ onMounted(() => {
   })
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 
-  resetForm()
+  carregarFichas()
 })
 onUnmounted(() => observer?.disconnect())
 
 const currentLogo = computed(() => isDark.value ? logomarcaEscuro : logomarca)
 
-// --- Lógica ---
-function resetForm() {
-  if (usuario.value) {
-    form.first_name = usuario.value.first_name || ''
-    form.last_name = usuario.value.last_name || ''
-    form.username = usuario.value.username || ''
-    form.email = usuario.value.email || ''
-  }
-}
+const fichasFiltradas = computed(() => {
+  if (filtrosAtivos.value) return fichas.value
+  if (!termoBusca.value.trim()) return fichas.value
+  const termo = termoBusca.value.toLowerCase()
+  return fichas.value.filter((ficha) => ficha.nome.toLowerCase().includes(termo))
+})
 
-function toggleEdit() {
-  if (isEditing.value) {
-    resetForm()
-    erro.value = ''
-    sucesso.value = ''
-  }
-  isEditing.value = !isEditing.value
-}
-
-async function salvarPerfil() {
-  salvando.value = true
-  erro.value = ''
-  sucesso.value = ''
-
+async function carregarFichas() {
+  carregando.value = true
   try {
-    await authService.updateProfile({
-      first_name: form.first_name,
-      last_name: form.last_name,
-      email: form.email
-    })
-    await authStore.refreshUserData()
-
-    sucesso.value = 'Perfil atualizado com sucesso!'
-    isEditing.value = false
-
-  } catch (err: any) {
-    erro.value = err.message || 'Erro ao atualizar perfil.'
+    fichas.value = await fichaService.listarTodas()
+  } catch (error) {
+    console.error('Erro ao carregar fichas:', error)
   } finally {
-    salvando.value = false
+    carregando.value = false
   }
+}
+
+function buscarFichas() {
+  filtrosAtivos.value = null
+}
+
+async function realizarBuscaAvancada(filtros: FiltrosBuscaAvancada) {
+  filtrosAtivos.value = filtros
+  carregando.value = true
+  try {
+    const temFiltrosAtivos = Object.values(filtros).some(valor => {
+      if (Array.isArray(valor)) return valor.length > 0
+      return valor !== undefined && valor !== null && valor !== ''
+    })
+
+    if (!temFiltrosAtivos) {
+      fichas.value = await fichaService.listarTodas()
+    } else {
+      fichas.value = await fichaService.buscarAvancada(filtros)
+    }
+  } catch (error) {
+    console.error('Erro ao realizar busca avançada:', error)
+  } finally {
+    carregando.value = false
+  }
+}
+
+async function excluirFicha(fichaId: number) {
+  try {
+    await fichaService.excluir(fichaId)
+    fichas.value = fichas.value.filter((f) => f.id !== fichaId)
+  } catch (error) {
+    console.error('Erro ao excluir ficha:', error)
+  }
+}
+
+function acessarFicha(fichaId: number) {
+  router.push(`/ficha/${fichaId}`)
+}
+
+function abrirModalCriacao() {
+  modalCriacaoAberto.value = true
+}
+
+function fecharModalCriacao() {
+  modalCriacaoAberto.value = false
+}
+
+function fichasCriada(novaFicha: Ficha) {
+  fichas.value.unshift(novaFicha)
 }
 </script>
 
@@ -95,147 +114,99 @@ async function salvarPerfil() {
   <div class="flex flex-col min-h-screen bg-background text-foreground">
 
     <div
-      class="relative overflow-hidden py-10 text-center shadow-md transition-colors duration-300"
+      class="relative overflow-hidden py-6 text-center shadow-md transition-colors duration-300"
       :class="isDark ? 'bg-wine-red' : 'bg-off-white'"
     >
       <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
       <div class="relative z-10 container mx-auto px-4 flex flex-col items-center">
-        <img :src="currentLogo" alt="Arkheion" class="h-12 drop-shadow-md" />
+        <img :src="currentLogo" alt="Arkheion" class="h-10 drop-shadow-md" />
         <h1
-          class="mt-3 text-xl font-bold font-title tracking-wide"
+          class="mt-2 text-lg font-bold font-title tracking-wide"
           :class="isDark ? 'text-off-white' : 'text-wine-red'"
         >
-          Minha Guilda Pessoal
+          Meus Personagens
         </h1>
       </div>
     </div>
 
-    <section class="flex-1 py-8 px-4 sm:px-6">
-      <div class="container mx-auto max-w-3xl">
+    <section class="flex-1 py-6 px-4 sm:px-6">
+      <div class="container mx-auto max-w-7xl space-y-4">
 
-        <Card class="border-t-4 border-t-wine-red shadow-lg overflow-hidden">
+        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
 
-          <CardHeader class="pb-6 border-b border-border/50 bg-muted/20 px-6 sm:px-8">
-            <div class="flex items-center gap-5">
-              <div class="h-14 w-14 rounded-full bg-wine-red/10 flex-shrink-0 flex items-center justify-center text-wine-red dark:text-off-white text-2xl shadow-sm border border-wine-red/20 dark:border-off-white/20">
-                <font-awesome-icon icon="fa-solid fa-user" />
-              </div>
-              <div class="space-y-1 text-left">
-                <CardTitle class="text-2xl font-bold text-wine-red dark:text-off-white">Perfil do Usuário</CardTitle>
-                <CardDescription class="text-base">Gerencie suas informações de acesso e identidade.</CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-
-          <CardContent class="space-y-8 pt-8 px-6 sm:px-10">
-
-            <div v-if="erro" class="animate-in fade-in slide-in-from-top-2">
-              <Alert variant="destructive">
-                <font-awesome-icon icon="fa-solid fa-circle-exclamation" class="h-4 w-4" />
-                <AlertTitle class="ml-2">Erro</AlertTitle>
-                <AlertDescription class="ml-2">{{ erro }}</AlertDescription>
-              </Alert>
-            </div>
-            <div v-if="sucesso" class="animate-in fade-in slide-in-from-top-2">
-              <Alert class="border-moss-green text-moss-green bg-moss-green/10">
-                <font-awesome-icon icon="fa-solid fa-check-circle" class="h-4 w-4" />
-                <AlertTitle class="ml-2">Sucesso</AlertTitle>
-                <AlertDescription class="ml-2">{{ sucesso }}</AlertDescription>
-              </Alert>
-            </div>
-
-            <form @submit.prevent="salvarPerfil">
-              <div class="flex flex-col gap-7">
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div class="space-y-2">
-                    <Label for="first_name" class="font-semibold text-foreground/90">Nome</Label>
-                    <Input id="first_name" v-model="form.first_name" :disabled="!isEditing" placeholder="Seu nome" class="bg-background h-11" />
-                  </div>
-                  <div class="space-y-2">
-                    <Label for="last_name" class="font-semibold text-foreground/90">Sobrenome</Label>
-                    <Input id="last_name" v-model="form.last_name" :disabled="!isEditing" placeholder="Seu sobrenome" class="bg-background h-11" />
-                  </div>
-                </div>
-
-                <Separator class="opacity-50" />
-
-                <div class="space-y-2">
-                  <div class="flex items-center gap-2">
-                    <font-awesome-icon icon="fa-solid fa-lock" class="text-wine-red dark:text-off-white h-4 w-4 transition-colors duration-200" />
-                    <Label for="username" class="font-semibold text-foreground/90">Nome de Usuário</Label>
-                  </div>
-
-                  <Input id="username" v-model="form.username" disabled class="bg-muted h-11" />
-
-                  <p v-if="isEditing" class="text-sm text-muted-foreground animate-in fade-in slide-in-from-top-1">
-                    O nome de usuário é sua identidade única e não pode ser alterado.
-                  </p>
-                </div>
-
-                <div class="space-y-2">
-                  <div class="flex items-center gap-2">
-                    <font-awesome-icon icon="fa-solid fa-envelope" class="text-wine-red dark:text-off-white h-4 w-4 transition-colors duration-200" />
-                    <Label for="email" class="font-semibold text-foreground/90">Email</Label>
-                  </div>
-
-                  <Input id="email" v-model="form.email" :disabled="!isEditing" type="email" class="bg-background h-11" placeholder="seu@email.com" />
-                </div>
-
-                <div class="space-y-2">
-                  <div class="flex items-center gap-2">
-                     <font-awesome-icon icon="fa-solid fa-key" class="text-wine-red dark:text-off-white h-4 w-4 transition-colors duration-200" />
-                     <Label class="font-semibold text-foreground/90">Senha</Label>
-                  </div>
-
-                  <Input value="********" disabled class="bg-muted tracking-widest font-bold h-11 text-lg" />
-
-                  <p v-if="isEditing" class="text-sm text-muted-foreground animate-in fade-in slide-in-from-top-1">
-                    Para alterar sua senha, use a opção "Esqueci minha senha" na tela de login.
-                  </p>
-                </div>
-
-              </div>
-            </form>
-          </CardContent>
-
-          <CardFooter class="flex flex-col-reverse sm:flex-row justify-end gap-4 bg-muted/30 border-t border-border py-5 px-6 sm:px-10">
-
+          <div class="flex flex-1 gap-2 md:max-w-xl">
             <Button
-              v-if="!isEditing"
-              @click="toggleEdit"
-              size="lg"
-              class="w-full sm:w-auto bg-wine-red hover:bg-wine-red/90 text-white gap-3 shadow-sm text-base"
-            >
-              <font-awesome-icon icon="fa-solid fa-pen-to-square" />
-              Editar Informações
-            </Button>
+                variant="outline"
+                @click="mostrarBuscaAvancada = !mostrarBuscaAvancada"
+                :class="mostrarBuscaAvancada ? 'bg-muted' : ''"
+                title="Filtros Avançados"
+             >
+                <font-awesome-icon icon="fa-solid fa-filter" />
+                Filtros Avançados
+             </Button>
 
-            <template v-else>
-              <Button
-                variant="ghost"
-                size="lg"
-                @click="toggleEdit"
-                class="w-full sm:w-auto text-base"
-                :disabled="salvando"
-              >
-                Cancelar
-              </Button>
-              <Button
-                @click="salvarPerfil"
-                size="lg"
-                :disabled="salvando"
-                class="w-full sm:w-auto bg-moss-green hover:bg-moss-green/90 text-white gap-3 shadow-sm text-base"
-              >
-                <font-awesome-icon v-if="salvando" icon="fa-solid fa-spinner" spin />
-                <font-awesome-icon v-else icon="fa-solid fa-floppy-disk" />
-                {{ salvando ? 'Salvando...' : 'Salvar Alterações' }}
-              </Button>
-            </template>
+            <form @submit.prevent="buscarFichas" class="flex w-full gap-2 relative">
+                <Input
+                  v-model="termoBusca"
+                  type="text"
+                  placeholder="Buscar personagem..."
+                  class="w-full"
+                />
+                <Button type="submit" variant="secondary" class="shrink-0">
+                  <font-awesome-icon icon="fa-solid fa-search" />
+                  Buscar
+                </Button>
+             </form>
+          </div>
 
-          </CardFooter>
-        </Card>
+          <Button
+            @click="abrirModalCriacao"
+            class="bg-bright-red hover:bg-bright-red/90 text-white gap-2 shadow-sm"
+          >
+            <font-awesome-icon icon="fa-solid fa-plus" />
+            Criar Novo Personagem
+          </Button>
+        </div>
 
+        <div v-if="mostrarBuscaAvancada" class="animate-in fade-in slide-in-from-top-2 duration-200">
+           <Card class="p-4 border-muted">
+             <BuscaAvancada @busca="realizarBuscaAvancada" />
+           </Card>
+        </div>
+
+        <div v-if="carregando" class="flex flex-col items-center justify-center py-20 space-y-4">
+          <font-awesome-icon icon="fa-solid fa-spinner" spin class="h-8 w-8 text-wine-red dark:text-off-white" />
+          <p class="text-sm text-muted-foreground">Consultando os arquivos...</p>
+        </div>
+
+        <div v-else-if="fichasFiltradas.length > 0" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 pt-2">
+          <FichaCard
+            v-for="ficha in fichasFiltradas"
+            :key="ficha.id"
+            :ficha="ficha"
+            @excluir="excluirFicha"
+            @acessar="acessarFicha"
+          />
+        </div>
+
+        <div v-else class="flex flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center animate-in fade-in-50 mt-4">
+          <div class="flex h-12 w-12 items-center justify-center rounded-full bg-muted mb-4">
+            <font-awesome-icon icon="fa-solid fa-scroll" class="h-5 w-5 text-muted-foreground" />
+          </div>
+          <h3 class="text-lg font-semibold">Nenhum personagem encontrado</h3>
+          <p class="text-sm text-muted-foreground max-w-sm mx-auto mt-1 mb-4">
+            {{ termoBusca ? `Sem resultados para "${termoBusca}".` : "Sua taverna está vazia." }}
+          </p>
+          <Button v-if="!termoBusca" @click="abrirModalCriacao" variant="outline">
+            Criar Primeiro Personagem
+          </Button>
+        </div>
+
+        <CriarFichaModal
+          :isOpen="modalCriacaoAberto"
+          @close="fecharModalCriacao"
+          @criada="fichasCriada"
+        />
       </div>
     </section>
   </div>

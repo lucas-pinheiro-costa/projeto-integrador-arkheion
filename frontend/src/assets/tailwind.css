@@ -4,7 +4,6 @@
 @tailwind components;
 @tailwind utilities;
 
-
 @layer base {
   :root {
     /* ========================================
@@ -123,5 +122,44 @@
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-title font-bold;
+  }
+}
+
+/* ========================================
+   📜 ESTILIZAÇÃO DA SCROLLBAR
+   ========================================
+   Adicionada na camada utilities para poder ser usada
+   como classe .custom-scrollbar ou aplicada globalmente.
+*/
+@layer utilities {
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 8px; /* Largura vertical */
+    height: 8px; /* Altura horizontal */
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* O "Polegar" da rolagem */
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    /* Usa a cor 'muted-foreground' (Rosa Queimado) com transparência */
+    background-color: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 9999px; /* Totalmente redondo */
+
+    /* Cria uma borda transparente ao redor para dar efeito de padding */
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  /* Hover no polegar */
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--primary) / 0.5); /* Fica da cor primária (Vinho/Rosa) ao passar o mouse */
+  }
+
+  /* Firefox (Suporte limitado, mas funcional) */
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
   }
 }

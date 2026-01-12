@@ -7,8 +7,10 @@ import authService from '@/services/auth.service'
 import logomarca from '@/assets/logomarca.svg'
 import logomarcaEscuro from '@/assets/logomarca_escuro.svg'
 
+// Componentes do Projeto
+import AppButton from '@/components/shared/AppButton.vue'
+
 // Shadcn UI
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
@@ -185,36 +187,40 @@ async function salvarPerfil() {
 
           <CardFooter class="flex flex-col-reverse sm:flex-row justify-end gap-4 bg-muted/30 border-t border-border py-5 px-6 sm:px-10">
 
-            <Button
+            <AppButton
               v-if="!isEditing"
               @click="toggleEdit"
               size="lg"
-              class="w-full sm:w-auto bg-wine-red hover:bg-wine-red/90 text-white gap-3 shadow-sm text-base"
+              variant="secondary"
+              class="w-full sm:w-auto"
             >
-              <font-awesome-icon icon="fa-solid fa-pen-to-square" />
+              <template #icon-left>
+                <font-awesome-icon icon="fa-solid fa-pen-to-square" />
+              </template>
               Editar Informações
-            </Button>
+            </AppButton>
 
             <template v-else>
-              <Button
+              <AppButton
                 variant="ghost"
                 size="lg"
                 @click="toggleEdit"
-                class="w-full sm:w-auto text-base"
+                class="w-full sm:w-auto"
                 :disabled="salvando"
               >
                 Cancelar
-              </Button>
-              <Button
+              </AppButton>
+              <AppButton
                 @click="salvarPerfil"
                 size="lg"
-                :disabled="salvando"
-                class="w-full sm:w-auto bg-bright-red hover:bg-bright-red/90 text-white gap-3 shadow-sm text-base"
+                :loading="salvando"
+                class="w-full sm:w-auto"
               >
-                <font-awesome-icon v-if="salvando" icon="fa-solid fa-spinner" spin />
-                <font-awesome-icon v-else icon="fa-solid fa-floppy-disk" />
+                <template #icon-left>
+                  <font-awesome-icon v-if="!salvando" icon="fa-solid fa-floppy-disk" />
+                </template>
                 {{ salvando ? 'Salvando...' : 'Salvar Alterações' }}
-              </Button>
+              </AppButton>
             </template>
 
           </CardFooter>
