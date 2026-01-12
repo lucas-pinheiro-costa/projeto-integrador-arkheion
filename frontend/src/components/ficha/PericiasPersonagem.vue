@@ -4,15 +4,17 @@
     <div class="box">
       <strong class="title is-5">Resistências</strong>
       <div v-if="resistencias.length > 0">
-        <ul>
-          <li v-for="(pericia, index) in resistencias" :key="pericia?.id || index" class="mt-2">
-            <pericia-item
-              :pericia="pericia"
-              @atualizar-bonus="(valor) => atualizarBonusInput(valor, pericia)"
-              @atualizar-treinamento="(valor) => atualizarTreinamentoInput(valor, pericia)"
-            />
-          </li>
-        </ul>
+        <div class="pericias-grid">
+          <pericia-item
+            v-for="(pericia, index) in resistencias"
+            :key="pericia?.id || index"
+            :pericia="pericia"
+            :atributos-disponiveis="atributosDisponiveis"
+            @atualizar-bonus="(valor) => atualizarBonusInput(valor, pericia)"
+            @atualizar-treinamento="(valor) => atualizarTreinamentoInput(valor, pericia)"
+            @atualizar-atributo-chave="(atributoId) => atualizarAtributoChaveInput(atributoId, pericia)"
+          />
+        </div>
       </div>
       <div v-else>
         <p class="is-size-7 has-text-grey mt-2">Nenhuma resistência encontrada.</p>
@@ -23,15 +25,17 @@
     <div class="box mt-4">
       <strong class="title is-5">Perícias</strong>
       <div v-if="outrasPericias.length > 0">
-        <ul>
-          <li v-for="(pericia, index) in outrasPericias" :key="pericia?.id || index" class="mt-2">
-            <pericia-item
-              :pericia="pericia"
-              @atualizar-bonus="(valor) => atualizarBonusInput(valor, pericia)"
-              @atualizar-treinamento="(valor) => atualizarTreinamentoInput(valor, pericia)"
-            />
-          </li>
-        </ul>
+        <div class="pericias-grid">
+          <pericia-item
+            v-for="(pericia, index) in outrasPericias"
+            :key="pericia?.id || index"
+            :pericia="pericia"
+            :atributos-disponiveis="atributosDisponiveis"
+            @atualizar-bonus="(valor) => atualizarBonusInput(valor, pericia)"
+            @atualizar-treinamento="(valor) => atualizarTreinamentoInput(valor, pericia)"
+            @atualizar-atributo-chave="(atributoId) => atualizarAtributoChaveInput(atributoId, pericia)"
+          />
+        </div>
       </div>
       <div v-else>
         <p class="is-size-7 has-text-grey mt-2">Nenhuma outra perícia encontrada.</p>
@@ -45,7 +49,7 @@
 <script setup lang="ts">
 import { PericiaItem } from '@/components/ficha/elementos';
 import { useFichaStore } from '@/stores/ficha.store';
-import { onMounted, watch } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 
 const fichaStore = useFichaStore()
 
@@ -72,7 +76,13 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['atualizarBonusPericia', 'atualizarTreinamentoPericia'])
+const emit = defineEmits(['atualizarBonusPericia', 'atualizarTreinamentoPericia', 'atualizarAtributoChavePericia'])
+
+// Computed para obter os atributos disponíveis da ficha
+const atributosDisponiveis = computed(() => {
+  if (!fichaStore.ficha) return []
+  return (fichaStore.ficha as any)['atributos_ficha'] || []
+})
 
 function atualizarBonusInput(valor: number, pericia: Pericia) {
   // Atualiza o valor no objeto
@@ -94,6 +104,11 @@ function atualizarTreinamentoInput(treinado: boolean, pericia: Pericia) {
   
   // Emite o evento para o componente pai fazer a atualização no backend
   emit('atualizarTreinamentoPericia', pericia)
+}
+
+function atualizarAtributoChaveInput(atributoId: number, pericia: Pericia) {
+  // Emite o evento para o componente pai fazer a atualização no backend
+  emit('atualizarAtributoChavePericia', { pericia, atributoId })
 }
 
 // Observa mudanças nas perícias para garantir que os valores calculados sejam atualizados
@@ -121,18 +136,16 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Lista sem pontos */
-ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+.pericias-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
 }
 
-li {
-  margin-bottom: 0.5rem;
-}
-
-.level-item input {
-  border-radius: 4px;
+@media (max-width: 768px) {
+  .pericias-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

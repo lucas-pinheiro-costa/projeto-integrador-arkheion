@@ -37,6 +37,7 @@ export const useFichaStore = defineStore('ficha', () => {
         const atributos = fichaData['atributos_ficha'] || []
         const niveisClasses = fichaData['niveis_classes'] || []
         
+        // Pega o valor de Constituição
         const atributoConst = atributos.find((af: any) => af.atributo?.nome === 'con')
         const constValor = atributoConst ? atributoConst.valor : 0
         
@@ -44,16 +45,30 @@ export const useFichaStore = defineStore('ficha', () => {
             return 10 + constValor 
         }
         
+        // Primeira classe define a vida base
         const primeiraClasse = niveisClasses[0]?.classe
         if (!primeiraClasse) return 10 + constValor
         
+        // Nível 1: Vida base da primeira classe + CON
         let vidaTotal = (primeiraClasse.vida_base || 0) + constValor
-        niveisClasses.forEach((nivelClasse: any) => {
-            if(nivelClasse.classe) {
-                vidaTotal += (nivelClasse.classe.vida_por_nivel || 0) * (nivelClasse.nivel || 0)
+        
+        // Para cada nível adicional de todas as classes: vida_por_nivel + CON
+        niveisClasses.forEach((nivelClasse: any, index: number) => {
+            if (nivelClasse.classe) {
+                const vidaPorNivel = nivelClasse.classe.vida_por_nivel || 0
+                const nivel = nivelClasse.nivel || 0
+                
+                if (index === 0) {
+                    // Primeira classe: adiciona (vida_por_nivel + CON) × (nivel - 1)
+                    // porque o nível 1 já foi contado com vida_base
+                    vidaTotal += (vidaPorNivel + constValor) * Math.max(0, nivel - 1)
+                } else {
+                    // Outras classes: adiciona (vida_por_nivel + CON) × nivel
+                    vidaTotal += (vidaPorNivel + constValor) * nivel
+                }
             }
         })
-        vidaTotal -= primeiraClasse.vida_por_nivel || 0
+        
         return vidaTotal
     })
 
@@ -155,19 +170,13 @@ export const useFichaStore = defineStore('ficha', () => {
             // Busca o nível do personagem
             const nivel = ficha.value.nivel || 0
             
-            // Busca os atributos do personagem
-            const atributos = (ficha.value as any)['atributos_ficha'] || []
-            
-            // Calcula o modificador de atributo
+            // Calcula o modificador de atributo usando atributo_chave (não atributo_relacionado)
             let valorAtributo = 0
-            if (pericia.pericia?.atributo_relacionado) {
-                const atributoRelacionado = atributos.find((af: any) => 
-                    af.atributo?.nome === pericia.pericia.atributo_relacionado
-                )
-                if (atributoRelacionado) {
-                    // Cálculo do modificador de atributo (valor - 10) / 2 arredondado para baixo
-                    valorAtributo = Math.floor((atributoRelacionado.valor - 10) / 2)
-                }
+            if (pericia.atributo_chave && pericia.atributo_chave.length > 0) {
+                // Soma todos os valores dos atributos chave (geralmente será apenas 1)
+                valorAtributo = pericia.atributo_chave.reduce((sum: number, attr: any) => {
+                    return sum + (attr.valor || 0)
+                }, 0)
             }
             
             // Bônus de metade do nível, arredondado para baixo
@@ -231,6 +240,40 @@ export const useFichaStore = defineStore('ficha', () => {
             // Reverte o bônus em caso de erro
             pericia.bonus_adicional = bonusAnterior
             // Recalcula novamente com o bônus revertido
+            calcularValorPericia(pericia)
+        }
+    }
+
+    async function atualizarAtributoChave(pericia: any, atributoFichaId: number) {
+        if (!ficha.value) return
+        
+        const atributoAnterior = pericia.atributo_chave ? [...pericia.atributo_chave] : []
+        
+        try {
+            // Envia a atualização para o backend
+            const response = await fichaService.atualizarPericiaAtributoChave(
+                ficha.value.id,
+                pericia.id,
+                atributoFichaId
+            )
+            
+            console.log('Atributo chave atualizado com sucesso!', response.data)
+            
+            // Atualiza com os dados retornados do backend (que incluem o valor_calculado atualizado)
+            if (response.data?.data) {
+                Object.assign(pericia, response.data.data)
+            }
+            
+            // Se o backend retornou o valor_calculado diretamente, usa ele
+            if (response.data?.valor_calculado !== undefined) {
+                pericia.valor_calculado = response.data.valor_calculado
+            }
+            
+            console.log('Valor atualizado:', pericia.valor_calculado)
+        } catch (err) {
+            console.error('Erro ao salvar atributo chave:', err)
+            // Reverte o atributo em caso de erro
+            pericia.atributo_chave = atributoAnterior
             calcularValorPericia(pericia)
         }
     }
@@ -329,7 +372,8 @@ export const useFichaStore = defineStore('ficha', () => {
         selecionarAba, 
         alterarValor, 
         atualizarTreinamento, 
-        atualizarBonusAdicional, 
+        atualizarBonusAdicional,
+        atualizarAtributoChave, 
         salvarRecursos,
         calcularValorPericia,
         recalcularTodasPericias,

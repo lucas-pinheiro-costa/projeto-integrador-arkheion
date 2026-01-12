@@ -36,6 +36,7 @@
             :outras-pericias="fichaStore.outrasPericias"
             @atualizar-bonus-pericia="atualizarBonusPericia"
             @atualizar-treinamento-pericia="atualizarTreinamentoPericia"
+            @atualizar-atributo-chave-pericia="atualizarAtributoChavePericia"
           />
         </div>
 
@@ -85,6 +86,12 @@ function atualizarTreinamentoPericia(pericia: any) {
 const debouncedAtualizarBonus = debounce((pericia: any) => {
   fichaStore.atualizarBonusAdicional(pericia)
 }, 1000)
+
+// Função para atualizar o atributo chave com cálculo imediato do valor
+function atualizarAtributoChavePericia(dados: { pericia: any, atributoId: number }) {
+  // Atualiza imediatamente e salva no backend
+  fichaStore.atualizarAtributoChave(dados.pericia, dados.atributoId)
+}
 
 // Função para recarregar a ficha quando ocorrerem alterações importantes
 async function recarregarFicha() {
