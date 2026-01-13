@@ -2,7 +2,6 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import FichaCard from '@/components/shared/utils/FichaCard.vue'
-import CriarFichaModal from '@/components/CriarFichaModal.vue'
 import BuscaAvancada from '@/components/shared/utils/BuscaAvancada.vue'
 import { fichaService } from '@/services/api.service'
 import type { Ficha } from '@/models/ficha.model'
@@ -24,12 +23,12 @@ const router = useRouter()
 const fichas = ref<Ficha[]>([])
 const termoBusca = ref('')
 const carregando = ref(false)
-const modalCriacaoAberto = ref(false)
 const mostrarBuscaAvancada = ref(false)
 const filtrosAtivos = ref<FiltrosBuscaAvancada | null>(null)
 const isDark = ref(false)
 
 let observer: MutationObserver | null = null
+
 onMounted(() => {
   isDark.value = document.documentElement.classList.contains('dark')
   observer = new MutationObserver(() => {
@@ -39,6 +38,7 @@ onMounted(() => {
 
   carregarFichas()
 })
+
 onUnmounted(() => observer?.disconnect())
 
 const currentLogo = computed(() => isDark.value ? logomarcaEscuro : logomarca)
@@ -99,16 +99,9 @@ function acessarFicha(fichaId: number) {
   router.push(`/ficha/${fichaId}`)
 }
 
-function abrirModalCriacao() {
-  modalCriacaoAberto.value = true
-}
-
-function fecharModalCriacao() {
-  modalCriacaoAberto.value = false
-}
-
-function fichasCriada(novaFicha: Ficha) {
-  fichas.value.unshift(novaFicha)
+// NOVA FUNÇÃO: Navegar para a página de criação
+function navegarParaCriacao() {
+  router.push({ name: 'criar-ficha' })
 }
 </script>
 
@@ -166,7 +159,7 @@ function fichasCriada(novaFicha: Ficha) {
           </div>
 
           <AppButton
-            @click="abrirModalCriacao"
+            @click="navegarParaCriacao"
             class="shadow-sm"
           >
             <template #icon-left>
@@ -205,17 +198,12 @@ function fichasCriada(novaFicha: Ficha) {
           <p class="text-sm text-muted-foreground max-w-sm mx-auto mt-1 mb-4">
             {{ termoBusca ? `Sem resultados para "${termoBusca}".` : "Sua taverna está vazia." }}
           </p>
-          <AppButton v-if="!termoBusca" @click="abrirModalCriacao" variant="tertiary">
+          <AppButton v-if="!termoBusca" @click="navegarParaCriacao" variant="tertiary">
             Criar Primeiro Personagem
           </AppButton>
         </div>
 
-        <CriarFichaModal
-          :isOpen="modalCriacaoAberto"
-          @close="fecharModalCriacao"
-          @criada="fichasCriada"
-        />
-      </div>
+        </div>
     </section>
   </div>
 </template>

@@ -5,7 +5,7 @@ import type { LoginCredentials, RegisterData } from '@/services/auth.service'
 
 // Componentes UI
 import Modal from '@/components/modais/Modal.vue'
-import GoogleLogin from '@/components/GoogleLogin.vue'
+import GoogleLogin from '@/components/modais/utils/GoogleLogin.vue'
 import AppButton from '@/components/shared/AppButton.vue'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
