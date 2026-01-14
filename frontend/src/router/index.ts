@@ -11,11 +11,6 @@ const router = createRouter({
       component: HomeView,
     },
     {
-      path: '/teste',
-      name: 'teste',
-      component: () => import('../views/TesteView.vue'),
-    },
-    {
       path: '/ficha/criar',
       name: 'criar-ficha',
       component: () => import('@/views/ficha/CriarFichaView.vue'),
@@ -46,7 +41,7 @@ const router = createRouter({
     {
       path: '/ficha/:id?',
       name: 'ficha',
-      component: () => import('../views/FichaView.vue'),
+      component: () => import('../views/ficha/FichaView.vue'),
       meta: { requiresAuth: true },
     },
   ],

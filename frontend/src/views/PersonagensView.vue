@@ -7,7 +7,7 @@ import { fichaService } from '@/services/api.service'
 import type { Ficha } from '@/models/ficha.model'
 import type { FiltrosBuscaAvancada } from '@/models/filtros.model'
 
-// Logos (ajuste os caminhos se necessário)
+// Logos
 import logomarca from '@/assets/logomarca.svg'
 import logomarcaEscuro from '@/assets/logomarca_escuro.svg'
 
@@ -99,7 +99,6 @@ function acessarFicha(fichaId: number) {
   router.push(`/ficha/${fichaId}`)
 }
 
-// NOVA FUNÇÃO: Navegar para a página de criação
 function navegarParaCriacao() {
   router.push({ name: 'criar-ficha' })
 }

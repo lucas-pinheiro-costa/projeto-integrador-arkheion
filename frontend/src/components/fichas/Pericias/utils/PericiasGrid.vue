@@ -9,7 +9,7 @@ defineEmits(['select'])
 </script>
 
 <template>
-  <div v-if="lista.length > 0" class="grid grid-cols-2 min-[450px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+  <div v-if="lista.length > 0" class="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-2">
     <PericiaCard
       v-for="(pericia, index) in lista"
       :key="pericia.id || index"
@@ -18,6 +18,6 @@ defineEmits(['select'])
     />
   </div>
   <div v-else class="text-center py-4 text-muted-foreground text-sm">
-    Nenhuma perícia encontrada nesta categoria.
+    Nenhuma perícia encontrada.
   </div>
 </template>
