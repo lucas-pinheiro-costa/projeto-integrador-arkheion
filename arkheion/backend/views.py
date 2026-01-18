@@ -229,7 +229,7 @@ class FichaViewSet(viewsets.ModelViewSet):
     def update_pericia_atributo(self, request, pk=None):
         ficha = self.get_object() # Obtém a ficha do usuário autenticado
         pericia_id = request.data.get('pericia_id')
-        atributo_id = request.data.get('atributo_id') # Esperamos o ID do Atributo (não AtributoFicha)
+        atributo_id = request.data.get('atributo_id') # Recebe o ID do AtributoFicha
 
         if not pericia_id or not atributo_id:
             return Response({"detail": "pericia_id e atributo_id são obrigatórios."}, status=status.HTTP_400_BAD_REQUEST)
@@ -237,19 +237,21 @@ class FichaViewSet(viewsets.ModelViewSet):
         # Busca a instância de PericiaTreinada para a ficha e perícia fornecidas
         pericia_treinada = get_object_or_404(PericiaTreinada, ficha=ficha, pericia__id=pericia_id)
         
-        # Encontra a instância de AtributoFicha correspondente ao atributo_id fornecido para esta ficha
-        # Isso garante que o atributo chave está relacionado à ficha correta
-        atributo_ficha_obj = get_object_or_404(AtributoFicha, ficha=ficha, atributo__id=atributo_id)
+        # Busca diretamente o AtributoFicha pelo ID recebido
+        atributo_ficha_obj = get_object_or_404(AtributoFicha, id=atributo_id, ficha=ficha)
         
         # Atualiza o ManyToManyField 'atributo_chave'. Como é um M2M, set() espera uma lista.
         # Definimos que 'atributo_chave' terá apenas o atributo_ficha_obj fornecido.
         pericia_treinada.atributo_chave.set([atributo_ficha_obj])
         pericia_treinada.save()
+        
+        # Força recálculo do valor após a atualização
+        valor_calculado = pericia_treinada.calcularValor()
 
         serializer = PericiaTreinadaSerializer(pericia_treinada)
         return Response({
             "status": "success",
-            "valor": pericia_treinada.calcularValor(),
+            "valor_calculado": valor_calculado,
             "data": serializer.data
         }, status=status.HTTP_200_OK)
 
@@ -275,6 +277,35 @@ class FichaViewSet(viewsets.ModelViewSet):
         return Response({
             "status": "success",
             "valor": pericia_treinada.calcularValor(),
+            "data": serializer.data
+        }, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=['post'], url_path='update-atributo')
+    def update_atributo(self, request, pk=None):
+        """
+        Atualiza o valor de um atributo específico da ficha.
+        """
+        ficha = self.get_object()
+        atributo_ficha_id = request.data.get('atributo_ficha_id')
+        valor = request.data.get('valor')
+
+        if not atributo_ficha_id or valor is None:
+            return Response(
+                {"detail": "atributo_ficha_id e valor são obrigatórios."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Busca o AtributoFicha específico desta ficha
+        atributo_ficha = get_object_or_404(AtributoFicha, id=atributo_ficha_id, ficha=ficha)
+        
+        # Atualiza o valor
+        atributo_ficha.valor = int(valor)
+        atributo_ficha.save()
+
+        # Retorna o atributo atualizado
+        serializer = AtributoFichaSerializer(atributo_ficha)
+        return Response({
+            "status": "success",
             "data": serializer.data
         }, status=status.HTTP_200_OK)
         
@@ -1040,39 +1071,75 @@ class FichaViewSet(viewsets.ModelViewSet):
 # === VIEWSETS PARA HOMEBREW CONTENT ===
 
 class RacaViewSet(viewsets.ModelViewSet):
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
     queryset = Raca.objects.all()
     serializer_class = RacaSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):
+        user = self.request.user
+        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+
 
 class OrigemViewSet(viewsets.ModelViewSet):
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
     queryset = Origem.objects.all()
     serializer_class = OrigemSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):
+        user = self.request.user
+        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+
 
 class DivindadeViewSet(viewsets.ModelViewSet):
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
     queryset = Divindade.objects.all()
     serializer_class = DivindadeSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):
+        user = self.request.user
+        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+
 
 class ClasseViewSet(viewsets.ModelViewSet):
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
     queryset = Classe.objects.all()
     serializer_class = ClasseSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):
+        user = self.request.user
+        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+
 
 class HabilidadeViewSet(viewsets.ModelViewSet):
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
     queryset = Habilidade.objects.all()
     serializer_class = HabilidadeSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):
+        user = self.request.user
+        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+
 
 class AtaqueViewSet(viewsets.ModelViewSet):
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
     queryset = Ataque.objects.all()
     serializer_class = AtaqueSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
 
 
 # --- Views de Autenticação ---

@@ -115,6 +115,7 @@ class Ataque (models.Model):
         ('tre', 'Trevas'),
         ('ven', 'Veneno')
     ]
+    dono = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name="ataques_homebrew")
     nome = models.CharField(max_length = 200, verbose_name="Nome do Ataque")
     descricao = models.TextField(verbose_name="Descrição do Ataque")
     dano = models.CharField(max_length = 200, verbose_name="Dano")
@@ -127,6 +128,7 @@ class Ataque (models.Model):
         return self.nome
 
 class Classe(models.Model):
+    dono = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name="classes_homebrew")
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     descricao = models.TextField("Descrição de Classe", null=True,blank=True)
     proficiencia = models.TextField (verbose_name="Proficiências")
@@ -150,6 +152,7 @@ class NivelClasseFicha(models.Model):
         return self.ficha.nome
 
 class Origem(models.Model):
+    dono = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name="origens_homebrew")
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     descricao = models.TextField("Descrição de Origem", null=True,blank=True)
     homebrew = models.BooleanField(default=False, verbose_name="Homebrew?")
@@ -157,6 +160,7 @@ class Origem(models.Model):
         return self.nome
 
 class Raca(models.Model):
+    dono = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name="racas_homebrew")
     nome = models.CharField(max_length = 200, verbose_name="Nome")
     descricao = models.TextField("Descrição de Raça", null=True, blank=True)
     homebrew = models.BooleanField(default=False, verbose_name="Homebrew?")
@@ -175,6 +179,7 @@ class Habilidade(models.Model):
         ('to', 'Tormenta'),
         ('ou', 'Outro'),
     ]
+    dono = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name="habilidades_homebrew")
     nome = models.CharField(max_length = 200)
     descricao = models.TextField("Descrição do Habilidade")
     origem = models.CharField(max_length = 2, choices=ORIGEM)
@@ -211,6 +216,7 @@ class Divindade(models.Model):
         # 'Thyatis, Deus da Ressurreição'
         # 'Valkaria, Deusa da Ambição'
         # 'Wynna, Deusa da Magia'
+    dono = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name="divindades_homebrew")
     nome = models.CharField(max_length=200, verbose_name="Nome da Divindade")
     descricao = models.TextField("Descrição da Divindade", null=True, blank=True)
     simbolo = models.CharField("Símbolo da Divindade", max_length=200, null=True, blank=True)
