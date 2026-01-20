@@ -13,7 +13,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/arkheion_api': {
-        target: 'http://backend:8000',
+        target: process.env.VITE_API_URL || 'http://backend:8000',
         changeOrigin: true,
         secure: false,
       },
