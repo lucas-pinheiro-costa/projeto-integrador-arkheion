@@ -25,13 +25,13 @@ class PericiaSerializer(serializers.ModelSerializer):
 class RacaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Raca
-        fields = ['id', 'nome', 'descricao', 'homebrew']
+        fields = ['id', 'nome', 'descricao', 'homebrew', 'dono']
 
 
 class OrigemSerializer(serializers.ModelSerializer):
     class Meta:
         model = Origem
-        fields = ['id', 'nome', 'descricao', 'homebrew']
+        fields = ['id', 'nome', 'descricao', 'homebrew', 'dono']
 
 
 class ClasseSerializer(serializers.ModelSerializer):
@@ -40,7 +40,7 @@ class ClasseSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'nome', 'descricao', 'proficiencia', 'vida_base', 'vida_por_nivel',
             'mana_base', 'mana_por_nivel', 'pericias_treinadas', 'pericias_para_escolher',
-            'homebrew'
+            'homebrew', 'dono'
         ]
 
 
@@ -55,7 +55,7 @@ class AtaqueSerializer(serializers.ModelSerializer):
         model = Ataque
         fields = [
             'id', 'nome', 'descricao', 'dano', 'tipo_dano', 'tipo_dano_display',
-            'pericia', 'resistencia', 'homebrew'
+            'pericia', 'resistencia', 'homebrew', 'dono'
         ]
 
 
@@ -74,7 +74,7 @@ class HabilidadeSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'nome', 'descricao', 'origem', 'origem_display', 'ativo',
             'nivel_habilidade', 'raca_pers', 'origem_pers', 'classe_pers',
-            'homebrew'
+            'homebrew', 'dono'
         ]
 
 
@@ -85,7 +85,7 @@ class DivindadeSerializer(serializers.ModelSerializer):
         model = Divindade
         fields = [
             'id', 'nome', 'descricao', 'obrigacoes', 'restrições', 'simbolo',
-            'homebrew'
+            'homebrew', 'dono'
             # 'poderes_concedidos_divindade' # Descomentar se quiser aninhar as habilidades
         ]
 

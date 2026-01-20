@@ -494,3 +494,48 @@ class PericiaTreinadaModelTest(TestCase):
         # nível 10 // 2 = 5, atributos = 2 + 3 = 5, total = 10
         self.assertEqual(valor_calculado, 10,
                          "calcularValor() deveria somar todos os atributos associados.")
+
+    def test_adicionar_bonus_temporario(self):
+        """
+        Testa o método adicionarBonus() que adiciona um bônus temporário
+        ao valor calculado da perícia sem modificar o bonus_adicional persistente.
+        
+        Cenário: Atletismo (nível 4, For +3, treinado, bonus_adicional=0)
+                 + bônus temporário de +5
+        Esperado: retorna valor calculado (7) + bônus temporário (5) = 12
+        """
+        # Cria o atributo Força com modificador +3
+        atributo_forca_ficha = AtributoFicha.objects.create(
+            atributo=self.atributo_forca,
+            ficha=self.ficha_nivel_4,  # nivel 4
+            valor=3
+        )
+        
+        # Cria a perícia treinada
+        pericia_treinada = PericiaTreinada.objects.create(
+            ficha=self.ficha_nivel_4,
+            pericia=self.pericia_atletismo,
+            treinado=True,
+            bonus_adicional=0
+        )
+        pericia_treinada.atributo_chave.add(atributo_forca_ficha)
+        
+        # Calcula o valor base
+        valor_base = pericia_treinada.calcularValor()
+        # nivel 4 // 2 = 2, atributo = 3, bonus treino (nivel 4) = 2
+        # 2 + 3 + 2 = 7
+        self.assertEqual(valor_base, 7)
+        
+        # Adiciona bônus temporário de +5
+        valor_com_bonus_temporario = pericia_treinada.adicionarBonus(5)
+        self.assertEqual(valor_com_bonus_temporario, 12,
+                         "O método adicionarBonus(5) deveria retornar 12 (7 + 5).")
+        
+        # Verifica que o bonus_adicional persistente não foi modificado
+        self.assertEqual(pericia_treinada.bonus_adicional, 0,
+                         "O bonus_adicional persistente não deveria ter sido alterado.")
+        
+        # Testa com bônus negativo (penalidade temporária)
+        valor_com_penalidade = pericia_treinada.adicionarBonus(-3)
+        self.assertEqual(valor_com_penalidade, 4,
+                         "O método adicionarBonus(-3) deveria retornar 4 (7 - 3).")

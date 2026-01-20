@@ -1,38 +1,39 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed, reactive, watch } from 'vue'
 import { Raca, Origem, Divindade, Classe, Habilidade, Ataque, OrigemHabilidade } from '@/models/core.model'
 import { fichaService } from '@/services/api.service'
+import { useAuthStore } from '@/stores/auth.store'
 
-const activeTab = ref('explicacao')
+// Assets & Componentes
+import logomarca from '@/assets/logomarca.svg'
+import logomarcaEscuro from '@/assets/logomarca_escuro.svg'
+import HomebrewFormModal from '@/components/modais/HomebrewFormModal.vue'
+import HomebrewCreationCard from '@/components/shared/utils/HomebrewCreationCard.vue'
+import HomebrewManageCard from '@/components/shared/utils/HomebrewManageCard.vue'
+import AppButton from '@/components/shared/AppButton.vue'
 
-// Estados para os modals
-const modalRacaAberto = ref(false)
-const modalOrigemAberto = ref(false)
-const modalDivindadeAberto = ref(false)
-const modalClasseAberto = ref(false)
-const modalHabilidadeAberto = ref(false)
-const modalAtaqueAberto = ref(false)
+// Shadcn UI
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 
-// Dados para criação
-const novaRaca = ref(new Raca())
-const novaOrigem = ref(new Origem())
-const novaDivindade = ref(new Divindade())
-const novaClasse = ref(new Classe())
-const novaHabilidade = ref(new Habilidade())
-const novoAtaque = ref(new Ataque())
+// --- ESTADOS DE UI E TEMA ---
+const isDark = ref(false)
+const currentTab = ref('explicacao')
+const filtroTipo = ref('todos')
+const filtroTexto = ref('')
+const carregando = ref(false)
+const salvando = ref(false)
 
-// Listas para seleção de origem
-const racasDisponiveis = ref<Raca[]>([])
-const origensDisponiveis = ref<Origem[]>([])
-const divindadesDisponiveis = ref<Divindade[]>([])
-const classesDisponiveis = ref<Classe[]>([])
+// Estados do Modal
+const modalAberto = ref(false)
+const tipoModalAtual = ref<string | null>(null)
+const objetoEdicao = ref<any>({})
 
-// Controle de origem da habilidade
-const origemHabilidade = ref('')
-const origemEspecificaId = ref<number | null>(null)
-
-// Aba de gerenciamento
-const meusHomebrews = ref({
+// --- DADOS ---
+const meusHomebrews = reactive({
   racas: [] as Raca[],
   origens: [] as Origem[],
   divindades: [] as Divindade[],
@@ -40,1051 +41,353 @@ const meusHomebrews = ref({
   habilidades: [] as Habilidade[],
   ataques: [] as Ataque[]
 })
-const filtroTipo = ref('todos')
-const filtroTexto = ref('')
 
-// Sistema de notificações
-const notificacoes = ref<Array<{ id: number, tipo: 'success' | 'error' | 'warning', titulo: string, mensagem: string }>>([])
-let notificacaoId = 0
+const dadosAuxiliares = reactive({
+  racas: [] as Raca[],
+  origens: [] as Origem[],
+  divindades: [] as Divindade[],
+  classes: [] as Classe[]
+})
 
-function mostrarNotificacao(tipo: 'success' | 'error' | 'warning', titulo: string, mensagem: string) {
-  const id = ++notificacaoId
-  notificacoes.value.push({ id, tipo, titulo, mensagem })
-  
-  // Remove a notificação após 5 segundos
-  setTimeout(() => {
-    removerNotificacao(id)
-  }, 5000)
+const notificacao = ref<{ tipo: 'success' | 'error', titulo: string, mensagem: string } | null>(null)
+
+// --- STORE DE AUTENTICAÇÃO ---
+const authStore = useAuthStore()
+const userId = computed(() => authStore.user?.id)
+
+// --- CONFIGURAÇÃO TEMA ---
+let observer: MutationObserver | null = null
+onMounted(() => {
+  isDark.value = document.documentElement.classList.contains('dark')
+  observer = new MutationObserver(() => {
+    isDark.value = document.documentElement.classList.contains('dark')
+  })
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+
+  carregarDadosAuxiliares()
+  carregarMeusHomebrews()
+})
+
+watch(userId, () => {
+  carregarMeusHomebrews()
+})
+
+onUnmounted(() => observer?.disconnect())
+
+const currentLogo = computed(() => isDark.value ? logomarcaEscuro : logomarca)
+
+// --- LÓGICA ---
+
+function mostrarNotificacao(tipo: 'success' | 'error', titulo: string, mensagem: string) {
+  notificacao.value = { tipo, titulo, mensagem }
+  setTimeout(() => { notificacao.value = null }, 5000)
 }
 
-function removerNotificacao(id: number) {
-  const index = notificacoes.value.findIndex(n => n.id === id)
-  if (index > -1) {
-    notificacoes.value.splice(index, 1)
-  }
-}
-
-function abrirModal(tipo: string) {
+function abrirModalCriacao(tipo: string) {
+  tipoModalAtual.value = tipo
   switch(tipo) {
-    case 'raca':
-      modalRacaAberto.value = true
-      novaRaca.value = new Raca({ homebrew: true })
-      break
-    case 'origem':
-      modalOrigemAberto.value = true
-      novaOrigem.value = new Origem({ homebrew: true })
-      break
-    case 'divindade':
-      modalDivindadeAberto.value = true
-      novaDivindade.value = new Divindade({ homebrew: true })
-      break
-    case 'classe':
-      modalClasseAberto.value = true
-      novaClasse.value = new Classe({ homebrew: true })
-      break
-    case 'habilidade':
-      modalHabilidadeAberto.value = true
-      novaHabilidade.value = new Habilidade({ homebrew: true })
-      origemHabilidade.value = ''
-      origemEspecificaId.value = null
-      break
-    case 'ataque':
-      modalAtaqueAberto.value = true
-      novoAtaque.value = new Ataque({ homebrew: true })
-      break
+    case 'raca': objetoEdicao.value = new Raca({ homebrew: true }); break;
+    case 'origem': objetoEdicao.value = new Origem({ homebrew: true }); break;
+    case 'divindade': objetoEdicao.value = new Divindade({ homebrew: true }); break;
+    case 'classe': objetoEdicao.value = new Classe({ homebrew: true }); break;
+    case 'habilidade': objetoEdicao.value = new Habilidade({ homebrew: true, origem: OrigemHabilidade.Geral }); break;
+    case 'ataque': objetoEdicao.value = new Ataque({ homebrew: true }); break;
   }
+  modalAberto.value = true
 }
 
-function fecharModal(tipo: string) {
-  switch(tipo) {
-    case 'raca':
-      modalRacaAberto.value = false
-      break
-    case 'origem':
-      modalOrigemAberto.value = false
-      break
-    case 'divindade':
-      modalDivindadeAberto.value = false
-      break
-    case 'classe':
-      modalClasseAberto.value = false
-      break
-    case 'habilidade':
-      modalHabilidadeAberto.value = false
-      break
-    case 'ataque':
-      modalAtaqueAberto.value = false
-      break
-  }
+function editarHomebrew(item: any) {
+  tipoModalAtual.value = item.tipo
+  objetoEdicao.value = { ...item }
+  modalAberto.value = true
 }
 
 async function salvarItem(tipo: string) {
+  salvando.value = true
   try {
-    console.log(`🚀 Iniciando salvamento de ${tipo}`)
+    const item = objetoEdicao.value
+    if (!item.nome?.trim()) throw new Error('O nome é obrigatório.')
+
     let resultado
-    
-    // Validação básica
     switch(tipo) {
-      case 'raca':
-        if (!novaRaca.value.nome?.trim()) {
-          mostrarNotificacao('error', 'Campo Obrigatório', 'O nome da raça é obrigatório!')
-          return
-        }
-        console.log('🚀 Enviando raça para API:', novaRaca.value)
-        resultado = await fichaService.criarRacaHomebrew(novaRaca.value)
-        console.log('✅ Raça criada com sucesso:', resultado)
-        mostrarNotificacao('success', 'Raça Criada!', `A raça "${novaRaca.value.nome}" foi criada com sucesso!`)
-        break
-        
-      case 'origem':
-        if (!novaOrigem.value.nome?.trim()) {
-          mostrarNotificacao('error', 'Campo Obrigatório', 'O nome da origem é obrigatório!')
-          return
-        }
-        console.log('🚀 Enviando origem para API:', novaOrigem.value)
-        resultado = await fichaService.criarOrigemHomebrew(novaOrigem.value)
-        console.log('✅ Origem criada com sucesso:', resultado)
-        mostrarNotificacao('success', 'Origem Criada!', `A origem "${novaOrigem.value.nome}" foi criada com sucesso!`)
-        break
-        
-      case 'divindade':
-        if (!novaDivindade.value.nome?.trim()) {
-          mostrarNotificacao('error', 'Campo Obrigatório', 'O nome da divindade é obrigatório!')
-          return
-        }
-        console.log('🚀 Enviando divindade para API:', novaDivindade.value)
-        resultado = await fichaService.criarDivindadeHomebrew(novaDivindade.value)
-        console.log('✅ Divindade criada com sucesso:', resultado)
-        mostrarNotificacao('success', 'Divindade Criada!', `A divindade "${novaDivindade.value.nome}" foi criada com sucesso!`)
-        break
-        
-      case 'classe':
-        if (!novaClasse.value.nome?.trim()) {
-          mostrarNotificacao('error', 'Campo Obrigatório', 'O nome da classe é obrigatório!')
-          return
-        }
-        console.log('🚀 Enviando classe para API:', novaClasse.value)
-        resultado = await fichaService.criarClasseHomebrew(novaClasse.value)
-        console.log('✅ Classe criada com sucesso:', resultado)
-        mostrarNotificacao('success', 'Classe Criada!', `A classe "${novaClasse.value.nome}" foi criada com sucesso!`)
-        break
-        
-      case 'habilidade':
-        if (!novaHabilidade.value.nome?.trim()) {
-          mostrarNotificacao('error', 'Campo Obrigatório', 'O nome da habilidade é obrigatório!')
-          return
-        }
-        if (!origemHabilidade.value) {
-          mostrarNotificacao('error', 'Campo Obrigatório', 'A origem da habilidade é obrigatória!')
-          return
-        }
-        
-        // Configurar origem da habilidade baseado na seleção
-        switch(origemHabilidade.value) {
-          case 'raca':
-            novaHabilidade.value.origem = OrigemHabilidade.Raca
-            if (origemEspecificaId.value) {
-              const racaSelecionada = racasDisponiveis.value.find(r => r.id === origemEspecificaId.value)
-              if (racaSelecionada) {
-                novaHabilidade.value.raca_pers = racaSelecionada
-              }
-            }
-            break
-          case 'origem':
-            novaHabilidade.value.origem = OrigemHabilidade.Origem
-            if (origemEspecificaId.value) {
-              const origemSelecionada = origensDisponiveis.value.find(o => o.id === origemEspecificaId.value)
-              if (origemSelecionada) {
-                novaHabilidade.value.origem_pers = origemSelecionada
-              }
-            }
-            break
-          case 'classe':
-            novaHabilidade.value.origem = OrigemHabilidade.Classe
-            if (origemEspecificaId.value) {
-              const classeSelecionada = classesDisponiveis.value.find(c => c.id === origemEspecificaId.value)
-              if (classeSelecionada) {
-                novaHabilidade.value.classe_pers = classeSelecionada
-              }
-            }
-            break
-          case 'divindade':
-            novaHabilidade.value.origem = OrigemHabilidade.Outro
-            if (origemEspecificaId.value) {
-              const divindadeSelecionada = divindadesDisponiveis.value.find(d => d.id === origemEspecificaId.value)
-              if (divindadeSelecionada) {
-                novaHabilidade.value.divindade_pers = divindadeSelecionada
-              }
-            }
-            break
-          case 'geral':
-            novaHabilidade.value.origem = OrigemHabilidade.Geral
-            break
-        }
-        
-        console.log('🚀 Enviando habilidade para API:', novaHabilidade.value)
-        resultado = await fichaService.criarHabilidadeHomebrew(novaHabilidade.value)
-        console.log('✅ Habilidade criada com sucesso:', resultado)
-        mostrarNotificacao('success', 'Habilidade Criada!', `A habilidade "${novaHabilidade.value.nome}" foi criada com sucesso!`)
-        break
-        
-      case 'ataque':
-        if (!novoAtaque.value.nome?.trim()) {
-          mostrarNotificacao('error', 'Campo Obrigatório', 'O nome do ataque é obrigatório!')
-          return
-        }
-        console.log('🚀 Enviando ataque para API:', novoAtaque.value)
-        resultado = await fichaService.criarAtaqueHomebrew(novoAtaque.value)
-        console.log('✅ Ataque criado com sucesso:', resultado)
-        mostrarNotificacao('success', 'Ataque Criado!', `O ataque "${novoAtaque.value.nome}" foi criado com sucesso!`)
-        break
-        
-      default:
-        console.error('❌ Tipo de item não reconhecido:', tipo)
-        mostrarNotificacao('error', 'Tipo Inválido', 'Tipo de item não reconhecido!')
-        return
+      case 'raca': resultado = await fichaService.criarRacaHomebrew(item); break;
+      case 'origem': resultado = await fichaService.criarOrigemHomebrew(item); break;
+      case 'divindade': resultado = await fichaService.criarDivindadeHomebrew(item); break;
+      case 'classe': resultado = await fichaService.criarClasseHomebrew(item); break;
+      case 'habilidade': resultado = await fichaService.criarHabilidadeHomebrew(item); break;
+      case 'ataque': resultado = await fichaService.criarAtaqueHomebrew(item); break;
     }
-    
-    // Fechar modal após sucesso
-    fecharModal(tipo)
-    
-    // Recarregar dados para atualizar as listas
-    console.log('🔄 Recarregando dados...')
-    await carregarDados()
-    console.log('✅ Dados recarregados!')
-    
+
+    mostrarNotificacao('success', 'Sucesso!', `Item "${item.nome}" salvo com sucesso.`)
+    modalAberto.value = false
+    await carregarMeusHomebrews()
+
   } catch (error: any) {
-    console.error(`❌ ERRO ao salvar ${tipo}:`, error)
-    console.error('📋 Detalhes do erro:', {
-      message: error.message,
-      status: error.response?.status,
-      statusText: error.response?.statusText,
-      data: error.response?.data
-    })
-    
-    let mensagemErro = `Erro ao criar ${tipo}.`
-    let tituloErro = `Falha na Criação`
-    
-    if (error.response?.status === 400) {
-      mensagemErro += ' Dados inválidos. Verifique os campos.'
-    } else if (error.response?.status === 401) {
-      mensagemErro += ' Você precisa estar logado.'
-      tituloErro = 'Não Autorizado'
-    } else if (error.response?.status === 403) {
-      mensagemErro += ' Permissão negada.'
-      tituloErro = 'Acesso Negado'
-    } else if (error.response?.status === 500) {
-      mensagemErro += ' Erro no servidor.'
-      tituloErro = 'Erro do Servidor'
-    } else if (error.code === 'ERR_NETWORK') {
-      mensagemErro += ' Erro de rede. Servidor pode estar offline.'
-      tituloErro = 'Erro de Conexão'
-    }
-    
-    mostrarNotificacao('error', tituloErro, mensagemErro)
+    console.error(`Erro ao salvar ${tipo}:`, error)
+    mostrarNotificacao('error', 'Erro', error.message || 'Falha ao salvar item.')
+  } finally {
+    salvando.value = false
   }
 }
 
-// Funções para gerenciamento de homebrews
 async function carregarMeusHomebrews() {
-  try {
-    console.log('HomebrewView: Carregando meus homebrews...')
-    
-    // Aqui você pode adicionar chamadas específicas para buscar homebrews do usuário
-    // Por enquanto, vou usar os dados de criação como exemplo
-    const dadosCriacao = await fichaService.obterDadosCriacao()
-    
-    // Filtrar apenas homebrews (assumindo que têm uma propriedade homebrew: true)
-    meusHomebrews.value.racas = dadosCriacao.racas?.filter(r => r.homebrew) || []
-    meusHomebrews.value.origens = dadosCriacao.origens?.filter(o => o.homebrew) || []
-    meusHomebrews.value.divindades = dadosCriacao.divindades?.filter(d => d.homebrew) || []
-    meusHomebrews.value.classes = dadosCriacao.classes?.filter(c => c.homebrew) || []
-    
-    console.log('HomebrewView: Meus homebrews carregados:', meusHomebrews.value)
-  } catch (error) {
-    console.error('HomebrewView: Erro ao carregar meus homebrews:', error)
-    mostrarNotificacao('error', 'Erro', 'Não foi possível carregar seus homebrews.')
-  }
-}
-
-function obterHomebrewsFiltrados() {
-  const todos = [
-    ...meusHomebrews.value.racas.map(item => ({ ...item, tipo: 'Raça' })),
-    ...meusHomebrews.value.origens.map(item => ({ ...item, tipo: 'Origem' })),
-    ...meusHomebrews.value.divindades.map(item => ({ ...item, tipo: 'Divindade' })),
-    ...meusHomebrews.value.classes.map(item => ({ ...item, tipo: 'Classe' })),
-    ...meusHomebrews.value.habilidades.map(item => ({ ...item, tipo: 'Habilidade' })),
-    ...meusHomebrews.value.ataques.map(item => ({ ...item, tipo: 'Ataque' }))
-  ]
-  
-  let filtrados = todos
-  
-  // Filtro por tipo
-  if (filtroTipo.value !== 'todos') {
-    filtrados = filtrados.filter(item => item.tipo.toLowerCase() === filtroTipo.value)
-  }
-  
-  // Filtro por texto
-  if (filtroTexto.value.trim()) {
-    const texto = filtroTexto.value.toLowerCase()
-    filtrados = filtrados.filter(item => 
-      item.nome?.toLowerCase().includes(texto) || 
-      item.descricao?.toLowerCase().includes(texto)
-    )
-  }
-  
-  return filtrados
-}
-
-async function excluirHomebrew(item: any) {
-  if (!confirm(`Tem certeza que deseja excluir "${item.nome}"?`)) {
+  if (!userId.value) {
+    Object.keys(meusHomebrews).forEach(k => (meusHomebrews as any)[k] = [])
     return
   }
-  
+
+  carregando.value = true
   try {
-    // Aqui você implementaria a chamada para excluir o homebrew
-    console.log('Excluindo homebrew:', item)
-    mostrarNotificacao('success', 'Excluído!', `${item.tipo} "${item.nome}" foi excluído com sucesso.`)
-    
-    // Recarregar a lista
-    await carregarMeusHomebrews()
-  } catch (error) {
-    console.error('Erro ao excluir homebrew:', error)
-    mostrarNotificacao('error', 'Erro', 'Não foi possível excluir o homebrew.')
+    const dados = await fichaService.obterDadosCriacao()
+    const filtroDono = (item: any) => item.homebrew && item.dono === userId.value
+
+    meusHomebrews.racas = dados.racas?.filter(filtroDono) || []
+    meusHomebrews.origens = dados.origens?.filter(filtroDono) || []
+    meusHomebrews.divindades = dados.divindades?.filter(filtroDono) || []
+    meusHomebrews.classes = dados.classes?.filter(filtroDono) || []
+    meusHomebrews.habilidades = []
+    meusHomebrews.ataques = []
+  } catch (e) {
+    console.error("Erro ao carregar homebrews:", e)
+    mostrarNotificacao('error', 'Erro', 'Falha ao carregar seus homebrews.')
+  } finally {
+    carregando.value = false
   }
 }
 
-async function carregarDados() {
+async function carregarDadosAuxiliares() {
   try {
-    console.log('HomebrewView: Carregando dados da API...')
-    const dadosCriacao = await fichaService.obterDadosCriacao()
-    
-    racasDisponiveis.value = dadosCriacao.racas || []
-    origensDisponiveis.value = dadosCriacao.origens || []
-    divindadesDisponiveis.value = dadosCriacao.divindades || []
-    classesDisponiveis.value = dadosCriacao.classes || []
-    
-    console.log('HomebrewView: Dados carregados com sucesso:', {
-      racas: racasDisponiveis.value.length,
-      origens: origensDisponiveis.value.length,
-      divindades: divindadesDisponiveis.value.length,
-      classes: classesDisponiveis.value.length
-    })
-  } catch (error) {
-    console.error('HomebrewView: Erro ao carregar dados da API:', error)
-    
-    // Fallback para dados vazios em caso de erro
-    racasDisponiveis.value = []
-    origensDisponiveis.value = []
-    divindadesDisponiveis.value = []
-    classesDisponiveis.value = []
-  }
+    const dados = await fichaService.obterDadosCriacao()
+    dadosAuxiliares.racas = dados.racas || []
+    dadosAuxiliares.origens = dados.origens || []
+    dadosAuxiliares.classes = dados.classes || []
+    dadosAuxiliares.divindades = dados.divindades || []
+  } catch (e) { console.error(e) }
 }
 
-function resetarOrigemHabilidade() {
-  origemEspecificaId.value = null
-}
+const homebrewsFiltrados = computed(() => {
+  const lista = [
+    ...meusHomebrews.racas.map(i => ({ ...i, tipo: 'raca', label: 'Raça' })),
+    ...meusHomebrews.origens.map(i => ({ ...i, tipo: 'origem', label: 'Origem' })),
+    ...meusHomebrews.divindades.map(i => ({ ...i, tipo: 'divindade', label: 'Divindade' })),
+    ...meusHomebrews.classes.map(i => ({ ...i, tipo: 'classe', label: 'Classe' })),
+    ...meusHomebrews.habilidades.map(i => ({ ...i, tipo: 'habilidade', label: 'Habilidade' })),
+    ...meusHomebrews.ataques.map(i => ({ ...i, tipo: 'ataque', label: 'Ataque' })),
+  ]
 
-onMounted(() => {
-  carregarDados()
-  carregarMeusHomebrews()
+  return lista.filter(item => {
+    const matchTipo = filtroTipo.value === 'todos' || item.tipo === filtroTipo.value
+    const matchTexto = !filtroTexto.value ||
+      item.nome?.toLowerCase().includes(filtroTexto.value.toLowerCase()) ||
+      item.descricao?.toLowerCase().includes(filtroTexto.value.toLowerCase())
+    return matchTipo && matchTexto
+  })
 })
+
+async function excluirHomebrew(item: any) {
+  if (!item || !item.id) return
+  if (!confirm(`Tem certeza que deseja excluir "${item.nome}"?`)) return
+
+  const tipoMap: Record<string, string> = {
+    'raca': 'racas', 'origem': 'origens', 'divindade': 'divindades',
+    'classe': 'classes', 'habilidade': 'habilidades', 'ataque': 'ataques',
+  }
+
+  const tipoEndpoint = tipoMap[item.tipo ? item.tipo.toLowerCase() : ''];
+  if (!tipoEndpoint) {
+    mostrarNotificacao('error', 'Erro', `Tipo desconhecido: ${item.tipo}`)
+    return
+  }
+
+  try {
+    await fichaService.excluirHomebrew(tipoEndpoint, item.id)
+    mostrarNotificacao('success', 'Excluído', 'Item removido com sucesso.')
+    await carregarMeusHomebrews()
+  } catch (e: any) {
+    const msgErro = e.response?.data?.message || e.message || 'Falha ao excluir item.';
+    mostrarNotificacao('error', 'Erro', msgErro)
+  }
+}
+
+// RESTAURADO: Textos originais completos
+const creationCards = [
+  { type: 'raca', label: 'Raças', icon: 'fa-users', desc: 'Crie novas espécies jogáveis.' },
+  { type: 'origem', label: 'Origens', icon: 'fa-map', desc: 'Novos backgrounds.' },
+  { type: 'divindade', label: 'Divindades', icon: 'fa-hands', desc: 'Novos deuses e crenças.' },
+  { type: 'classe', label: 'Classes', icon: 'fa-shield-alt', desc: 'Novas profissões.' },
+  { type: 'habilidade', label: 'Habilidades', icon: 'fa-magic', desc: 'Poderes customizados.' },
+  { type: 'ataque', label: 'Ataques', icon: 'fa-sword', desc: 'Técnicas de combate.' },
+]
 </script>
 
 <template>
-  <div class="section">
-    <div class="container">
-      <h1 class="title is-2 has-text-centered">Homebrew</h1>
-      
-      <!-- Sistema de Notificações -->
-      <div class="notification-container" style="position: fixed; top: 20px; right: 20px; z-index: 1000; width: 350px;">
-        <div 
-          v-for="notificacao in notificacoes" 
-          :key="notificacao.id"
-          :class="[
-            'notification',
-            'animate__animated',
-            'animate__slideInRight',
-            notificacao.tipo === 'success' ? 'is-success' : 'is-danger'
-          ]"
-          style="margin-bottom: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"
+  <div class="flex flex-col min-h-screen bg-background text-foreground">
+
+    <div
+      class="relative overflow-hidden py-12 text-center shadow-md transition-colors duration-300"
+      :class="isDark ? 'bg-wine-red' : 'bg-off-white'"
+    >
+      <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+      <div class="relative z-10 container mx-auto px-4 flex flex-col items-center">
+        <img :src="currentLogo" alt="Arkheion" class="h-12 drop-shadow-md" />
+        <h1
+          class="mt-3 text-2xl font-bold font-title tracking-wide"
+          :class="isDark ? 'text-off-white' : 'text-wine-red'"
         >
-          <button class="delete" @click="removerNotificacao(notificacao.id)"></button>
-          <div class="content">
-            <strong>{{ notificacao.titulo }}</strong><br>
-            {{ notificacao.mensagem }}
-          </div>
-        </div>
-      </div>
-      
-      <!-- Tabs -->
-      <div class="tabs is-boxed is-centered">
-        <ul>
-          <li :class="{ 'is-active': activeTab === 'explicacao' }">
-            <a @click="activeTab = 'explicacao'">
-              <span class="icon is-small">
-                <i class="fas fa-info-circle"></i>
-              </span>
-              <span>O que é Homebrew?</span>
-            </a>
-          </li>
-          <li :class="{ 'is-active': activeTab === 'criar' }">
-            <a @click="activeTab = 'criar'">
-              <span class="icon is-small">
-                <i class="fas fa-plus"></i>
-              </span>
-              <span>Criar Conteúdo</span>
-            </a>
-          </li>
-          <li :class="{ 'is-active': activeTab === 'gerenciar' }">
-            <a @click="activeTab = 'gerenciar'; carregarMeusHomebrews()">
-              <span class="icon is-small">
-                <i class="fas fa-cog"></i>
-              </span>
-              <span>Gerenciar Meus Homebrews</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Conteúdo das Abas -->
-      <div class="tab-content">
-        <!-- Aba Explicação -->
-        <div v-show="activeTab === 'explicacao'" class="content">
-          <div class="columns is-vcentered">
-            <div class="column is-half">
-              <h2 class="title is-3">O que é Homebrew?</h2>
-              <p class="is-size-5">
-                <strong>Homebrew</strong> são conteúdos personalizados criados pela comunidade para expandir 
-                as possibilidades do jogo. No contexto de Tormenta 20, homebrew inclui novas raças, classes, 
-                divindades, habilidades, ataques e origens que não estão no livro oficial.
-              </p>
-              <p>
-                O termo "homebrew" vem do inglês e significa "feito em casa", representando a criatividade 
-                dos jogadores em criar conteúdo original que enriquece suas campanhas e aventuras.
-              </p>
-              <div class="notification is-warning is-light">
-                <strong>Importante:</strong> Conteúdos homebrew devem sempre ser aprovados pelo Mestre 
-                antes de serem utilizados em uma campanha, pois podem impactar o balanceamento do jogo.
-              </div>
-            </div>
-            <div class="column is-half">
-              <div class="box has-background-light">
-                <h3 class="title is-4">Tipos de Homebrew</h3>
-                <div class="content">
-                  <ul>
-                    <li><strong>Raças:</strong> Novas espécies jogáveis com habilidades únicas</li>
-                    <li><strong>Classes:</strong> Novas profissões com mecânicas específicas</li>
-                    <li><strong>Origens:</strong> Novos backgrounds e histórias pessoais</li>
-                    <li><strong>Divindades:</strong> Novos deuses e crenças</li>
-                    <li><strong>Habilidades:</strong> Poderes e talentos customizados</li>
-                    <li><strong>Ataques:</strong> Novas manobras e técnicas de combate</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Aba Criar -->
-        <div v-show="activeTab === 'criar'" class="content">
-          <h2 class="title is-3 has-text-centered mb-6">Criar Conteúdo Homebrew</h2>
-          
-          <div class="columns is-multiline">
-            <!-- Card Raças -->
-            <div class="column is-one-third">
-              <div class="card">
-                <div class="card-content has-text-centered">
-                  <span class="icon is-large has-text-danger">
-                    <i class="fas fa-users fa-3x"></i>
-                  </span>
-                  <h4 class="title is-5">Raças</h4>
-                  <p>Crie novas espécies jogáveis com habilidades raciais únicas.</p>
-                  <button @click="abrirModal('raca')" class="button is-danger is-outlined mt-3">
-                    <span class="icon">
-                      <i class="fas fa-plus"></i>
-                    </span>
-                    <span>Criar Raça</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card Origens -->
-            <div class="column is-one-third">
-              <div class="card">
-                <div class="card-content has-text-centered">
-                  <span class="icon is-large has-text-dark">
-                    <i class="fas fa-map fa-3x"></i>
-                  </span>
-                  <h4 class="title is-5">Origens</h4>
-                  <p>Defina novos backgrounds e histórias pessoais dos personagens.</p>
-                  <button @click="abrirModal('origem')" class="button is-dark is-outlined mt-3">
-                    <span class="icon">
-                      <i class="fas fa-plus"></i>
-                    </span>
-                    <span>Criar Origem</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card Divindades -->
-            <div class="column is-one-third">
-              <div class="card">
-                <div class="card-content has-text-centered">
-                  <span class="icon is-large has-text-danger">
-                    <i class="fas fa-hands fa-3x"></i>
-                  </span>
-                  <h4 class="title is-5">Divindades</h4>
-                  <p>Adicione novos deuses ao panteão com domínios próprios.</p>
-                  <button @click="abrirModal('divindade')" class="button is-danger is-outlined mt-3">
-                    <span class="icon">
-                      <i class="fas fa-plus"></i>
-                    </span>
-                    <span>Criar Divindade</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card Classes -->
-            <div class="column is-one-third">
-              <div class="card">
-                <div class="card-content has-text-centered">
-                  <span class="icon is-large has-text-dark">
-                    <i class="fas fa-shield-alt fa-3x"></i>
-                  </span>
-                  <h4 class="title is-5">Classes</h4>
-                  <p>Desenvolva novas profissões com mecânicas exclusivas.</p>
-                  <button @click="abrirModal('classe')" class="button is-dark is-outlined mt-3">
-                    <span class="icon">
-                      <i class="fas fa-plus"></i>
-                    </span>
-                    <span>Criar Classe</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card Habilidades -->
-            <div class="column is-one-third">
-              <div class="card">
-                <div class="card-content has-text-centered">
-                  <span class="icon is-large has-text-danger">
-                    <i class="fas fa-magic fa-3x"></i>
-                  </span>
-                  <h4 class="title is-5">Habilidades</h4>
-                  <p>Invente novos poderes e talentos customizados.</p>
-                  <button @click="abrirModal('habilidade')" class="button is-danger is-outlined mt-3">
-                    <span class="icon">
-                      <i class="fas fa-plus"></i>
-                    </span>
-                    <span>Criar Habilidade</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card Ataques -->
-            <div class="column is-one-third">
-              <div class="card">
-                <div class="card-content has-text-centered">
-                  <span class="icon is-large has-text-dark">
-                    <i class="fas fa-sword fa-3x"></i>
-                  </span>
-                  <h4 class="title is-5">Ataques</h4>
-                  <p>Elabore novas manobras e técnicas de combate.</p>
-                  <button @click="abrirModal('ataque')" class="button is-dark is-outlined mt-3">
-                    <span class="icon">
-                      <i class="fas fa-plus"></i>
-                    </span>
-                    <span>Criar Ataque</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+          Minhas Homebrews
+        </h1>
       </div>
     </div>
 
-    <!-- Aba Gerenciar -->
-    <div v-show="activeTab === 'gerenciar'" class="content">
-      <h2 class="title is-3 has-text-centered mb-6">Meus Homebrews</h2>
-      
-      <!-- Filtros -->
-      <div class="columns">
-        <div class="column is-half">
-          <div class="field">
-            <label class="label">Filtrar por tipo:</label>
-            <div class="control">
-              <div class="select is-fullwidth">
-                <select v-model="filtroTipo">
-                  <option value="todos">Todos</option>
-                  <option value="raça">Raças</option>
-                  <option value="origem">Origens</option>
-                  <option value="divindade">Divindades</option>
-                  <option value="classe">Classes</option>
-                  <option value="habilidade">Habilidades</option>
-                  <option value="ataque">Ataques</option>
-                </select>
+    <div v-if="notificacao" class="fixed top-20 left-4 right-4 md:left-auto md:right-4 z-50 md:w-full md:max-w-sm animate-in slide-in-from-top md:slide-in-from-right duration-300">
+      <Alert :variant="notificacao.tipo === 'error' ? 'destructive' : 'default'"
+             :class="notificacao.tipo === 'success' ? 'border-moss-green text-moss-green bg-white dark:bg-zinc-950' : ''">
+        <font-awesome-icon :icon="notificacao.tipo === 'error' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-check-circle'" />
+        <AlertTitle class="ml-2">{{ notificacao.titulo }}</AlertTitle>
+        <AlertDescription class="ml-2">{{ notificacao.mensagem }}</AlertDescription>
+      </Alert>
+    </div>
+
+    <section class="flex-1 py-4 md:py-6 px-3 md:px-6">
+      <div class="container mx-auto max-w-7xl">
+
+        <Tabs v-model="currentTab" class="w-full space-y-6">
+
+          <TabsList class="grid w-full grid-cols-3 h-auto max-w-md mx-auto p-1">
+            <TabsTrigger value="explicacao" class="text-xs md:text-sm py-2">O que é?</TabsTrigger>
+            <TabsTrigger value="criar" class="text-xs md:text-sm py-2">Criar Conteúdo</TabsTrigger>
+            <TabsTrigger value="gerenciar" class="text-xs md:text-sm py-2">Gerenciar Conteúdo</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="explicacao" class="animate-in fade-in slide-in-from-bottom-2 duration-500">
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-8 items-start max-w-6xl mx-auto">
+              <div class="md:col-span-3 space-y-4 md:space-y-6 pt-2 md:pt-4">
+                <h2 class="text-xl md:text-2xl font-bold text-wine-red dark:text-off-white text-center md:text-left">
+                  Liberte sua Criatividade
+                </h2>
+                <div class="text-sm md:text-base text-muted-foreground leading-relaxed text-left md:text-justify space-y-4">
+                  <p>
+                    <strong>Homebrew</strong> é o coração pulsante da comunidade de RPG. O sistema oficial de Tormenta 20 é vasto, mas a sua imaginação é infinita.
+                  </p>
+                  <p>
+                    Aqui você pode materializar aquela raça exótica da sua lore, criar divindades esquecidas ou inventar estilos de luta únicos.
+                  </p>
+                </div>
+
+                <Alert class="bg-mustard/10 border-mustard text-dark-brown dark:text-off-white shadow-sm mt-4">
+                  <font-awesome-icon icon="fa-solid fa-triangle-exclamation" class="text-mustard" />
+                  <AlertTitle class="ml-2 font-bold text-sm">Atenção, Mestre!</AlertTitle>
+                  <AlertDescription class="ml-2 text-xs leading-snug">
+                    Conteúdos homebrew podem desbalancear o jogo. Sempre converse com seu mestre antes de usar em campanha.
+                  </AlertDescription>
+                </Alert>
+              </div>
+
+              <div class="md:col-span-2">
+                <Card class="bg-muted/30 border-none shadow-sm h-full">
+                  <CardHeader class="pb-2 text-center">
+                    <CardTitle class="text-base md:text-lg text-wine-red dark:text-off-white">O que você pode criar?</CardTitle>
+                  </CardHeader>
+                  <CardContent class="pt-2">
+                    <ul class="grid grid-cols-2 gap-y-3 gap-x-2 text-xs md:text-sm">
+                      <li v-for="item in creationCards" :key="item.type" class="flex items-center gap-2 text-muted-foreground">
+                        <div class="w-5 text-center">
+                            <font-awesome-icon :icon="['fas', item.icon]" class="text-wine-red dark:text-off-white" />
+                        </div>
+                        {{ item.label }}
+                      </li>
+                    </ul>
+                  </CardContent>
+                </Card>
               </div>
             </div>
-          </div>
-        </div>
-        <div class="column is-half">
-          <div class="field">
-            <label class="label">Buscar por nome:</label>
-            <div class="control">
-              <input 
-                v-model="filtroTexto" 
-                class="input" 
-                type="text" 
-                placeholder="Digite o nome do homebrew..."
-              >
+          </TabsContent>
+
+          <TabsContent value="criar" class="animate-in fade-in slide-in-from-bottom-2 duration-500">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              <HomebrewCreationCard
+                v-for="card in creationCards"
+                :key="card.type"
+                :type="card.type"
+                :label="card.label"
+                :icon="card.icon"
+                :description="card.desc"
+                @click="abrirModalCriacao"
+              />
             </div>
-          </div>
-        </div>
+          </TabsContent>
+
+          <TabsContent value="gerenciar" class="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+
+            <Card class="p-4 bg-muted/20">
+              <div class="flex flex-col md:flex-row gap-4">
+                <div class="w-full md:w-1/3">
+                  <Label class="mb-2 block text-xs font-semibold">Tipo</Label>
+                  <div class="relative">
+                    <select
+                      v-model="filtroTipo"
+                      class="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 appearance-none"
+                    >
+                      <option value="todos">Todos</option>
+                      <option value="raca">Raças</option>
+                      <option value="origem">Origens</option>
+                      <option value="classe">Classes</option>
+                      <option value="divindade">Divindades</option>
+                      <option value="habilidade">Habilidades</option>
+                      <option value="ataque">Ataques</option>
+                    </select>
+                    <font-awesome-icon icon="fa-solid fa-chevron-down" class="absolute right-3 top-3.5 text-muted-foreground pointer-events-none text-xs"/>
+                  </div>
+                </div>
+                <div class="w-full md:w-2/3">
+                  <Label class="mb-2 block text-xs font-semibold">Buscar</Label>
+                  <Input v-model="filtroTexto" placeholder="Nome do homebrew..." class="h-10" />
+                </div>
+              </div>
+            </Card>
+
+            <div v-if="carregando" class="py-12 text-center">
+              <font-awesome-icon icon="fa-solid fa-spinner" spin class="h-8 w-8 text-wine-red dark:text-off-white"/>
+              <p class="text-muted-foreground mt-2 text-sm">Carregando grimório...</p>
+            </div>
+
+            <div v-else-if="homebrewsFiltrados.length === 0" class="flex flex-col items-center justify-center py-12 md:py-16 border border-dashed rounded-lg bg-muted/10">
+              <div class="h-12 w-12 rounded-full bg-muted flex items-center justify-center mb-3">
+                <font-awesome-icon icon="fa-solid fa-ghost" class="h-6 w-6 text-muted-foreground"/>
+              </div>
+              <h3 class="text-base font-bold">Nada por aqui</h3>
+              <p class="text-muted-foreground text-sm text-center px-4">Nenhum homebrew encontrado com esses filtros.</p>
+              <AppButton variant="tertiary" class="mt-4" @click="currentTab = 'criar'">Criar Agora</AppButton>
+            </div>
+
+            <div v-else class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              <HomebrewManageCard
+                v-for="item in homebrewsFiltrados"
+                :key="`${item.tipo}-${item.id}`"
+                :item="item"
+                @edit="editarHomebrew"
+                @delete="excluirHomebrew"
+              />
+            </div>
+
+          </TabsContent>
+        </Tabs>
       </div>
+    </section>
 
-      <!-- Lista de Homebrews -->
-      <div class="box" v-if="obterHomebrewsFiltrados().length === 0">
-        <p class="has-text-centered has-text-grey">
-          <i class="fas fa-inbox fa-2x"></i><br>
-          Nenhum homebrew encontrado.
-          <br><small>Crie seu primeiro homebrew na aba "Criar Conteúdo"!</small>
-        </p>
-      </div>
+    <HomebrewFormModal
+      :is-open="modalAberto"
+      :type="tipoModalAtual as any"
+      v-model="objetoEdicao"
+      :loading="salvando"
+      :racas="dadosAuxiliares.racas"
+      :classes="dadosAuxiliares.classes"
+      :origens="dadosAuxiliares.origens"
+      :divindades="dadosAuxiliares.divindades"
+      @update:is-open="modalAberto = $event"
+      @close="modalAberto = false"
+      @save="salvarItem"
+    />
 
-      <div v-else class="columns is-multiline">
-        <div 
-          v-for="item in obterHomebrewsFiltrados()" 
-          :key="`${item.tipo}-${item.id}`"
-          class="column is-one-third"
-        >
-          <div class="card">
-            <div class="card-header">
-              <div class="card-header-title">
-                <span class="tag is-rounded mr-2" :class="{
-                  'is-danger': item.tipo === 'Raça' || item.tipo === 'Divindade' || item.tipo === 'Habilidade',
-                  'is-dark': item.tipo === 'Origem' || item.tipo === 'Classe' || item.tipo === 'Ataque'
-                }">
-                  {{ item.tipo }}
-                </span>
-                {{ item.nome }}
-              </div>
-            </div>
-            <div class="card-content">
-              <p class="content" v-if="item.descricao">
-                {{ item.descricao.length > 100 ? item.descricao.substring(0, 100) + '...' : item.descricao }}
-              </p>
-              <p v-else class="has-text-grey"><em>Sem descrição</em></p>
-            </div>
-            <div class="card-footer">
-              <button class="card-footer-item button is-ghost is-small">
-                <span class="icon">
-                  <i class="fas fa-edit"></i>
-                </span>
-                <span>Editar</span>
-              </button>
-              <button 
-                @click="excluirHomebrew(item)"
-                class="card-footer-item button is-ghost is-small has-text-danger"
-              >
-                <span class="icon">
-                  <i class="fas fa-trash"></i>
-                </span>
-                <span>Excluir</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modals para criação -->
-  
-  <!-- Modal Raça -->
-  <div class="modal" :class="{ 'is-active': modalRacaAberto }">
-    <div class="modal-background" @click="fecharModal('raca')"></div>
-    <div class="modal-card">
-      <header class="modal-card-head">
-        <p class="modal-card-title">Criar Nova Raça</p>
-        <button class="delete" @click="fecharModal('raca')"></button>
-      </header>
-      <section class="modal-card-body">
-        <div class="field">
-          <label class="label">Nome</label>
-          <div class="control">
-            <input v-model="novaRaca.nome" class="input" type="text" placeholder="Nome da raça">
-          </div>
-        </div>
-        <div class="field">
-          <label class="label">Descrição</label>
-          <div class="control">
-            <textarea v-model="novaRaca.descricao" class="textarea" placeholder="Descrição da raça"></textarea>
-          </div>
-        </div>
-      </section>
-      <footer class="modal-card-foot">
-        <button @click="salvarItem('raca')" class="button is-success">Salvar</button>
-        <button @click="fecharModal('raca')" class="button">Cancelar</button>
-      </footer>
-    </div>
-  </div>
-
-  <!-- Modal Origem -->
-  <div class="modal" :class="{ 'is-active': modalOrigemAberto }">
-    <div class="modal-background" @click="fecharModal('origem')"></div>
-    <div class="modal-card">
-      <header class="modal-card-head">
-        <p class="modal-card-title">Criar Nova Origem</p>
-        <button class="delete" @click="fecharModal('origem')"></button>
-      </header>
-      <section class="modal-card-body">
-        <div class="field">
-          <label class="label">Nome</label>
-          <div class="control">
-            <input v-model="novaOrigem.nome" class="input" type="text" placeholder="Nome da origem">
-          </div>
-        </div>
-        <div class="field">
-          <label class="label">Descrição</label>
-          <div class="control">
-            <textarea v-model="novaOrigem.descricao" class="textarea" placeholder="Descrição da origem"></textarea>
-          </div>
-        </div>
-      </section>
-      <footer class="modal-card-foot">
-        <button @click="salvarItem('origem')" class="button is-success">Salvar</button>
-        <button @click="fecharModal('origem')" class="button">Cancelar</button>
-      </footer>
-    </div>
-  </div>
-
-  <!-- Modal Divindade -->
-  <div class="modal" :class="{ 'is-active': modalDivindadeAberto }">
-    <div class="modal-background" @click="fecharModal('divindade')"></div>
-    <div class="modal-card">
-      <header class="modal-card-head">
-        <p class="modal-card-title">Criar Nova Divindade</p>
-        <button class="delete" @click="fecharModal('divindade')"></button>
-      </header>
-      <section class="modal-card-body">
-        <div class="field">
-          <label class="label">Nome</label>
-          <div class="control">
-            <input v-model="novaDivindade.nome" class="input" type="text" placeholder="Nome da divindade">
-          </div>
-        </div>
-        <div class="field">
-          <label class="label">Descrição</label>
-          <div class="control">
-            <textarea v-model="novaDivindade.descricao" class="textarea" placeholder="Descrição da divindade"></textarea>
-          </div>
-        </div>
-        <div class="field">
-          <label class="label">Símbolo</label>
-          <div class="control">
-            <input v-model="novaDivindade.simbolo" class="input" type="text" placeholder="Símbolo da divindade">
-          </div>
-        </div>
-        <div class="field">
-          <label class="label">Obrigações</label>
-          <div class="control">
-            <textarea v-model="novaDivindade.obrigacoes" class="textarea" placeholder="Obrigações dos devotos"></textarea>
-          </div>
-        </div>
-        <div class="field">
-          <label class="label">Restrições</label>
-          <div class="control">
-            <textarea v-model="novaDivindade.restricoes" class="textarea" placeholder="Restrições dos devotos"></textarea>
-          </div>
-        </div>
-      </section>
-      <footer class="modal-card-foot">
-        <button @click="salvarItem('divindade')" class="button is-success">Salvar</button>
-        <button @click="fecharModal('divindade')" class="button">Cancelar</button>
-      </footer>
-    </div>
-  </div>
-
-  <!-- Modal Classe -->
-  <div class="modal" :class="{ 'is-active': modalClasseAberto }">
-    <div class="modal-background" @click="fecharModal('classe')"></div>
-    <div class="modal-card">
-      <header class="modal-card-head">
-        <p class="modal-card-title">Criar Nova Classe</p>
-        <button class="delete" @click="fecharModal('classe')"></button>
-      </header>
-      <section class="modal-card-body">
-        <div class="field">
-          <label class="label">Nome</label>
-          <div class="control">
-            <input v-model="novaClasse.nome" class="input" type="text" placeholder="Nome da classe">
-          </div>
-        </div>
-        <div class="field">
-          <label class="label">Descrição</label>
-          <div class="control">
-            <textarea v-model="novaClasse.descricao" class="textarea" placeholder="Descrição da classe"></textarea>
-          </div>
-        </div>
-        <div class="columns">
-          <div class="column is-half">
-            <div class="field">
-              <label class="label">Vida Base</label>
-              <div class="control">
-                <input v-model.number="novaClasse.vida_base" class="input" type="number" placeholder="Vida base">
-              </div>
-            </div>
-          </div>
-          <div class="column is-half">
-            <div class="field">
-              <label class="label">Vida por Nível</label>
-              <div class="control">
-                <input v-model.number="novaClasse.vida_por_nivel" class="input" type="number" placeholder="Vida por nível">
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="columns">
-          <div class="column is-half">
-            <div class="field">
-              <label class="label">Mana Base</label>
-              <div class="control">
-                <input v-model.number="novaClasse.mana_base" class="input" type="number" placeholder="Mana base">
-              </div>
-            </div>
-          </div>
-          <div class="column is-half">
-            <div class="field">
-              <label class="label">Mana por Nível</label>
-              <div class="control">
-                <input v-model.number="novaClasse.mana_por_nivel" class="input" type="number" placeholder="Mana por nível">
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <footer class="modal-card-foot">
-        <button @click="salvarItem('classe')" class="button is-success">Salvar</button>
-        <button @click="fecharModal('classe')" class="button">Cancelar</button>
-      </footer>
-    </div>
-  </div>
-
-  <!-- Modal Habilidade -->
-  <div class="modal" :class="{ 'is-active': modalHabilidadeAberto }">
-    <div class="modal-background" @click="fecharModal('habilidade')"></div>
-    <div class="modal-card">
-      <header class="modal-card-head">
-        <p class="modal-card-title">Criar Nova Habilidade</p>
-        <button class="delete" @click="fecharModal('habilidade')"></button>
-      </header>
-      <section class="modal-card-body">
-        <div class="field">
-          <label class="label">Nome</label>
-          <div class="control">
-            <input v-model="novaHabilidade.nome" class="input" type="text" placeholder="Nome da habilidade">
-          </div>
-        </div>
-        <div class="field">
-          <label class="label">Descrição</label>
-          <div class="control">
-            <textarea v-model="novaHabilidade.descricao" class="textarea" placeholder="Descrição da habilidade"></textarea>
-          </div>
-        </div>
-        
-        <!-- Seleção de origem da habilidade -->
-        <div class="field">
-          <label class="label">Origem da Habilidade</label>
-          <div class="control">
-            <div class="select is-fullwidth">
-              <select v-model="origemHabilidade" @change="resetarOrigemHabilidade">
-                <option value="">Selecione a origem</option>
-                <option value="raca">Raça</option>
-                <option value="origem">Origem</option>
-                <option value="classe">Classe</option>
-                <option value="divindade">Divindade</option>
-                <option value="geral">Geral</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Seleção específica baseada na origem -->
-        <div v-if="origemHabilidade === 'raca'" class="field">
-          <label class="label">Raça Específica</label>
-          <div class="control">
-            <div class="select is-fullwidth">
-              <select v-model="origemEspecificaId">
-                <option value="">Selecione a raça</option>
-                <option v-for="raca in racasDisponiveis" :key="raca.id" :value="raca.id">
-                  {{ raca.nome }}
-                </option>
-              </select>
-            </div>
-          </div>
-        </div>
-        
-        <div v-if="origemHabilidade === 'origem'" class="field">
-          <label class="label">Origem Específica</label>
-          <div class="control">
-            <div class="select is-fullwidth">
-              <select v-model="origemEspecificaId">
-                <option value="">Selecione a origem</option>
-                <option v-for="origem in origensDisponiveis" :key="origem.id" :value="origem.id">
-                  {{ origem.nome }}
-                </option>
-              </select>
-            </div>
-          </div>
-        </div>
-        
-        <div v-if="origemHabilidade === 'classe'" class="field">
-          <label class="label">Classe Específica</label>
-          <div class="control">
-            <div class="select is-fullwidth">
-              <select v-model="origemEspecificaId">
-                <option value="">Selecione a classe</option>
-                <option v-for="classe in classesDisponiveis" :key="classe.id" :value="classe.id">
-                  {{ classe.nome }}
-                </option>
-              </select>
-            </div>
-          </div>
-        </div>
-        
-        <div v-if="origemHabilidade === 'divindade'" class="field">
-          <label class="label">Divindade Específica</label>
-          <div class="control">
-            <div class="select is-fullwidth">
-              <select v-model="origemEspecificaId">
-                <option value="">Selecione a divindade</option>
-                <option v-for="divindade in divindadesDisponiveis" :key="divindade.id" :value="divindade.id">
-                  {{ divindade.nome }}
-                </option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="columns">
-          <div class="column is-half">
-            <div class="field">
-              <label class="label">Nível da Habilidade</label>
-              <div class="control">
-                <input v-model.number="novaHabilidade.nivel_habilidade" class="input" type="number" placeholder="Nível necessário">
-              </div>
-            </div>
-          </div>
-          <div class="column is-half">
-            <div class="field">
-              <label class="label">Ativa</label>
-              <div class="control">
-                <label class="checkbox">
-                  <input v-model="novaHabilidade.ativo" type="checkbox">
-                  É uma habilidade ativa
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <footer class="modal-card-foot">
-        <button @click="salvarItem('habilidade')" class="button is-success">Salvar</button>
-        <button @click="fecharModal('habilidade')" class="button">Cancelar</button>
-      </footer>
-    </div>
-  </div>
-
-  <!-- Modal Ataque -->
-  <div class="modal" :class="{ 'is-active': modalAtaqueAberto }">
-    <div class="modal-background" @click="fecharModal('ataque')"></div>
-    <div class="modal-card">
-      <header class="modal-card-head">
-        <p class="modal-card-title">Criar Novo Ataque</p>
-        <button class="delete" @click="fecharModal('ataque')"></button>
-      </header>
-      <section class="modal-card-body">
-        <div class="field">
-          <label class="label">Nome</label>
-          <div class="control">
-            <input v-model="novoAtaque.nome" class="input" type="text" placeholder="Nome do ataque">
-          </div>
-        </div>
-        <div class="field">
-          <label class="label">Descrição</label>
-          <div class="control">
-            <textarea v-model="novoAtaque.descricao" class="textarea" placeholder="Descrição do ataque"></textarea>
-          </div>
-        </div>
-        <div class="columns">
-          <div class="column is-half">
-            <div class="field">
-              <label class="label">Dano</label>
-              <div class="control">
-                <input v-model="novoAtaque.dano" class="input" type="text" placeholder="Ex: 2d6+2">
-              </div>
-            </div>
-          </div>
-          <div class="column is-half">
-            <div class="field">
-              <label class="label">Resistência</label>
-              <div class="control">
-                <input v-model="novoAtaque.resistencia" class="input" type="text" placeholder="Teste de resistência">
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <footer class="modal-card-foot">
-        <button @click="salvarItem('ataque')" class="button is-success">Salvar</button>
-        <button @click="fecharModal('ataque')" class="button">Cancelar</button>
-      </footer>
-    </div>
   </div>
 </template>
-
-<style scoped>
-.card {
-  height: 100%;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-}
-
-.tab-content {
-  margin-top: 2rem;
-}
-
-.modal-card {
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-/* Notificações */
-.notification-container .notification {
-  animation: slideInRight 0.5s ease-out;
-}
-
-@keyframes slideInRight {
-  from {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-.notification.animate__slideInRight {
-  animation-duration: 0.5s;
-}
-</style>

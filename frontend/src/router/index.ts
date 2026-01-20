@@ -11,6 +11,22 @@ const router = createRouter({
       component: HomeView,
     },
     {
+      path: '/ficha/criar',
+      name: 'criar-ficha',
+      component: () => import('@/views/ficha/CriarFichaView.vue'),
+    },
+    {
+      path: '/auth/google/callback',
+      name: 'google-callback',
+      component: () => import('@/views/GoogleCallbackView.vue')
+    },
+    {
+      path: '/perfil',
+      name: 'perfil',
+      component: () => import('../views/ProfileView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/homebrew',
       name: 'homebrew',
       component: () => import('../views/HomebrewView.vue'),
@@ -25,41 +41,25 @@ const router = createRouter({
     {
       path: '/ficha/:id?',
       name: 'ficha',
-      component: () => import('../views/FichaView.vue'),
+      component: () => import('../views/ficha/FichaView.vue'),
       meta: { requiresAuth: true },
     },
-    {
-      path: '/auth/google/callback',
-      component: () => import('../components/GoogleCallback.vue'),
-      name: 'GoogleCallback'
-    }
   ],
 })
 
-// Navigation Guard global conforme o README
+// Navigation Guard global
 router.beforeEach(async (to) => {
-  console.log('🛡️ Router: Verificando acesso à rota:', to.path)
-  
-  // Páginas públicas (não precisam de autenticação)
   const publicPages = ['/', '/auth/google/callback']
   const authRequired = !publicPages.includes(to.path) && to.meta.requiresAuth
-  
+
   if (authRequired) {
     const authStore = useAuthStore()
-    
-    console.log('🔐 Router: Rota protegida, verificando autenticação...')
-    console.log('📊 Router: Estado de autenticação:', authStore.isLoggedIn)
-    
+
     if (!authStore.isLoggedIn) {
-      console.log('❌ Router: Usuário não autenticado, redirecionando para home')
       authStore.returnUrl = to.fullPath
       return '/'
     }
-    
-    console.log('✅ Router: Usuário autenticado, permitindo acesso')
   }
-  
-  console.log('✅ Router: Acesso permitido à rota:', to.path)
 })
 
 export default router

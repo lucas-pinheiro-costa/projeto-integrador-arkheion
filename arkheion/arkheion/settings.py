@@ -10,56 +10,25 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
-from pathlib import Path
 import os
+from pathlib import Path
 from datetime import timedelta
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# =========================
-# Variáveis de ambiente
-# =========================
 
-# SECRET_KEY
-SECRET_KEY = os.getenv(
-    "SECRET_KEY",
-    "dev-secret-key-nao-usar-em-producao"
-)
+# Quick-start development settings - unsuitable for production
+# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# DEBUG
-DEBUG = os.getenv("DEBUG", "True") == "True"
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = 'django-insecure-ar!$t3v9ju8pccw$darxbtxx2$64=8!gfv&!6+3&^aga)%p-(l'
 
-# ALLOWED_HOSTS como lista separada por vírgula
-ALLOWED_HOSTS = os.getenv(
-    "ALLOWED_HOSTS",
-    "localhost,127.0.0.1"
-).split(",")
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = True
 
-# =========================
-# Banco de dados
-# =========================
-# Se DB_ENGINE=postgres → usa Postgres
-# Senão → usa SQLite (dev)
-if os.getenv("DB_ENGINE", "sqlite") == "postgres":
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.getenv('POSTGRES_DB', 'arkheion_db'),
-            'USER': os.getenv('POSTGRES_USER', 'arkheion'),
-            'PASSWORD': os.getenv('POSTGRES_PASSWORD', 'arkheion'),
-            'HOST': os.getenv('POSTGRES_HOST', 'db'),  # nome do serviço no docker-compose
-            'PORT': os.getenv('POSTGRES_PORT', '5432'),
-        }
-    }
-else:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
-    }
-
+ALLOWED_HOSTS = os.environ.get('SERVERNAMES', '').split(' ') + ['localhost', '127.0.0.1', '.app.github.dev', 'backend']
+    # backend é o Hostname do container Docker
 
 
 # Application definition
@@ -117,17 +86,17 @@ WSGI_APPLICATION = 'arkheion.wsgi.application'
 
 DATABASES = {
     'default': {
-#        'ENGINE': 'django.db.backends.postgresql',
-#        'NAME': 'arkheion_db',
-#        'USER': 'postgres',
-#        'PASSWORD': 'postgres',
-#        'HOST': 'localhost',
-#        'PORT': '5432',
-#    },
+       'ENGINE': os.environ.get('DB_ENGINE', 'django.db.backends.postgresql'),
+       'NAME': os.environ.get('DB_NAME', 'arkheion_db'),
+       'USER': os.environ.get('DB_USER', 'postgres'),
+       'PASSWORD': os.environ.get('DB_PASSWORD', 'postgres'),
+       'HOST': os.environ.get('DB_HOST', 'localhost'),
+       'PORT': os.environ.get('DB_PORT', '5432'),
+   },
     
-#    'sqlite': {
+   'sqlite': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': os.environ.get('SQLITE_DB_PATH', BASE_DIR / 'db.sqlite3'),
     },
 }
 
@@ -223,4 +192,6 @@ CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "True") == "True"
 
 CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "").split(",") if not CORS_ALLOW_ALL_ORIGINS else []
 
-CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+# Django 4.0+ requer esquema (http:// ou https://) em CSRF_TRUSTED_ORIGINS
+csrf_origins = os.getenv("CSRF_TRUSTED_ORIGINS", "")
+CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in csrf_origins.split(",") if origin.strip()]

@@ -1,6 +1,6 @@
 # Arkheion
 
-<img src="logo.png" width="704" height="318" />
+<img src="doc/prototipos/logo_arkheion.png" width="704" height="318" />
 
 O Arkheion tem como finalidade descomplicar o processo de criação de fichas de personagens para RPG, assim como facilitar o gerenciamento para grupos de jogos de RPG online, conhecido como "mesa".
 
@@ -16,13 +16,15 @@ O Arkheion tem como finalidade descomplicar o processo de criação de fichas de
 
 1. Nathan Cavalcante [<img src="https://img.shields.io/badge/GitHub-000?style=flat&logo=github&logoColor=white" height="20"/>](https://github.com/N4teC) [<img src="https://img.shields.io/badge/E--mail-D14836?style=flat&logo=gmail&logoColor=white" height="20"/>](mailto:nathan.c.1377@gmail.com)
 
-1. Gerente: Gracon Huttennberg E. L. de Lima [<img src="https://img.shields.io/badge/GitHub-000?style=flat&logo=github&logoColor=white" height="20"/>](https://github.com/graconlima)
+1. Walber Ranniere [<img src="https://img.shields.io/badge/GitHub-000?style=flat&logo=github&logoColor=white" height="20"/>](https://github.com/WalberRanniere) [<img src="https://img.shields.io/badge/E--mail-D14836?style=flat&logo=gmail&logoColor=white" height="20"/>](mailto:walber.r@escolar.ifrn.edu.br)
+
+1. Gerente: Alan Glei Gomes da Silva [<img src="https://img.shields.io/badge/E--mail-0078D4?style=flat&logo=microsoftoutlook&logoColor=white" height="20"/>](mailto:alan.glei@ifrn.edu.br)
 
 <br>
 
 # Horário de Reuniões
 
-Quintas-feiras, das 20:00 às 21:30 pelo Servidor Discord.
+Quintas-feiras, das 14:30 às 16:00 presencialmente na sala Audiovisual 01 da DIATINF.
 
 <br>
 
