@@ -27,7 +27,16 @@ SECRET_KEY = 'django-insecure-ar!$t3v9ju8pccw$darxbtxx2$64=8!gfv&!6+3&^aga)%p-(l
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = os.environ.get('SERVERNAMES', '').split(' ') + ['localhost', '127.0.0.1', '.app.github.dev', 'backend']
+ALLOWED_HOSTS = os.environ.get('SERVERNAMES', '').split(' ') + [
+    'localhost', 
+    '127.0.0.1', 
+    '.app.github.dev', 
+    'backend',
+    '3.86.40.238',  # IP antigo
+    '3.81.166.171',  # IP atual
+    'ec2-3-81-166-171.compute-1.amazonaws.com',  # DNS público AWS
+    '*'  # Permite todos (usar apenas em dev/teste)
+]
     # backend é o Hostname do container Docker
 
 

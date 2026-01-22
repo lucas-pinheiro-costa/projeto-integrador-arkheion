@@ -37,3 +37,27 @@ Quintas-feiras, das 14:30 às 16:00 presencialmente na sala Audiovisual 01 da DI
 # Manual do Desenvolvedor
 
 [Orientações para os desenvolvedores do projeto](doc/guia-ds/guia.md)
+<br>
+
+# Deploy e Infraestrutura
+
+## 🚀 Deploy AWS com K3S
+
+Para instruções completas de deploy no AWS Academy com K3S, veja:
+- [Guia Completo de Deploy AWS](aws/README.md)
+- [Setup do Master](aws/setup-master.sh)
+- [Deploy da Aplicação](aws/deploy-app.sh)
+
+## ⚡ Solução para IP Dinâmico do AWS Lab
+
+Quando o laboratório AWS cai e o IP muda, use o script de atualização automática:
+
+```bash
+./update-ip.sh ec2-SEU-IP.compute-1.amazonaws.com
+```
+
+📚 Documentação:
+- [Guia Rápido](QUICK-UPDATE-IP.md) - Comando único para atualizar
+- [Documentação Completa](aws/IP-DINAMICO.md) - Detalhes técnicos da solução
+
+<br>

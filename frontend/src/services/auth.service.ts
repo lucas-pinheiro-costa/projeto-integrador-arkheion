@@ -1,12 +1,13 @@
 import axios from 'axios';
+import { AUTH_API_URL } from '@/utils/config';
 
 // Cliente HTTP dedicado para autenticação JWT
 const authApiClient = axios.create({
-  baseURL: '/arkheion_api/auth/jwt',
+  baseURL: AUTH_API_URL,
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000, // 10 segundos
+  timeout: 30000, // 30 segundos (aumentado para conexões AWS)
 });
 
 // Interceptor para adicionar token automaticamente
@@ -127,7 +128,8 @@ const authService = {
       console.log('🔑 Fazendo login com Google...');
       
       // Usar axios diretamente para o endpoint do Google OAuth (não JWT)
-      const response = await axios.post('/arkheion_api/auth/google/', googleData);
+      const backendUrl = import.meta.env.VITE_BACKEND_URL || '/arkheion_api';
+      const response = await axios.post(`${backendUrl}/auth/google/`, googleData);
       const authData = response.data;
       
       // Salvar tokens e informações do usuário
@@ -220,7 +222,8 @@ const authService = {
     try {
       console.log('🔄 Renovando token...');
       
-      const response = await axios.post('/arkheion_api/auth/jwt/token/refresh/', {
+      const backendUrl = import.meta.env.VITE_BACKEND_URL || '/arkheion_api';
+      const response = await axios.post(`${backendUrl}/auth/jwt/token/refresh/`, {
         refresh: refreshToken
       });
       
