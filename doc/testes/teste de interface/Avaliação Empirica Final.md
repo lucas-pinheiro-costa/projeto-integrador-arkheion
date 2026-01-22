@@ -4,6 +4,33 @@
 * **Data de Conclusão:** 22/12/2025 
 * **Responsável:** Agnes Gonçalves Barbosa 
 
+## Roteiro de Tarefas da Avaliação
+
+Durante a sessão, cada sujeito foi orientado a realizar as seguintes ações no sistema para testar a navegabilidade e funcionalidade:
+
+1. **Criação de Acesso:** Realizar o cadastro de uma nova conta no sistema.
+
+2. **Gestão de Conteúdo Customizado (Homebrew):**
+* Criar um novo conteúdo do tipo Homebrew.
+* Acessar a listagem de Homebrews criados.
+
+3. **Configuração de Personagem:**
+* Criar uma nova ficha de personagem.
+* Adicionar o conteúdo Homebrew previamente criado à ficha de personagem.
+
+4. **Edição de Perícias e Atributos:**
+* Marcar o treinamento em perícias específicas.
+* Adicionar bônus numéricos aos campos da ficha.
+
+5. **Gerenciamento de Recursos e Progressão:**
+* Alterar manualmente os valores de Vida e Mana.
+* Subir o nível do personagem na classe principal.
+* Realizar o "multiclasse" (subir nível em uma classe diferente).
+* Adicionar novas habilidades à ficha de personagem.
+
+6. **Finalização:** Excluir a ficha de personagem criada.
+
+
 ## 1. Resumo Executivo
 
 O sistema foi bem recebido pela maioria dos usuários, sendo descrito como intuitivo e organizado. No entanto, foram identificados pontos críticos de atrito no fluxo de login/cadastro, na visibilidade de botões principais e na clareza de rótulos dentro da ficha de personagem.
@@ -67,9 +94,10 @@ O produto possui uma base sólida e foi elogiado pela sua organização visual. 
 
 ### 6. Decisão Estratégica: Refatoração do Front-end
 
-Com base nos dados coletados e na análise de usabilidade, a decisão tomada pela equipe é realizar uma **refatoração completa da interface de front-end**. Esta medida visa sanar os gargalos estruturais identificados e melhorar a curva de aprendizado para novos usuários.
+**Conclusão:** O sistema é funcional, mas carece de robustez na interface de usuário (UI). As hipóteses de que o sistema seria totalmente intuitivo foram parcialmente refutadas pelas dificuldades em tarefas de edição e localização de abas.
 
-As frentes de trabalho para esta refatoração incluem:
+**Decisão: Refatoração do Front-end**
+A partir das evidências, a equipe decidiu pela refatoração total do front-end com foco em:
 
 * **Redesign do Sistema de Cores e Contraste:** Implementação de uma nova paleta para aumentar a visibilidade de botões críticos e abas, corrigindo a dificuldade de localização relatada.
 * **Padronização de Rótulos e Tabelas:** Adição sistemática de cabeçalhos e rótulos (labels) em todas as áreas de edição, especialmente na ficha de perícias e status de Vida/Mana, para eliminar ambiguidades.
