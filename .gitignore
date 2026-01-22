@@ -186,3 +186,6 @@ cython_debug/
 #.idea/
 
 # End of https://www.toptal.com/developers/gitignore/api/django
+
+# AWS Dynamic IP Solution - Backups gerados pelo update-ip.sh
+*.bak

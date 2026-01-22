@@ -1,13 +1,14 @@
 import { Classe, Ficha, Mesa, Monstro } from '@/models';
 import type { FiltrosBuscaAvancada } from '@/models/filtros.model';
 import axios from 'axios';
+import { BACKEND_URL } from '@/utils/config';
 
 const apiClient = axios.create({
-  baseURL: '/arkheion_api',
+  baseURL: BACKEND_URL,
   headers: {
     'Content-type': 'application/json',
   },
-  timeout: 15000,
+  timeout: 45000, // 45 segundos (aumentado para conexões AWS)
 });
 
 apiClient.interceptors.request.use(

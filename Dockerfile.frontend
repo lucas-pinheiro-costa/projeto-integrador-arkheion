@@ -5,14 +5,14 @@ FROM node:22-alpine
 # Diretório de trabalho
 WORKDIR /app
 
-# Copia configs de dependências
-COPY package*.json ./
+# Copia configs de dependências do diretório frontend
+COPY frontend/package*.json ./
 
 # Instala dependências
 RUN npm install
 
-# Copia o restante do código
-COPY . .
+# Copia o restante do código do diretório frontend
+COPY frontend/ .
 
 # Porta padrão do Vite
 EXPOSE 5173
