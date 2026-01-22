@@ -1,0 +1,21 @@
+# Dockerfile.prod (frontend)
+FROM node:22-alpine AS builder
+
+WORKDIR /app
+
+# Copia configs de dependências
+COPY package*.json ./
+
+# Instala todas as dependências (incluindo devDependencies para o build)
+RUN npm ci
+
+# Copia o código
+COPY . .
+
+# Build para produção (sem type-check)
+RUN npm run build:prod
+
+# Estágio final - apenas os arquivos buildados
+FROM alpine:latest
+WORKDIR /app
+COPY --from=builder /app/dist ./dist
