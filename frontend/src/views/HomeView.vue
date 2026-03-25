@@ -1,22 +1,20 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted } from 'vue'
-import { RouterLink } from 'vue-router'
+import { useRouter, RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
-import type { Ficha } from '@/models/ficha.model'
 
 // Logos
 import logomarca from '@/assets/logomarca.svg'
 import logomarcaEscuro from '@/assets/logomarca_escuro.svg'
 
 // Componentes do Projeto
-import CriarFichaModal from '@/components/CriarFichaModal.vue'
 import AuthModal from '@/components/modais/AuthModal.vue'
 
 // Componentes do Projeto
 import AppButton from '@/components/shared/AppButton.vue'
 
 // Componentes Shadcn UI
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 
@@ -28,6 +26,8 @@ const usuario = computed(() => authStore.user)
 const modalCriacaoAberto = ref(false)
 const authModalAberto = ref(false)
 const isDark = ref(false)
+
+const router = useRouter()
 
 // Observar mudanças de tema
 let observer: MutationObserver | null = null
@@ -46,11 +46,9 @@ const currentLogo = computed(() => isDark.value ? logomarcaEscuro : logomarca)
 
 function abrirModalLogin() { authModalAberto.value = true }
 function fecharAuthModal() { authModalAberto.value = false }
-function abrirModalCriacao() { modalCriacaoAberto.value = true }
-function fecharModalCriacao() { modalCriacaoAberto.value = false }
 
-function fichasCriada(novaFicha: Ficha) {
-  fecharModalCriacao()
+function navegarParaCriacao() {
+  router.push({ name: 'criar-ficha' })
 }
 
 function onLoginSuccess() {
@@ -137,7 +135,7 @@ function onLoginSuccess() {
 
             <AppButton
               size="lg"
-              @click="abrirModalCriacao"
+              @click="navegarParaCriacao"
               class="w-full sm:w-auto shadow-md hover:scale-105"
             >
               <template #icon-left>
@@ -145,6 +143,7 @@ function onLoginSuccess() {
               </template>
               Criar Nova Ficha
             </AppButton>
+
           </div>
         </div>
 
