@@ -1,0 +1,36 @@
+name: CI Arkheion Backend
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+
+jobs:
+  build-backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: arkheion/requirements.txt
+
+      - name: Instalar dependências do Backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r arkheion/requirements.txt
+
+      - name: Rodar testes do Backend
+        run: python arkheion/manage.py test
+
+      - name: Construir Imagem Docker do Backend (Produção)
+        run: docker build -f Dockerfile.prod -t arkheion-backend:latest .
