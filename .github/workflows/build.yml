@@ -29,6 +29,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r arkheion/requirements.txt
 
+      - name: Verificar Código Deprecado
+        run: |
+          cd arkheion
+          python -W error manage.py check
+
       - name: Rodar testes do Backend
         run: python arkheion/manage.py test
 
