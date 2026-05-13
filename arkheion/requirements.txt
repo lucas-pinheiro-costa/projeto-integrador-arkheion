@@ -6,7 +6,7 @@ djangorestframework==3.16.0
 djangorestframework_simplejwt==5.5.0
 drf-yasg==1.21.10
 inflection==0.5.1
-Markdown==3.8
+Markdown
 packaging==25.0
 psycopg2-binary==2.9.10
 PyJWT==2.9.0
@@ -18,8 +18,8 @@ uritemplate==4.1.1
 google-auth==2.24.0
 google-auth-oauthlib==1.1.0
 google-auth-httplib2==0.2.0
-gunicorn==20.1.0
-requests==2.32.4
+gunicorn
+requests
 locust==2.42.5
 coverage==7.4.4
 pylint
