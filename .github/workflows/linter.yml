@@ -22,6 +22,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r arkheion/requirements.txt
+          pip install black
+
+      - name: Verificar formatacao com Black
+        run: |
+          # O pipeline falha se o codigo nao estiver formatado com o Black
+          black --check .
+        working-directory: ./arkheion
 
       - name: Rodar o Flake8
         run: |
