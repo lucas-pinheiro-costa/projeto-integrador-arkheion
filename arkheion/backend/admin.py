@@ -1,7 +1,17 @@
 from django.contrib import admin
 from .models import (
-    Pericia, Atributo, PericiaTreinada, AtributoFicha, Ataque, Classe,
-    NivelClasseFicha, Origem, Raca, Habilidade, Ficha, Divindade, 
+    Pericia,
+    Atributo,
+    PericiaTreinada,
+    AtributoFicha,
+    Ataque,
+    Classe,
+    NivelClasseFicha,
+    Origem,
+    Raca,
+    Habilidade,
+    Ficha,
+    Divindade,
 )
 
 admin.site.register(Pericia)

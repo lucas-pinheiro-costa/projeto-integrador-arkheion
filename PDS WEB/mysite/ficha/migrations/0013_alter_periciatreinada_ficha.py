@@ -7,13 +7,18 @@ import django.db.models.deletion
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('ficha', '0012_merge_20250222_0850'),
+        ("ficha", "0012_merge_20250222_0850"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='periciatreinada',
-            name='ficha',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to='ficha.ficha'),
+            model_name="periciatreinada",
+            name="ficha",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                to="ficha.ficha",
+            ),
         ),
     ]

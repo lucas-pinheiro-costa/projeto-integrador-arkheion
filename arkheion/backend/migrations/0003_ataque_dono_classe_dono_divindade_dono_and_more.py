@@ -8,39 +8,75 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('backend', '0002_item_itemkit_item_itens_do_kit_inventarioficha'),
+        ("backend", "0002_item_itemkit_item_itens_do_kit_inventarioficha"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='ataque',
-            name='dono',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='ataques_homebrew', to=settings.AUTH_USER_MODEL),
+            model_name="ataque",
+            name="dono",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="ataques_homebrew",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
         migrations.AddField(
-            model_name='classe',
-            name='dono',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='classes_homebrew', to=settings.AUTH_USER_MODEL),
+            model_name="classe",
+            name="dono",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="classes_homebrew",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
         migrations.AddField(
-            model_name='divindade',
-            name='dono',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='divindades_homebrew', to=settings.AUTH_USER_MODEL),
+            model_name="divindade",
+            name="dono",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="divindades_homebrew",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
         migrations.AddField(
-            model_name='habilidade',
-            name='dono',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='habilidades_homebrew', to=settings.AUTH_USER_MODEL),
+            model_name="habilidade",
+            name="dono",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="habilidades_homebrew",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
         migrations.AddField(
-            model_name='origem',
-            name='dono',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='origens_homebrew', to=settings.AUTH_USER_MODEL),
+            model_name="origem",
+            name="dono",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="origens_homebrew",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
         migrations.AddField(
-            model_name='raca',
-            name='dono',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='racas_homebrew', to=settings.AUTH_USER_MODEL),
+            model_name="raca",
+            name="dono",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="racas_homebrew",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
     ]
