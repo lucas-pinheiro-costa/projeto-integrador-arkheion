@@ -1,0 +1,37 @@
+name: Verificacao de Codigo (Linter)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fazer o checkout do codigo
+        uses: actions/checkout@v3
+
+      - name: Configurar o Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r arkheion/requirements.txt
+          pip install black
+
+      - name: Verificar formatacao com Black
+        run: |
+          # O pipeline falha se o codigo nao estiver formatado com o Black
+          black --check .
+        working-directory: ./arkheion
+
+      - name: Rodar o Flake8
+        run: |
+          # O pipeline vai falhar se o Flake8 encontrar erros de padrão
+          flake8 .
+        working-directory: ./arkheion

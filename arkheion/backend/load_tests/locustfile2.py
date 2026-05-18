@@ -1,5 +1,6 @@
 from locust import HttpUser, task, between
 
+
 class UsuarioArkheion(HttpUser):
     # Simula um usuário que espera entre 1 e 3 segundos entre cada ação (para não parecer um ataque DDoS irreal)
     wait_time = between(1, 3)
@@ -12,7 +13,7 @@ class UsuarioArkheion(HttpUser):
     @task(1)
     def acessar_raiz_api(self):
         # Simula o usuário acessando a raiz da API ou a home.
-        self.client.get("/") 
+        self.client.get("/")
 
     def on_start(self):
         # Este método roda quando o "usuário virtual" nasce. Pode ser usado para fazer login, se necessário.
