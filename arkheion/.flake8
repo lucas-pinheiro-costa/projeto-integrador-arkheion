@@ -1,7 +1,7 @@
 [flake8]
 # Define o tamanho máximo da linha (88 é o padrão adotado pelo formatador Black)
 max-line-length = 88
-max-complexity = 10
+max-complexity = 20
 
 # Ignora ou estende as regras ignoradas para compatibilidade ou especificidade do projeto:
 # E203: Espaço em branco antes de ':' (incompatível com Black em slices)

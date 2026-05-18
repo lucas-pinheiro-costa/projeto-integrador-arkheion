@@ -1259,7 +1259,7 @@ class RacaViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+        return self.queryset.filter(Q(dono=user) | Q(dono=None))
 
 
 class OrigemViewSet(viewsets.ModelViewSet):
@@ -1272,7 +1272,7 @@ class OrigemViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+        return self.queryset.filter(Q(dono=user) | Q(dono=None))
 
 
 class DivindadeViewSet(viewsets.ModelViewSet):
@@ -1285,7 +1285,7 @@ class DivindadeViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+        return self.queryset.filter(Q(dono=user) | Q(dono=None))
 
 
 class ClasseViewSet(viewsets.ModelViewSet):
@@ -1298,7 +1298,7 @@ class ClasseViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+        return self.queryset.filter(Q(dono=user) | Q(dono=None))
 
 
 class HabilidadeViewSet(viewsets.ModelViewSet):
@@ -1311,7 +1311,7 @@ class HabilidadeViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
+        return self.queryset.filter(Q(dono=user) | Q(dono=None))
 
 
 class AtaqueViewSet(viewsets.ModelViewSet):
@@ -1324,11 +1324,7 @@ class AtaqueViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        return self.queryset.filter(models.Q(dono=user) | models.Q(dono=None))
-
-
-# --- Views de Autenticação ---
-from rest_framework.decorators import api_view
+        return self.queryset.filter(Q(dono=user) | Q(dono=None))
 
 
 class CustomAuthToken(ObtainAuthToken):

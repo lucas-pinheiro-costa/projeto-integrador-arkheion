@@ -89,7 +89,7 @@ class PericiaTreinada(models.Model):
     def calcularValor(self):
         if not self.ficha:
             return 0
-        if self.pericia.requer_treino == True and self.treinado == False:
+        if self.pericia.requer_treino is True and self.treinado is False:
             return 0
 
         atributo_total = sum(attr.valor for attr in self.atributo_chave.all())
@@ -286,7 +286,7 @@ class Habilidade(models.Model):
 
 
 class Divindade(models.Model):
-    ###DIVINDADES =
+    # DIVINDADES =
     # 'Aharadak, Deus da Tormenta'
     # 'Allihanna, Deusa da Natureza'
     # 'Arsenal, Deus da Guerra'
