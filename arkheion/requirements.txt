@@ -25,5 +25,6 @@ coverage==7.4.4
 pylint
 pylint-django
 flake8
-blackdjango-extensions
+black
+django-extensions
 pydotplus
