@@ -26,3 +26,5 @@ pylint
 pylint-django
 flake8
 black
+django-extensions
+pydotplus

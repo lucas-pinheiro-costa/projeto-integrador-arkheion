@@ -2,9 +2,9 @@ name: CI Arkheion Backend
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main"]
   pull_request:
-    branches: ["main", "master"]
+    branches: ["main"]
 
 jobs:
   build-backend:
@@ -16,6 +16,9 @@ jobs:
     steps:
       - name: Checkout do código
         uses: actions/checkout@v4
+
+      - name: Instalar Graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
 
       - name: Configurar o Python
         uses: actions/setup-python@v5
@@ -36,6 +39,17 @@ jobs:
 
       - name: Rodar testes do Backend
         run: python arkheion/manage.py test
+
+      - name: Gerar Diagrama de Classes UML
+        run: |
+          cd arkheion
+          python manage.py graph_models -a -o diagrama_classes.png
+
+      - name: Fazer upload do Diagrama de Classes
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagrama-de-classes
+          path: arkheion/diagrama_classes.png
 
       - name: Construir Imagem Docker do Backend (Produção)
         run: docker build -f Dockerfile.prod -t arkheion-backend:latest .
