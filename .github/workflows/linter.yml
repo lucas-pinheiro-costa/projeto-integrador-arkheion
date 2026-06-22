@@ -25,6 +25,12 @@ jobs:
 
       - name: Verificar formatacao com o Flake8
         run: |
-          # O pipeline vai falhar se o Flake8 encontrar erros de padrão
+          # O pipeline vai falhar se o Flake8 encontrar erros de padrao
           flake8 .
+        working-directory: ./arkheion
+
+      - name: Verificar codigo duplicado com Pylint
+        run: |
+          # O pipeline vai falhar se o Pylint encontrar duplicidade (R0801)
+          pylint --disable=all --enable=duplicate-code .
         working-directory: ./arkheion
