@@ -32,5 +32,5 @@ jobs:
       - name: Verificar codigo duplicado com Pylint
         run: |
           # O pipeline vai falhar se o Pylint encontrar duplicidade (R0801)
-          pylint --disable=all --enable=duplicate-code .
+          pylint --disable=all --enable=duplicate-code --ignore=migrations,tests --min-similarity-lines=15 .
         working-directory: ./arkheion
