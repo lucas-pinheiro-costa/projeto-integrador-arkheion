@@ -61,6 +61,48 @@ from .serializers import (
     # MonstroSerializer, MesaSerializer, MesaCombateSerializer
 )
 from .filters import FichaFilter, AtaqueFilter, HabilidadeFilter
+from django.db import models
+
+
+class Pericia(models.Model):  # Código duplicado
+    PERICIA = [
+        ("acr", "Acrobacia"),  # Destreza
+        ("ade", "Adestramento"),  # Carisma
+        ("atl", "Atletismo"),  # Força
+        ("atu", "Atuação"),  # Carisma
+        ("cav", "Cavalgar"),  # Destreza
+        ("con", "Conhecimento"),  # Inteligência
+        ("cur", "Cura"),  # Sabedoria
+        ("dip", "Diplomacia"),  # Carisma
+        ("eng", "Enganação"),  # Carisma
+        ("for", "Fortitude"),  # Constituição
+        ("fur", "Furtividade"),  # Destreza
+        ("gue", "Guerra"),  # Inteligência
+        ("ini", "Iniciativa"),  # Destreza
+        ("int", "Intimidação"),  # Carisma
+        ("inu", "Intuição"),  # Sabedoria
+        ("inv", "Investigação"),  # Inteligência
+        ("jog", "Jogatina"),  # Carisma
+        ("lad", "Ladinagem"),  # Destreza
+        ("lut", "Luta"),  # Força
+        ("mis", "Misticismo"),  # Inteligência
+        ("nob", "Nobreza"),  # Inteligência
+        ("ofi", "Ofício"),  # Inteligência
+        ("per", "Percepção"),  # Sabedoria
+        ("pil", "Pilotagem"),  # Destreza
+        ("pon", "Pontaria"),  # Destreza
+        ("ref", "Reflexos"),  # Destreza
+        ("rel", "Religião"),  # Sabedoria
+        ("sob", "Sobrevivência"),  # Sabedoria
+        ("von", "Vontade"),  # Sabedoria
+    ]
+    nome = models.CharField(
+        max_length=3, choices=PERICIA, verbose_name="Perícia"
+    )  # fazer responsivo
+    requer_treino = models.BooleanField(verbose_name="Requer treino?", default=False)
+
+    def __str__(self):
+        return self.get_nome_display()
 
 
 class UserViewSet(viewsets.ModelViewSet):
