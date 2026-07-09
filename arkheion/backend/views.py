@@ -3,23 +3,17 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 from rest_framework.views import APIView
 from rest_framework.generics import CreateAPIView
-from django_filters.rest_framework import DjangoFilterBackend
-from django.shortcuts import get_object_or_404, render, redirect
+from django.shortcuts import get_object_or_404
 from django.conf import settings  # Para pegar as credenciais do Google OAuth
 from django.contrib.auth.models import User
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate  # , login, logout
-from django.contrib import messages
-from django.utils.decorators import method_decorator
-from django.views import View
 from django.db import transaction
 from django.db.models import Q
-import requests
 
 
 from .models import (
@@ -35,11 +29,6 @@ from .models import (
     Raca,
     Habilidade,
     Divindade,
-    Monstro,
-    MonstroPericia,
-    Mesa,
-    MesaParticipante,
-    MesaCombate,  # Novos modelos que podem ser usados aqui no futuro
 )
 from .serializers import (
     UserSerializer,
@@ -56,9 +45,6 @@ from .serializers import (
     AtaqueSerializer,
     CustomTokenObtainPairSerializer,
     UserRegistrationSerializer,
-    GoogleOAuthSerializer,
-    # Aqui importaria outros serializers se criar ViewSets para eles no futuro
-    # MonstroSerializer, MesaSerializer, MesaCombateSerializer
 )
 from .filters import FichaFilter, AtaqueFilter, HabilidadeFilter
 

@@ -25,7 +25,6 @@ from backend.models import (
     Classe,
     Divindade,
     AtributoFicha,
-    PericiaTreinada,
     NivelClasseFicha,
 )
 

@@ -19,8 +19,6 @@ from backend.serializers import (
     PericiaTreinadaSerializer,
     NivelClasseFichaSerializer,
     AtributoFichaWriteSerializer,
-    PericiaTreinadaWriteSerializer,
-    NivelClasseFichaWriteSerializer,
 )
 
 

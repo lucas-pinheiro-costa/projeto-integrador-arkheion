@@ -7,7 +7,6 @@ Testes unitários para os serializers relacionados a Perícia:
 
 from django.test import TestCase
 from django.contrib.auth.models import User
-from rest_framework.exceptions import ValidationError
 from backend.models import Pericia, PericiaTreinada, Ficha, Atributo, AtributoFicha
 from backend.serializers import (
     PericiaSerializer,

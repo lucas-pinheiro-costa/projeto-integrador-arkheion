@@ -9,7 +9,6 @@ from backend.serializers import (
     UserRegistrationSerializer,
     CustomTokenObtainPairSerializer,
 )
-from unittest.mock import patch, MagicMock
 
 
 class UserSerializerTest(TestCase):

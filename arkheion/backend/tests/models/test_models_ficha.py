@@ -12,9 +12,6 @@ from backend.models import (
     Pericia,
     NivelClasseFicha,
     Classe,
-    Raca,
-    Origem,
-    Divindade,
 )
 
 
