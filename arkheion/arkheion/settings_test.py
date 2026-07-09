@@ -3,7 +3,9 @@ Configurações para testes do Arkheion
 Utiliza SQLite para facilitar a execução dos testes sem necessidade do PostgreSQL
 """
 
-from .settings import *
+from datetime import timedelta
+from .settings import *  # noqa: F401, F403
+from .settings import SIMPLE_JWT
 
 # Usar SQLite para testes
 DATABASES = {

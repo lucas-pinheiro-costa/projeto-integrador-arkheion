@@ -9,7 +9,6 @@ from backend.serializers import (
     UserRegistrationSerializer,
     CustomTokenObtainPairSerializer,
 )
-from unittest.mock import patch, MagicMock
 
 
 class UserSerializerTest(TestCase):
@@ -37,7 +36,7 @@ class UserSerializerTest(TestCase):
 
     def test_serializer_campos_read_only(self):
         """Testa campos read_only"""
-        serializer = UserSerializer(instance=self.user)
+        UserSerializer(instance=self.user)
 
         self.assertIn("id", UserSerializer.Meta.read_only_fields)
         self.assertIn("date_joined", UserSerializer.Meta.read_only_fields)

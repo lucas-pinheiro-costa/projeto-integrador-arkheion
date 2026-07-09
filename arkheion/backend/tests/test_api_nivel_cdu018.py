@@ -404,7 +404,7 @@ class CalculosNivelTestCase(TestCase):
             ficha=ficha_complexa, classe=classe_ladino, nivel=4
         )
 
-        nivel_mago = NivelClasseFicha.objects.create(
+        NivelClasseFicha.objects.create(
             ficha=ficha_complexa, classe=classe_mago, nivel=2
         )
 

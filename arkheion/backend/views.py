@@ -3,23 +3,15 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 from rest_framework.views import APIView
 from rest_framework.generics import CreateAPIView
-from django_filters.rest_framework import DjangoFilterBackend
-from django.shortcuts import get_object_or_404, render, redirect
-from django.conf import settings  # Para pegar as credenciais do Google OAuth
+from django.shortcuts import get_object_or_404
 from django.contrib.auth.models import User
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth import authenticate  # , login, logout
-from django.contrib import messages
-from django.utils.decorators import method_decorator
-from django.views import View
 from django.db import transaction
 from django.db.models import Q
-import requests
 
 
 from .models import (
@@ -35,11 +27,6 @@ from .models import (
     Raca,
     Habilidade,
     Divindade,
-    Monstro,
-    MonstroPericia,
-    Mesa,
-    MesaParticipante,
-    MesaCombate,  # Novos modelos que podem ser usados aqui no futuro
 )
 from .serializers import (
     UserSerializer,
@@ -56,9 +43,6 @@ from .serializers import (
     AtaqueSerializer,
     CustomTokenObtainPairSerializer,
     UserRegistrationSerializer,
-    GoogleOAuthSerializer,
-    # Aqui importaria outros serializers se criar ViewSets para eles no futuro
-    # MonstroSerializer, MesaSerializer, MesaCombateSerializer
 )
 from .filters import FichaFilter, AtaqueFilter, HabilidadeFilter
 
@@ -69,9 +53,9 @@ class UserViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
 
-class AtaqueViewSet(viewsets.ReadOnlyModelViewSet):
+class AtaqueViewSet(viewsets.ModelViewSet):
     """
-    API endpoint para visualizar ataques.
+    API endpoint para visualizar, criar e gerenciar ataques.
     """
 
     queryset = Ataque.objects.all()
@@ -82,11 +66,15 @@ class AtaqueViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["nome"]
     ordering = ["nome"]
 
-    def get_queryset(self):
-        # Filtrar entre todos os ataques ou apenas homebrew
-        queryset = self.queryset
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
 
-        # Filtra por homebrew se o parâmetro estiver presente
+    def get_queryset(self):
+        user = self.request.user
+        # Garante que o usuário só veja os itens oficiais (None) ou os criados por ele mesmo
+        queryset = self.queryset.filter(Q(dono=user) | Q(dono=None))
+
+        # Filtra por homebrew se o parâmetro estiver presente na requisição
         homebrew = self.request.query_params.get("homebrew", None)
         if homebrew is not None:
             queryset = queryset.filter(homebrew=homebrew.lower() == "true")
@@ -94,9 +82,9 @@ class AtaqueViewSet(viewsets.ReadOnlyModelViewSet):
         return queryset
 
 
-class HabilidadeViewSet(viewsets.ReadOnlyModelViewSet):
+class HabilidadeViewSet(viewsets.ModelViewSet):
     """
-    API endpoint para visualizar habilidades.
+    API endpoint para visualizar, criar e gerenciar habilidades.
     """
 
     queryset = Habilidade.objects.all()
@@ -107,11 +95,15 @@ class HabilidadeViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["nome", "nivel_habilidade"]
     ordering = ["nome"]
 
-    def get_queryset(self):
-        # Filtrar entre todas as habilidades ou apenas homebrew
-        queryset = self.queryset
+    def perform_create(self, serializer):
+        serializer.save(dono=self.request.user)
 
-        # Filtra por homebrew se o parâmetro estiver presente
+    def get_queryset(self):
+        user = self.request.user
+        # Garante que o usuário só veja os itens oficiais (None) ou os criados por ele mesmo
+        queryset = self.queryset.filter(Q(dono=user) | Q(dono=None))
+
+        # Filtra por homebrew se o parâmetro estiver presente na requisição
         homebrew = self.request.query_params.get("homebrew", None)
         if homebrew is not None:
             queryset = queryset.filter(homebrew=homebrew.lower() == "true")
@@ -1294,32 +1286,6 @@ class ClasseViewSet(viewsets.ModelViewSet):
 
     queryset = Classe.objects.all()
     serializer_class = ClasseSerializer
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get_queryset(self):
-        user = self.request.user
-        return self.queryset.filter(Q(dono=user) | Q(dono=None))
-
-
-class HabilidadeViewSet(viewsets.ModelViewSet):
-    def perform_create(self, serializer):
-        serializer.save(dono=self.request.user)
-
-    queryset = Habilidade.objects.all()
-    serializer_class = HabilidadeSerializer
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get_queryset(self):
-        user = self.request.user
-        return self.queryset.filter(Q(dono=user) | Q(dono=None))
-
-
-class AtaqueViewSet(viewsets.ModelViewSet):
-    def perform_create(self, serializer):
-        serializer.save(dono=self.request.user)
-
-    queryset = Ataque.objects.all()
-    serializer_class = AtaqueSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):

@@ -6,7 +6,7 @@ max-complexity = 20
 # Ignora ou estende as regras ignoradas para compatibilidade ou especificidade do projeto:
 # E203: Espaço em branco antes de ':' (incompatível com Black em slices)
 # W503: Quebra de linha antes de um operador binário (incompatível com Black)
-extend-ignore = E203, W503, E501, E722, F401, F403, F405, F541, F811, F841
+extend-ignore = E203, W503, E501
 
 # Lista de diretórios e arquivos que o Flake8 deve ignorar durante a verificação
 exclude = 
