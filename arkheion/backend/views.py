@@ -9,9 +9,7 @@ from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 from rest_framework.views import APIView
 from rest_framework.generics import CreateAPIView
 from django.shortcuts import get_object_or_404
-from django.conf import settings  # Para pegar as credenciais do Google OAuth
 from django.contrib.auth.models import User
-from django.contrib.auth import authenticate  # , login, logout
 from django.db import transaction
 from django.db.models import Q
 
