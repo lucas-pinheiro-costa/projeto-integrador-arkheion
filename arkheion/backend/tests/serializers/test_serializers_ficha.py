@@ -196,7 +196,7 @@ class FichaSerializerTest(TestCase):
 
     def test_serializer_campos_read_only(self):
         """Testa que campos read_only estão presentes"""
-        serializer = FichaSerializer(instance=self.ficha)
+        FichaSerializer(instance=self.ficha)
 
         # Verificar que os campos read_only existem no Meta
         self.assertIn("dono", FichaSerializer.Meta.read_only_fields)

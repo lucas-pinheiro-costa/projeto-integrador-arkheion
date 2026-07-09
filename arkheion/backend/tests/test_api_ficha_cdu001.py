@@ -280,12 +280,12 @@ class FichaCreateAPITestCase(TestCase):
         Teste adicional: Listar fichas do usuário autenticado
         """
         # Criar algumas fichas
-        ficha1 = Ficha.objects.create(dono=self.user, nome="Ficha 1", nivel=1)
-        ficha2 = Ficha.objects.create(dono=self.user, nome="Ficha 2", nivel=2)
+        Ficha.objects.create(dono=self.user, nome="Ficha 1", nivel=1)
+        Ficha.objects.create(dono=self.user, nome="Ficha 2", nivel=2)
 
         # Criar ficha de outro usuário
         outro_user = User.objects.create_user(username="outro", password="senha123")
-        ficha3 = Ficha.objects.create(dono=outro_user, nome="Ficha 3", nivel=1)
+        Ficha.objects.create(dono=outro_user, nome="Ficha 3", nivel=1)
 
         response = self.client.get(self.url)
 
