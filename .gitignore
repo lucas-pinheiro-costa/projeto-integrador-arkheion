@@ -189,3 +189,6 @@ cython_debug/
 
 # AWS Dynamic IP Solution - Backups gerados pelo update-ip.sh
 *.bak
+
+# Certificados SSL locais
+*.pem
