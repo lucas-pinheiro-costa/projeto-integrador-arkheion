@@ -1,34 +1,215 @@
-# Documento de visão
+# Documento de Visão: Arkheion
 
-## Histórico da revisão
+**Versão:** 2.0
+**Data:** 23/04/2025
+**Autor(es):** Agnes Barbosa, João Victor da Fonseca, Lucas Pinheiro, Nathan Cavalcante e Wilson Aguiar
+**Organização/Empresa:** TADS - CNAT (Projeto de Desenvolvimento de Sistema Distribuído)
+
+### Histórico da revisão
 
 | Data | Versão | Descrição | Autor(es) |
 | :---: | :---- | :---- | :---- |
 | 04/11/2024 | 1.0 | Versão inicial do documento. | Agnes Barbosa, Nathan Cavalcante, Wellington Coutinho e Wilson Aguiar. |
-| 05/12/2024 | 1.1 | Edição de dados do 4º tópico, Descrição do Ambiente dos Usuário . | Agnes Barbosa. |
-| 12/12/2024 | 1.2 | Ajustes de requisitos funcionais e não funcionais | Agnes Barbosa e Nathan Cavalcante |
-| 23/04/2025 | 2.0 | Revisão do documento de visão e adaptação para o projeto de desenvolvimento de sistema distribuído | Agnes Barbosa, João Victor da Fonseca, Lucas Pinheiro, Nathan Cavalcante e Wilson Aguiar |
+| 05/12/2024 | 1.1 | Edição de dados do 4º tópico, Descrição do Ambiente dos Usuário. | Agnes Barbosa. |
+| 12/12/2024 | 1.2 | Ajustes de requisitos funcionais e não funcionais. | Agnes Barbosa e Nathan Cavalcante. |
+| 23/04/2025 | 2.0 | Revisão do documento de visão e adaptação para o projeto de desenvolvimento de sistema distribuído. | Agnes Barbosa, João Victor da Fonseca, Lucas Pinheiro, Nathan Cavalcante e Wilson Aguiar. |
 
 ---
 
-<br>
+## Parte I: Introdução
 
-## 1\. Nome do projeto: <b>Arkheion</b>
+### 1.1 Objetivo do Sistema
 
-<br>
+O Arkheion é uma plataforma web para criação e gerenciamento de fichas de personagens do sistema de RPG de mesa **Tormenta 20**. O documento descreve a visão do produto, seu escopo, usuários e requisitos.
 
-## 2\. Descrição do problema
+O problema que o software pretende resolver é a **falta de opções de fichas online para Tormenta 20 que sejam fáceis, práticas e intuitivas para novos jogadores**. Hoje, a evasão de novos jogadores é comum por não entenderem alguma regra ou não saberem preencher uma ficha física, e o andamento do jogo é frequentemente interrompido por informações perdidas da campanha ou pela demora em consultar o livro guia.
 
-| Tópico | Descrição |
-| :---: | :---- |
-| **O problema** | Falta de opções de fichas online para o sistema de RPG Tormenta 20 que seja fácil, prático e intuitivo para novos jogadores. |
-| **Afeta** | Jogadores de RPG de mesa. |
-| **Cujo impacto é** | Evasão de novos jogadores por não entender alguma regra ou até mesmo não saber como preencher uma ficha física, além de dificultar o processo do jogo que muitas vezes é interrompido por informações perdidas da “campanha” ou pela demora de obter informações no livro guia. |
-| **Uma boa solução seria** | Uma plataforma única de forma resumida, clara e de fácil acesso, permitindo que jogadores consigam gerenciar seus recursos da melhor forma possível. |
+A proposta de valor principal é oferecer uma plataforma única, resumida, clara e de fácil acesso, que permita aos jogadores gerenciar seus recursos (magias, habilidades, poderes, vida e mana) da melhor forma possível durante a aventura.
 
-<br>
+---
 
-## 3\. Glossário
+### 1.2 Escopo do Desenvolvimento do Sistema e Stakeholders
+
+#### 1.2.1 Escopo do Desenvolvimento
+
+- **In-Scope (Incluído):**
+  - Autenticação e gerenciamento de conta de usuário (cadastro, edição e exclusão).
+  - Gerenciamento de fichas de personagem (criar, editar, visualizar e excluir).
+  - Gerenciamento de mesas de jogo (nome, participantes e configurações).
+  - Cálculos automáticos de atributos (perícias, habilidades, CD de magias, CA e efeitos de equipamentos).
+  - Controle de mana e vida e mudança de nível dos personagens.
+  - Interface web responsiva (desktop, tablet e celular).
+
+- **Out-of-Scope (Fora do Escopo):**
+  - Integração direta com aplicativos de terceiros (Fichas de Nimb, aplicativo Tormenta 20, Roll20, Owlbear Rodeo, Fantasy Grounds).
+  - Suporte a outros sistemas de RPG além do Tormenta 20 (edição Jogo do Ano) nesta fase.
+  - Ensino das regras do jogo — assume-se conhecimento prévio do livro de regras.
+  - Ferramentas de mapa tático, áudio/vídeo ou videoconferência integradas.
+
+#### 1.2.2 Stakeholders (Partes Interessadas)
+
+| Stakeholder / Papel | Descrição / Responsabilidade | Interesses / Expectativas |
+| :--- | :--- | :--- |
+| **Equipe de Desenvolvimento** | Projeta, implementa e entrega o sistema distribuído. | Cumprimento do escopo, qualidade técnica e prazos. |
+| **Jogador (Usuário Final)** | Utiliza a plataforma para criar e gerenciar fichas de personagem. | Usabilidade, agilidade e estabilidade durante as sessões. |
+| **Mestre de Jogo** | Cria e administra mesas; visualiza e edita fichas dos jogadores. | Organização das informações e controle da mesa. |
+| **Comunidade de RPG (Tormenta 20)** | Fonte de validação e feedback das regras implementadas. | Fidelidade às regras oficiais e utilidade prática. |
+
+---
+
+## Parte II: Visão Geral do Sistema
+
+### 2.1 Visão e Objetivos do Sistema
+
+#### 2.1.1 Declaração de Visão
+
+- **Para:** jogadores e mestres de RPG de mesa do sistema Tormenta 20.
+- **Que:** precisam criar e gerenciar fichas de personagem de forma fácil, prática e intuitiva.
+- **O Arkheion:** é uma plataforma web de gerenciamento de fichas de personagem.
+- **Que:** centraliza atributos, perícias, magias, habilidades e recursos com cálculos automáticos, de forma resumida, clara e acessível.
+- **Diferente de:** fichas físicas em papel e das alternativas concorrentes (Fichas de Nimb e o aplicativo mobile Tormenta 20).
+- **Nosso produto:** unifica a criação e a gestão de fichas e mesas de jogo em uma única plataforma web, com automação das regras do Tormenta 20.
+
+#### 2.1.2 Objetivos de Negócio e Métricas
+
+1. **Objetivo 1:** Reduzir o atrito de novos jogadores, permitindo criar e preencher uma ficha completa sem consultar o livro físico durante a sessão.
+2. **Objetivo 2:** Manter a comunicação cliente-servidor em torno de 300ms por jogada, garantindo uma experiência ágil.
+3. **Objetivo 3:** Garantir disponibilidade de no mínimo 99% do tempo, com janelas de manutenção agendadas.
+4. **Objetivo 4:** Automatizar os cálculos de regras (perícias, CD de magias, CA, equipamentos) para eliminar erros manuais de preenchimento.
+
+---
+
+### 2.2 Contexto e Limite do Sistema
+
+Por se tratar de um produto web, não é necessária instalação — os usuários acessam a plataforma por um navegador compatível. O usuário deve ter conhecimento prévio das regras do livro de Tormenta 20 (edição Jogo do Ano).
+
+As sessões envolvem normalmente de 3 a 7 participantes (incluindo o mestre) e duram entre 2 e 6 horas, em ambientes internos (salas de estar ou de jogos) ou online, via plataformas de videoconferência como Meet e Discord.
+
+- **Fronteira Operacional:** O Arkheion gerencia a criação e gestão de fichas, personagens e mesas de jogo, incluindo os cálculos automáticos das regras. Não interfere no mapa tático, na condução narrativa nem na comunicação por voz/vídeo da mesa.
+- **Integrações Externas:**
+  - Plataformas existentes como `Owlbear Rodeo`, `Roll20`, `Discord` e `Fantasy Grounds` são usadas em paralelo pelos jogadores, mas **não** há integração direta com o Arkheion.
+  - Aplicativos como `Fichas de Nimb` e `Tormenta 20` são considerados apenas alternativas concorrentes, sem sincronização de dados.
+
+---
+
+### 2.3 Estrutura Geral do Sistema
+
+O Arkheion é um sistema distribuído organizado em camadas, com frontend web comunicando-se com o backend por meio de APIs.
+
+```
++---------------------------------------------------------------+
+|                      Camada de Apresentação                   |
+|                (Interface Web Responsiva - SPA)               |
++-------------------------------+-------------------------------+
+                                |
+                                v
++-------------------------------+-------------------------------+
+|                       Camada de Negócio                       |
+|   (Autenticação, Fichas, Mesas, Cálculos automáticos de       |
+|    regras do Tormenta 20)                                     |
++-------------------------------+-------------------------------+
+                                |
+                                v
++-------------------------------+-------------------------------+
+|                      Camada de Dados / APIs                   |
+|              (Banco de Dados e serviços do backend)           |
++---------------------------------------------------------------+
+```
+
+O sistema deve ser robusto o suficiente para lidar com interrupções de rede sem perda de dados, e fornecer mensagens de erro claras e úteis em caso de falhas.
+
+---
+
+### 2.4 Características do Usuário
+
+| Perfil do Usuário | Descrição / Responsabilidades | Nível Técnico | Frequência de Uso |
+| :--- | :--- | :--- | :--- |
+| **Mestre de Jogo** | Cria e administra mesas; visualiza e edita fichas dos jogadores; conduz a sessão. | Médio | Por sessão (semanal/eventual) |
+| **Jogador** | Cria, preenche e atualiza a ficha do próprio personagem; consulta recursos durante o jogo. | Baixo / Médio | Por sessão (semanal/eventual) |
+
+> Todos os usuários são jogadores de RPG de mesa, responsáveis por preencher e atualizar fichas, consultar regras e informações do jogo, e coordenar ações durante as sessões.
+
+---
+
+## Parte III: Requisitos do Sistema
+
+### 3.1 Por Subsistema / Componente
+
+#### 3.1.1 Subsistema de Conta e Acesso
+- **[CONTA-01]:** Autenticação de usuário no sistema.
+- **[CONTA-02]:** Cadastro, visualização, edição e exclusão de conta.
+
+#### 3.1.2 Subsistema de Fichas de Personagem
+- **[FICHA-01]:** Criação, edição, visualização e exclusão de fichas.
+- **[FICHA-02]:** Cálculo automático de atributos, perícias, habilidades, CD de magias, CA e efeitos de equipamentos.
+- **[FICHA-03]:** Controle de mana e vida e mudança de nível do personagem.
+
+#### 3.1.3 Subsistema de Mesas de Jogo
+- **[MESA-01]:** Criação de mesa com nome, participantes e configurações iniciais.
+- **[MESA-02]:** Alteração de configurações e participantes, e remoção da mesa com os dados associados.
+
+---
+
+### 3.2 Requisitos Funcionais, Requisitos de Qualidade e Restrições
+
+#### 3.2.1 Requisitos Funcionais (RF)
+
+| ID | Nome do Requisito | Descrição | Prioridade |
+| :--- | :--- | :--- | :--- |
+| **F01** | Autenticação | O usuário autentica-se no sistema. | Alta |
+| **F02** | Gerenciamento de conta | Permitir que novos usuários se cadastrem, visualizem e editem suas informações, e excluam suas contas. | Alta |
+| **F03** | Gerenciamento de ficha | Criar, editar, visualizar e excluir a ficha do personagem com seus atributos. | Alta |
+| **F04** | Gerenciamento de mesa | Criar, configurar, alterar participantes e remover mesas de jogo e dados associados. | Alta |
+| **F05** | Informações relevantes | A ficha deve conter todas as informações relevantes para o jogo em fácil acesso. | Alta |
+| **F06** | Cálculos automáticos | Calcular automaticamente atributos da ficha conforme modificações temporárias ou permanentes. | Alta |
+| **F06.1** | Perícias | Recalcular perícias com base em atributos e modificadores. | Alta |
+| **F06.2** | Habilidades | Recalcular habilidades que dependem de atributos ou modificadores. | Alta |
+| **F06.3** | CD de Magias | Recalcular o CD de magias com base em habilidades e atributos. | Alta |
+| **F06.4** | Classe de Armadura (CA) | Atualizar a CA automaticamente ao modificar equipamentos. | Alta |
+| **F06.5** | Equipamentos | Aplicar efeitos de armas, armaduras e itens (CA, resistências, modificadores, sobrecarga e penalidades de armadura pesada). | Alta |
+| **F06.6** | Perícia treinada | Indicar treinamento em perícia, ajustando o bônus adequado. | Média |
+| **F07** | Controle de mana e vida | Atualizar pontos de mana e vida conforme uso ou restauração. | Alta |
+| **F08** | Mudança de nível | Incrementar nível, atribuir pontos de atributo e desbloquear novas habilidades. | Média |
+
+#### 3.2.2 Requisitos de Qualidade / Não Funcionais (RNF)
+
+| Código | Nome | Descrição | Categoria | Classificação |
+| :---: | :---: | :---- | :---: | :---: |
+| **NF01** | Controle de acesso | Só usuários autenticados podem acessar o sistema. | Segurança | Obrigatório |
+| **NF02** | Tempo de resposta | A comunicação cliente-servidor não deve ultrapassar ~300ms por jogada. | Performance | Obrigatório |
+| **NF03** | Interface responsiva | Layout adaptável a desktops, tablets e celulares. | Usabilidade | Desejável |
+| **NF04** | Clareza e navegabilidade | Organização visual clara, fluxos intuitivos e feedback ao usuário. | Usabilidade | Desejável |
+| **NF05** | Tolerância a falhas | Em caso de perda de conexão, tentar reconectar sem perder dados em edição. | Confiabilidade | Obrigatório |
+| **NF06** | Disponibilidade | Sistema disponível no mínimo 99% do tempo, com manutenção agendada. | Operacional | Obrigatório |
+| **NF07** | Escalabilidade | Arquitetura capaz de suportar aumento de carga conforme mais mesas e jogadores. | Performance | Desejável |
+
+#### 3.2.3 Restrições
+
+- **[RES-01 - Tecnológica]:** O sistema deve ser desenvolvido como aplicação web distribuída (frontend + backend via API), acessível por navegadores compatíveis, sem necessidade de instalação.
+- **[RES-02 - Domínio]:** As regras implementadas devem seguir o livro oficial de Tormenta 20 (edição Jogo do Ano).
+- **[RES-03 - Direitos Autorais]:** O sistema deve respeitar os direitos autorais do Tormenta 20, utilizando apenas conteúdo permitido.
+
+---
+
+### 3.3 Interfaces
+
+#### 3.3.1 Interfaces de Usuário (UI)
+- Interface web responsiva, com navegação simples e intuitiva entre as seções (fichas, mesas e conta).
+- Organização visual clara em todas as telas, com feedback ao usuário e mensagens de erro úteis.
+
+#### 3.3.2 Interfaces de Hardware e Software
+- **Hardware:** dispositivos com acesso à internet — desktops, tablets e celulares.
+- **Software:** navegadores web compatíveis; backend com banco de dados para persistência das fichas e mesas.
+
+#### 3.3.3 Interfaces de Comunicação
+- **Protocolos:** HTTP/HTTPS entre cliente e servidor (API).
+- **Segurança de Comunicação:** acesso restrito a usuários autenticados; comunicação sobre HTTPS.
+
+---
+
+## Anexos
+
+### Anexo A: Glossário
 
 | Termo | Definição | Observação complementar |
 | ----- | ----- | ----- |
@@ -46,92 +227,12 @@
 | Dado | Ferramenta usada para determinar aleatoriedade nas ações, geralmente com formatos como d4, d6, d8, d10, d12 e d20. | A notação “dX” indica o número de lados do dado. |
 | Sistema de Jogo | Conjunto de regras e mecânicas que define como o RPG é jogado. | Exemplos: Tormenta20, D\&D, Pathfinder, etc. |
 
-<br>
+### Anexo B: Alternativas Concorrentes
 
-## 4\. Descrição dos usuários
-
-| Nome | Descrição | Responsabilidades |
-| :---: | :---- | :---- |
-| Jogadores de RPG de mesa. | Utilizam o produto para organizar e gerenciar as fichas dos personagens de RPG de mesa | • Preencher e atualizar fichas de personagens. <br> • Consultar regras e informações do jogo. <br> • Coordenar ações durante as sessões de jogo.  |
-
-<br>
-
-## 5\. Descrição do ambiente dos usuários
-
-O número de pessoas envolvidas na execução da tarefa varia normalmente entre 3 a 7 jogadores, incluindo o mestre do jogo. Esse número pode mudar dependendo do grupo. As sessões de jogo têm duração entre 2 e 6 horas, com ciclos de tarefas que variam conforme a complexidade das ações dos personagens e a narrativa conduzida pelo mestre.
-
-Os jogadores costumam se reunir em ambientes internos, como salas de estar ou salas de jogos, e também online, utilizando plataformas de videoconferência (Meet, Discord). O espaço deve ser confortável e permitir fácil comunicação entre os participantes.
-
-Atualmente, são usadas plataformas como Owlbear Rodeo, Roll20, Discord e Fantasy Grounds para jogos de RPG de forma online ou não, que oferecem ferramentas para gerenciar fichas de personagens, mapas e outros elementos essenciais. Outros aplicativos, como Fichas de Nimb e Tormenta 20, também são utilizados, mas não é necessário que a plataforma desenvolvida interaja diretamente com eles, sendo apenas adições para o estilo de jogo de casa "mesa".
-
-O principal problema enfrentado pelos usuários é a ausência de uma plataforma que simplifique a criação de fichas de personagens e organize informações de forma acessível para mestres e jogadores. Atualmente, isso está sendo resolvido com o uso de plataformas únicas e integradas que permitam a criação e gestão de fichas de personagens e mesas de jogo. Para os mestres, essas ferramentas incluem funcionalidades como visualização e edição de fichas dos jogadores.
-
-Portanto é necessário um sistema que facilite o acesso a informações sobre seus personagens, como magias, habilidades e poderes, ajudando-os a relembrar e utilizar recursos úteis durante a aventura.
-
-<br>
-
-## 6\. Alternativas concorrentes
-
-1. Fichas de Nimb  
+1. Fichas de Nimb
 2. Tormenta20 (Aplicativo mobile)
 
-<br>
-
-## 7\. Visão geral do produto
-
-O usuário precisará já ter um conhecimento prévio das regras presente no livro de regras de Tormenta 20, a edição mais atualizada(Jogo do Ano).
-
-Por se tratar de um produto web, não é necessária a instalação. Os usuários apenas precisam acessar a plataforma por meio de um navegador compatível.
-
-* **Desempenho**: deve fornecer uma experiência ágil.
-
-* **Robustez**: deve ser capaz de lidar com interrupções de rede sem causar perda de dados.
-
-* **Tolerância a Erros**: deve fornecer mensagens de erro claras e úteis para o usuário em casos de falhas.
-
-* **Usabilidade**: A interface do usuário deve ser intuitiva e fácil de usar, com uma navegação simples entre as diferentes seções.
-
-<br>
-
-## 8\. Requisitos FUNCIONAIS
-
-| Código | Nome | Descrição |
-| :---: | :---: | :---- |
-| **F01** | Autenticação | O usuário autentica-se no sistema. |
-| **F02** | Gerenciamento de conta | O sistema deve permitir que novos usuários se cadastrem na plataforma, visualizem e editem suas informações, e excluam suas contas. |
-| **F03** | Gerenciamento de ficha | O usuário será capaz de cria uma nova ficha do personagem contendo seus atributos. Também poderá editar, visualizar e excluir a ficha. |
-| **F04** | Gerenciamento de mesa | O sistema deve permitir que o usuário crie uma nova mesa de jogo, definindo nome, participantes e configurações iniciais. Também poderá alterar as configurações e participantes existentes, ou ainda remover uma mesa e todos os dados associados. |
-| **F05** | Informações relevantes | A ficha precisa conter todas as informações relevantes para o jogo em fácil acesso. |
-| **F06** | Cálculos Automáticos | O sistema deve calcular automaticamente alguns atributos da ficha do personagem conforme ele os modifica temporária ou permanentemente |
-| **F06.1** | Perícias | Com base nos atributos e modificadores, o sistema deve recalcular as perícias conforme o jogador faz alterações. |
-| **F06.2** | Habilidades | Habilidades que dependem dos atributos ou modificadores também devem ser recalculadas automaticamente. |
-| **F06.3** | CD de Magias | O sistema deve recalcular o CD de magias automaticamente com base nas alterações de habilidades e atributos do personagem. |
-| **F06.4** | Classe de Armadura (CA) | A CA deve ser atualizada automaticamente quando o personagem modifica equipamentos, como armaduras. |
-| **F06.5** | Equipamentos | Armas, armaduras, itens mágicos, etc. e os efeitos desses equipamentos devem alterar as características da ficha (ex: CA, resistência, modificadores de perícias). Sobrecarga, o sistema deve calcular e aplicar automaticamente as penalidades e condições relacionadas à sobrecarga devido ao equipamento, como penalidades em movimentação. Armadura Pesada deve identificar se o personagem está usando uma armadura pesada e aplicar automaticamente as penalidades relacionadas, como redução de deslocamento. |
-| **F06.6** | Perícia treinada | Permitir ao usuário indicar que certa perícia recebeu treinamento, ajustando bônus adequado. |
-| **F07** | Controle de Mana e Vida | O usuário poderá atualizar valores de pontos de mana e vida conforme uso ou restauração |
-| **F08** | Mudança de nível | O usuário poderá incrementar o nível do seu(s) personagem(ns), atribuir pontos de atributo e desbloquear novas habilidades |
-<!-- O RNF abaixo talvez se configure como RF:
-
-| NF05 | Anotação de aventura | O jogador precisa ter um espaço para anotar informações relevantes para o andamento da aventura | Usabilidade | Desejável | -->
-
-<br>
-
-## 9\. Requisitos NÃO-FUNCIONAIS
-
-| Código | Nome | Descrição | Categoria | Classificação |
-| :---: | :---: | :---- | :---: | :---: |
-| **NF01** | Controle de acesso | Só usuários autenticados podem ter acesso ao sistema | Segurança | Obrigatório |
-| **NF02** | Tempo de resposta | A comunicação entre o servidor e o cliente não deve ultrapassar o tempo limite para a jogada, entorno de 300ms | Performance | Obrigatório |
-| **NF03** | Interface responsiva | Layout deve adaptar-se corretamente a desktops, tablets e celulares | Usabilidade | Desejável |
-| **NF04** | Clareza e navegabilidade | Organização visual clara em todas as telas do sistema, com fluxos de navegação intuitivos e feedback para o usuário | Usabilidade | Desejável |
-| **NF05** | Tolerância a falhas | Em caso de perda de conexão, o sistema deve tentar reconectar e não perder dados em edição | Confiabilidade | Obrigatório |
-| **NF06** | Disponibilidade | Sistema disponível no mínimo 99% do tempo, com janelas de manutenção agendadas | Operacional | Obrigatório |
-| **NF07** | Escalabilidade | Arquitetura capaz de suportar aumento de carga conforme mais mesas e jogadores forem adicionados | Performance | Desejável |
-
-<br>
-
-## 10\. Lista de Riscos
+### Anexo C: Lista de Riscos
 
 | **Identificador** | **Título** | **Descrição do risco** | **Indicador** | **Gravidade** | **Estratégia de mitigação** | **Plano de contingência** |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
