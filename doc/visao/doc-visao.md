@@ -173,6 +173,8 @@ O sistema deve ser robusto o suficiente para lidar com interrupções de rede se
 
 #### 3.2.2 Requisitos de Qualidade / Não Funcionais (RNF)
 
+> A reescrita destes requisitos sob o modelo de qualidade da **ISO/IEC 25010**, com os respectivos critérios de medição/operacionalização, está em [requisitos-qualidade-iso25010.md](requisitos-qualidade-iso25010.md).
+
 | Código | Nome | Descrição | Categoria | Classificação |
 | :---: | :---: | :---- | :---: | :---: |
 | **NF01** | Controle de acesso | Só usuários autenticados podem acessar o sistema. | Segurança | Obrigatório |
