@@ -13,7 +13,7 @@ jobs:
         uses: gabysmm/automatizacao-de-analise-de-requisitos-action@v2.1.0
         with:
           api-key: ${{ secrets.LLM_API_KEY }}
-          pasta-hus: docs/historias-usuario
+          pasta-hus: doc/historias-usuario
       - if: always()
         uses: actions/upload-artifact@v4
         with:
