@@ -15,7 +15,7 @@ jobs:
         api-key: ${{ secrets.LLM_API_KEY }}
         pasta-hus: docs/historias-usuario
     - if: always()
-    uses: actions/upload-artifact@v4
-    with:
-      name: resultado-analise
-      path: ${{ steps.analise.outputs.resultado }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: resultado-analise
+        path: ${{ steps.analise.outputs.resultado }}
