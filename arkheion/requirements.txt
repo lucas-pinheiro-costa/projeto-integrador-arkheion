@@ -26,7 +26,7 @@ flask-cors==6.0.5
 Flask-Login==0.6.3
 gevent==25.9.1
 geventhttpclient==2.3.9
-google-auth==2.24.0
+google-auth==2.63.5
 google-auth-httplib2==0.2.0
 google-auth-oauthlib==1.1.0
 greenlet==3.5.3
