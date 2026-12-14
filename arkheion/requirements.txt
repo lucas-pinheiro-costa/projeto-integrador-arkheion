@@ -33,7 +33,7 @@ greenlet==3.5.3
 gunicorn==26.0.0
 h11==0.16.0
 httplib2==0.32.0
-idna==3.18
+idna==3.22
 inflection==0.5.1
 iniconfig==2.3.0
 isort==8.0.1
